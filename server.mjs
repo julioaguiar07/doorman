@@ -82,7 +82,7 @@ export function linhasEdicao(texto, antes, depois) {
 
 // ---------- uma sessão: lê a conversa aos poucos e mantém o andar ----------
 const sessoes = new Map(); // sessionId -> estado
-function novaSessao(id) {
+export function novaSessao(id) {
   return { id, arq: null, pos: 0, resto: '', fio: [], abas: new Map(), aba: null, versao: 0, mais: 0, menos: 0, subs: new Map(), ferr: new Map(), term: [], rodando: new Map() };
 }
 function abre(s, caminho, linhas) {
@@ -156,14 +156,21 @@ function terminou(s, b) {
   abre(s, 'Terminal', s.term);
 }
 
-function linha(s, d) {
+// placar do dia: pedidos, comandos e arquivos editados hoje (pelo horário de cada linha da conversa)
+const hojeDia = () => new Date().toLocaleDateString('sv');
+function conta(s, d, tipo, valor) {
+  if (!d.timestamp || new Date(d.timestamp).toLocaleDateString('sv') !== hojeDia()) return;
+  if (s.hoje?.dia !== hojeDia()) s.hoje = { dia: hojeDia(), pedidos: 0, comandos: 0, arquivos: new Set() };
+  if (tipo === 'arquivo') s.hoje.arquivos.add(valor); else s.hoje[tipo]++;
+}
+export function linha(s, d) {
   if (d.isSidechain || d.isMeta || d.isCompactSummary) return;
   const c = d.message?.content;
   if (d.type === 'user') {
-    if (typeof c === 'string') { if (!c.startsWith('<') && c.trim()) poe(s, { t: 'voce', v: c }); return; }
+    if (typeof c === 'string') { if (!c.startsWith('<') && c.trim()) { poe(s, { t: 'voce', v: c }); conta(s, d, 'pedidos'); } return; }
     if (!Array.isArray(c)) return;
     for (const b of c) {
-      if (b.type === 'text' && b.text && !b.text.startsWith('<')) poe(s, { t: 'voce', v: b.text });
+      if (b.type === 'text' && b.text && !b.text.startsWith('<')) { poe(s, { t: 'voce', v: b.text }); conta(s, d, 'pedidos'); }
       if (b.type === 'tool_result') {
         terminou(s, b);
         const m = s.ferr.get(b.tool_use_id); s.ferr.delete(b.tool_use_id);
@@ -173,7 +180,11 @@ function linha(s, d) {
   } else if (d.type === 'assistant' && Array.isArray(c)) {
     for (const b of c) {
       if (b.type === 'text' && b.text?.trim()) poe(s, { t: 'texto', v: md(b.text) });
-      else if (b.type === 'tool_use') ferramenta(s, b);
+      else if (b.type === 'tool_use') {
+        ferramenta(s, b);
+        if (/^(Bash|PowerShell)$/.test(b.name)) conta(s, d, 'comandos');
+        if (/^(Edit|MultiEdit|Write|NotebookEdit)$/.test(b.name) && (b.input?.file_path || b.input?.notebook_path)) conta(s, d, 'arquivo', b.input.file_path || b.input.notebook_path);
+      }
     }
   }
 }
@@ -181,7 +192,7 @@ function linha(s, d) {
 function acompanha(s, caminho) {
   let st; try { st = statSync(caminho); } catch { return; }
   if (s.arq !== caminho || st.size < s.pos) { // conversa nova (ou /clear): recomeça o andar
-    Object.assign(s, novaSessao(s.id), { arq: caminho, pos: Math.max(0, st.size - INICIO_MAX) });
+    Object.assign(s, novaSessao(s.id), { arq: caminho, pos: Math.max(0, st.size - INICIO_MAX), hoje: null });
     s.pular = s.pos > 0; // começou no meio de uma linha
   }
   if (st.size === s.pos) return;
@@ -253,7 +264,11 @@ function estado() {
     for (const v of vivas.filter((x) => chavePasta(x.cwd) === chavePasta(cfg.pasta))) { andares.push(andar(v, cfg)); usadas.add(v.sessionId); }
   }
   for (const v of vivas) if (!usadas.has(v.sessionId)) andares.push(andar(v));
-  return { agentes: andares, uso: uso() };
+  // soma de todas as sessões vistas desde que o servidor subiu (as fechadas hoje continuam contando)
+  const placar = { pedidos: 0, comandos: 0, arquivos: 0 }, arqs = new Set();
+  for (const s of sessoes.values()) if (s.hoje?.dia === hojeDia()) { placar.pedidos += s.hoje.pedidos; placar.comandos += s.hoje.comandos; s.hoje.arquivos.forEach((a) => arqs.add(a)); }
+  placar.arquivos = arqs.size;
+  return { agentes: andares, uso: uso(), placar };
 }
 
 // ---------- HTTP ----------

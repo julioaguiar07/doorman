@@ -16,3 +16,14 @@ console.log('ok terminal');
 assert.equal(md('| a | b |\n|---|---|\n| 1 | **2** |'), '<div class="tabela"><table><thead><tr><th>a</th><th>b</th></tr></thead><tbody><tr><td>1</td><td><b>2</b></td></tr></tbody></table></div>');
 assert.deepEqual(linhasEdicao('x\ny\nB\nz', 'b', 'B').map((l) => l.n ?? '-'), [1, 2, '-', 3, 4]);
 console.log('ok tabela');
+
+// placar do dia: conta só o que tem horário de hoje; arquivo repetido conta uma vez
+import { linha, novaSessao } from './server.mjs';
+{
+  const s = novaSessao('t'), agora = new Date().toISOString(), ontem = new Date(Date.now() - 86_400_000 * 2).toISOString();
+  linha(s, { type: 'user', timestamp: agora, message: { content: 'faz o relatório' } });
+  linha(s, { type: 'user', timestamp: ontem, message: { content: 'pedido antigo' } });
+  linha(s, { type: 'assistant', timestamp: agora, message: { content: [{ type: 'tool_use', id: 'a', name: 'Bash', input: { command: 'ls' } }, { type: 'tool_use', id: 'b', name: 'Write', input: { file_path: 'C:/x/a.txt', content: 'oi' } }, { type: 'tool_use', id: 'c', name: 'Edit', input: { file_path: 'C:/x/a.txt', old_string: 'oi', new_string: 'olá' } }] } });
+  assert.equal(s.hoje.pedidos, 1); assert.equal(s.hoje.comandos, 1); assert.equal(s.hoje.arquivos.size, 1);
+  console.log('ok placar');
+}

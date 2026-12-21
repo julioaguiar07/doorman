@@ -83,7 +83,9 @@ Duplo clique numa divisória volta ao tamanho padrão; com o foco nela, as setas
 
 - **Cada mesa é um terminal aberto.** Abriu um terminal, ganhou uma mesa; fechou, a mesa some.
 - **A tela do monitor mostra o estado:** com código passando é trabalhando; verde é pronto (por 1 minuto ou até você entrar); laranja pulsando é esperando você; apagada é livre.
-- **Subagentes** aparecem como cubinhos verde-água ao lado da mesa.
+- **A mesa ganha vida enquanto trabalha:** a tela do monitor mostra as últimas linhas de verdade do arquivo ou do Terminal que o agente está mexendo (sobem a cada linha nova), e uma luz azul suave pulsa sob a mesa.
+- **Subagentes** aparecem como cubinhos verde-água ao lado da mesa, ligados a ela por um fio animado.
+- **Placar de hoje** (canto de cima do escritório; no modo Conversa, no topo da lista): pedidos que você mandou, comandos rodados e arquivos editados hoje, somando todos os terminais. Conta o que o servidor viu desde que subiu, inclusive terminais já fechados.
 - **Clique na mesa** (ou no rótulo) para abrir o agente.
 - **No topo:** o resumo, o uso do plano (5 horas e semana) e a busca.
 
