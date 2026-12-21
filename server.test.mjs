@@ -12,3 +12,7 @@ import { saidaDe } from './server.mjs';
 assert.deepEqual(saidaDe([{ type: 'text', text: 'a\r\nb\n' }]), ['a', 'b']);
 assert.equal(saidaDe('x\n'.repeat(200)).at(-1), '… mais 80 linhas');
 console.log('ok terminal');
+// tabela markdown vira <table>, sem a linha de traços; números de linha reais no diff
+assert.equal(md('| a | b |\n|---|---|\n| 1 | **2** |'), '<div class="tabela"><table><thead><tr><th>a</th><th>b</th></tr></thead><tbody><tr><td>1</td><td><b>2</b></td></tr></tbody></table></div>');
+assert.deepEqual(linhasEdicao('x\ny\nB\nz', 'b', 'B').map((l) => l.n ?? '-'), [1, 2, '-', 3, 4]);
+console.log('ok tabela');

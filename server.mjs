@@ -38,11 +38,20 @@ function inline(s) {
   return esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
 }
 export function md(texto) {
-  const out = []; let lista = null, bloco = null;
-  const fecha = () => { if (lista) { out.push(`<ul>${lista.join('')}</ul>`); lista = null; } };
+  const out = []; let lista = null, bloco = null, tabela = null;
+  const celulas = (l) => l.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+  const fecha = () => {
+    if (lista) { out.push(`<ul>${lista.join('')}</ul>`); lista = null; }
+    if (tabela) {
+      const [cab, ...corpo] = tabela.filter((r) => !r.every((c) => /^:?-{2,}:?$/.test(c))); // tira a linha |---|
+      out.push(`<div class="tabela"><table><thead><tr>${cab.map((c) => `<th>${inline(c)}</th>`).join('')}</tr></thead><tbody>${corpo.map((r) => `<tr>${r.map((c) => `<td>${inline(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);
+      tabela = null;
+    }
+  };
   for (const l of String(texto).replace(/\r/g, '').split('\n')) {
     if (bloco) { if (/^\s*```/.test(l)) { out.push(`<pre>${esc(bloco.join('\n'))}</pre>`); bloco = null; } else bloco.push(l); continue; }
     if (/^\s*```/.test(l)) { fecha(); bloco = []; continue; }
+    if (/^\s*\|.*\|\s*$/.test(l)) { if (lista) { const t = tabela; tabela = null; fecha(); tabela = t; } (tabela ||= []).push(celulas(l)); continue; }
     const li = /^\s*(?:[-*]|\d+[.)])\s+(.*)$/.exec(l);
     if (li) { (lista ||= []).push(`<li>${inline(li[1])}</li>`); continue; }
     fecha();
@@ -59,15 +68,16 @@ export function md(texto) {
 function lerArquivo(p) {
   try { if (statSync(p).size > ARQ_MAX) return null; return readFileSync(p, 'utf8').replace(/\r/g, ''); } catch { return null; }
 }
-const ctx = (ls) => ls.map((txt) => ({ txt, tipo: 'ctx' }));
+const ctx = (ls, de = 0) => ls.map((txt, k) => ({ txt, tipo: 'ctx', n: de + k + 1 })); // n: número da linha no arquivo
 export function linhasEdicao(texto, antes, depois) {
   const del = antes.replace(/\r/g, '').split('\n').map((txt) => ({ txt, tipo: 'del' }));
-  const add = depois.replace(/\r/g, '').split('\n').map((txt) => ({ txt, tipo: 'add' }));
+  const add = depois.replace(/\r/g, '').split('\n').map((txt, k) => ({ txt, tipo: 'add', n: k + 1 }));
   const i = texto == null || !depois ? -1 : texto.indexOf(depois.replace(/\r/g, ''));
-  if (i < 0) return [...del, ...add];
+  if (i < 0) return [...del, ...add.map(({ txt, tipo }) => ({ txt, tipo }))]; // sem achar no arquivo, sem número
   const linhas = texto.split('\n'), ini = texto.slice(0, i).split('\n').length - 1, fim = ini + add.length;
   const de = Math.max(0, ini - JANELA);
-  return [...ctx(linhas.slice(de, ini)), ...del, ...add, ...ctx(linhas.slice(fim, fim + JANELA))];
+  for (const a of add) a.n += ini;
+  return [...ctx(linhas.slice(de, ini), de), ...del, ...add, ...ctx(linhas.slice(fim, fim + JANELA), fim)];
 }
 
 // ---------- uma sessão: lê a conversa aos poucos e mantém o andar ----------
@@ -89,7 +99,7 @@ function ferramenta(s, b) {
   let m;
   if (n === 'Read') {
     const t = lerArquivo(i.file_path);
-    if (t != null) { const de = Math.max(0, (i.offset || 1) - 1); abre(s, i.file_path, ctx(t.split('\n').slice(de, de + (i.limit || 400)))); }
+    if (t != null) { const de = Math.max(0, (i.offset || 1) - 1); abre(s, i.file_path, ctx(t.split('\n').slice(de, de + (i.limit || 400)), de)); }
     m = { t: 'passo', verbo: 'Leu', alvo: nomeArq(i.file_path) };
   } else if (n === 'Edit' || n === 'MultiEdit') {
     const eds = n === 'Edit' ? [i] : i.edits || [], t = lerArquivo(i.file_path);
@@ -99,7 +109,7 @@ function ferramenta(s, b) {
     abre(s, i.file_path, ls);
     m = { t: 'passo', verbo: 'Editou', alvo: nomeArq(i.file_path) };
   } else if (n === 'Write') {
-    const ls = String(i.content || '').replace(/\r/g, '').split('\n').slice(0, 600).map((txt) => ({ txt, tipo: 'add' }));
+    const ls = String(i.content || '').replace(/\r/g, '').split('\n').slice(0, 600).map((txt, k) => ({ txt, tipo: 'add', n: k + 1 }));
     s.mais += ls.length; abre(s, i.file_path, ls);
     m = { t: 'passo', verbo: 'Editou', alvo: nomeArq(i.file_path) };
   } else if (n === 'Bash' || n === 'PowerShell') {
