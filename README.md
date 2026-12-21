@@ -69,9 +69,9 @@ O `agentes.json` fica fora do git. Pastas da lista que não têm terminal aberto
 
 No topo há três botões. A escolha fica salva.
 
-- **Os dois** (Alt+1): o escritório 3D à esquerda e o agente à direita, com o código em cima e a conversa embaixo.
+- **Os dois** (Alt+1): o escritório à esquerda e o agente à direita, com o código em cima e a conversa embaixo.
 - **Conversa** (Alt+2): tela cheia de conversa, como no ChatGPT. A lista de agentes fica à esquerda, com o estado de cada um. A conversa fica no meio e o código e o Terminal ficam à direita, atualizando ao vivo.
-- **Escritório** (Alt+3): só o 3D, na tela inteira.
+- **Escritório** (Alt+3): só o escritório, na tela inteira.
 
 As **divisórias se arrastam**:
 - entre o escritório e o painel, para mudar a largura do painel;
