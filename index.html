@@ -88,6 +88,7 @@ kbd{font:inherit;font-size:12px;color:var(--ink-3);margin-left:8px}
 .rotulo[data-estado="livre"]{color:var(--ink-3);font-weight:500}
 .rotulo[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .mesa{cursor:pointer}
+.mesa .sombra{fill:var(--sombra);opacity:.5}
 .mesa .tampo{fill:var(--mesa)}
 .mesa .lado-a{fill:var(--mesa-lado)}.mesa .lado-b{fill:var(--mesa-lado-2)}
 .mesa .moldura{fill:var(--tela-borda)}
@@ -369,6 +370,7 @@ function desenhoMesa(a,k){
   for(let r=0;r<5;r++){ const ind=((h>>r)&3)*0.12, len=0.35+((h>>(r+3))&7)*0.12, zz=z1-0.28-r*0.22;
     linhas+=`<line x1="${P(x0+0.18+ind,y,zz)[0].toFixed(2)}" y1="${P(x0+0.18+ind,y,zz)[1].toFixed(2)}" x2="${P(Math.min(x1-0.15,x0+0.18+ind+len),y,zz)[0].toFixed(2)}" y2="${P(Math.min(x1-0.15,x0+0.18+ind+len),y,zz)[1].toFixed(2)}" style="stroke:var(${CORES[(h>>r)%CORES.length|0]||'--f'});animation-delay:${r*0.35}s" stroke-width="0.09" stroke-linecap="round"/>`; }
   return `<g class="mesa" id="mesa-${k}" data-k="${k}">`
+    + pol('sombra',[[cx-w+.15,cy-d+.35,0],[cx+w+.35,cy-d+.35,0],[cx+w+.35,cy+d+.45,0],[cx-w+.15,cy+d+.45,0]])
     + pol('escolhida',[[cx-w-.45,cy-d-.45,0],[cx+w+.45,cy-d-.45,0],[cx+w+.45,cy+d+.45,0],[cx-w-.45,cy+d+.45,0]],'stroke-width="0.06"')
     + pol('lado-a',[[cx+w,cy-d,z],[cx+w,cy+d,z],[cx+w,cy+d,0],[cx+w,cy-d,0]])
     + pol('lado-b',[[cx-w,cy+d,z],[cx+w,cy+d,z],[cx+w,cy+d,0],[cx-w,cy+d,0]])
@@ -388,15 +390,11 @@ function montaTorre(){
   $('escritorio').querySelector('.vazio-escritorio')?.remove();
   if(!N){ svg.innerHTML=''; caixa.innerHTML=''; $('escritorio').insertAdjacentHTML('beforeend','<div class="vazio-escritorio">Nenhum terminal do Claude Code aberto.<br>Abra um e a mesa dele aparece aqui.</div>'); return; }
   grade.cols=Math.max(2,Math.ceil(Math.sqrt(N))); grade.rows=Math.max(2,Math.ceil(N/grade.cols));
-  const W=grade.cols*CEL, D=grade.rows*CEL, H=4.2, T=0.7;
+  const W=grade.cols*CEL, D=grade.rows*CEL, H=MESA_H+1.7, T=0.3;
   let s='';
-  s+=pol('parede',[[0,0,0],[W,0,0],[W,0,H],[0,0,H]],'style="fill:var(--parede);stroke:var(--parede-linha)" stroke-width="0.04"');
-  s+=pol('parede',[[0,0,0],[0,D,0],[0,D,H],[0,0,H]],'style="fill:var(--parede);stroke:var(--parede-linha)" stroke-width="0.04"');
-  s+=pol('chao',[[0,0,0],[W,0,0],[W,D,0],[0,D,0]],'style="fill:var(--chao);stroke:var(--parede-linha)" stroke-width="0.04"');
+  s+=pol('chao',[[0,0,0],[W,0,0],[W,D,0],[0,D,0]],'style="fill:var(--chao)"');
   s+=pol('chao',[[W,0,0],[W,D,0],[W,D,-T],[W,0,-T]],'style="fill:var(--chao-lado)"');
   s+=pol('chao',[[0,D,0],[W,D,0],[W,D,-T],[0,D,-T]],'style="fill:var(--chao-lado-2)"');
-  for(let i=1;i<grade.cols;i++){ const a=P(i*CEL,0), b=P(i*CEL,D); s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" style="stroke:var(--parede-linha)" stroke-width="0.03"/>`; }
-  for(let j=1;j<grade.rows;j++){ const a=P(0,j*CEL), b=P(W,j*CEL); s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" style="stroke:var(--parede-linha)" stroke-width="0.03"/>`; }
   // de trás para a frente, para a mesa da frente cobrir a de trás
   AGENTES.map((a,k)=>[a,k]).sort((p,q)=>{ const A=posMesa(p[1]), B=posMesa(q[1]); return (A.cx+A.cy)-(B.cx+B.cy); }).forEach(([a,k])=>{ s+=desenhoMesa(a,k); });
   const x0=P(0,D)[0]-1.5, x1=P(W,0)[0]+3, y0=P(0,0,H)[1]-0.5, y1=P(W,D,-T)[1]+2.4;
