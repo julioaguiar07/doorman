@@ -29,6 +29,8 @@
   --sub:#7ee0d6; --sub-ink:#06201e; --sub-soft:#0d2229; --sub-line:#1f4a4f; --glow-sub:rgba(126,224,214,.42); --glow-sub-deep:rgba(10,52,56,.92);
   --vidro-a:#a9bccf; --vidro-b:#56677a; --vidro-c:#2e3844; --escritorio:rgba(255,243,214,.97); --escritorio-deep:rgba(150,118,78,.95); --lampada:#fffaf0; --movel:#3a2f25;
   --asfalto-a:#4a4f57; --asfalto-b:#2b2f36;
+  --pronto:#6fdc95; --pronto-ink:#062012; --glow-pronto:rgba(120,232,160,.5); --glow-pronto-deep:rgba(14,72,40,.92); --light-pronto:#c9ffd9;
+  --persiana-a:#d8ccae; --persiana-b:#9c8d6c; --outdoor-bg:#10192c; --outdoor-moldura:#2c3a58; --outdoor-luz:#fff4d6; --barra-fundo:#24324f; --sombra:rgba(3,6,12,.6);
   --lamp-glow:rgba(255,207,134,.35); --steam:rgba(200,215,240,.32);
   --sans:'Space Grotesk',system-ui,sans-serif; --mono:'IBM Plex Mono',ui-monospace,monospace;
   --dur-micro:120ms; --dur-short:240ms;
@@ -71,6 +73,12 @@ button{cursor:pointer}
 .andar[data-estado="esperando"] .vao{background:radial-gradient(ellipse at 50% 0,var(--glow-wait),var(--glow-wait-deep) 80%);animation:respira 3.2s ease-in-out infinite}
 .andar[data-estado="esperando"] .vao::before,.andar[data-estado="esperando"] .vao::after{opacity:.9}
 .andar[data-estado="esperando"] .vao::before{background:var(--light-wait)}
+.andar[data-estado="pronto"] .vao{background:radial-gradient(ellipse at 50% 0,var(--glow-pronto),var(--glow-pronto-deep) 85%)}
+.andar[data-estado="pronto"] .vao::before,.andar[data-estado="pronto"] .vao::after{opacity:.9}
+.andar[data-estado="pronto"] .vao::before{background:var(--light-pronto)}
+.andar[data-estado="pronto"] .placa small{color:var(--pronto)}
+.persiana{position:absolute;inset:0;background:repeating-linear-gradient(180deg,var(--persiana-a) 0 calc(var(--s)*7px),var(--persiana-b) calc(var(--s)*7px) calc(var(--s)*9px));transform:scaleY(0);transform-origin:top;transition:transform 1.6s ease-in-out}
+.andar[data-estado="livre"] .vao:not(.sub) .persiana{transform:scaleY(.86)}
 .andar .vao.sub{background:radial-gradient(ellipse at 50% 0,var(--glow-sub),var(--glow-sub-deep) 85%)}
 .andar .vao.sub::before{opacity:.9;background:var(--sub)}
 @keyframes respira{50%{filter:brightness(1.3)}}
@@ -103,9 +111,33 @@ button{cursor:pointer}
 @keyframes passo{to{translate:0 -1.5px}}
 .taxi{left:0;bottom:2px;width:124px;height:48px;background-image:url(img/taxi.png);animation:taxi 26s linear infinite}
 @keyframes taxi{0%{transform:translateX(-140px)}28%,100%{transform:translateX(620px)}}
+.outdoor{position:absolute;right:10px;top:46px;width:176px;padding:8px 10px 9px;background:var(--outdoor-bg);border:3px solid var(--outdoor-moldura);border-radius:3px;box-shadow:0 -2px 10px var(--lamp-glow),0 6px 14px var(--sombra);font-size:12px;color:var(--ink-2)}
+.outdoor::before,.outdoor::after{content:"";position:absolute;top:100%;width:4px;height:150px;background:var(--outdoor-moldura);z-index:-1}
+.outdoor::before{left:22px}.outdoor::after{right:22px}
+.outdoor b{display:block;font-size:13px;font-weight:600;color:var(--outdoor-luz);margin-bottom:4px}
+.outdoor .lin{display:grid;grid-template-columns:52px minmax(0,1fr) 34px;align-items:center;gap:6px;margin-top:3px}
+.outdoor .barra{height:6px;border-radius:3px;background:var(--barra-fundo);overflow:hidden}
+.outdoor .barra i{display:block;height:100%;width:100%;transform-origin:left;background:var(--sel)}
+.outdoor .alto i{background:var(--warn)}.outdoor .estouro i{background:var(--red)}
+.outdoor .pct{text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+.outdoor small{display:block;margin-top:4px;color:var(--ink-3);font-size:12px}
 .legenda{position:absolute;left:12px;top:12px;display:flex;gap:12px;font-size:12px;color:var(--ink-2);background:var(--placa-bg);padding:4px 8px;border-radius:4px}
 .legenda span{display:flex;align-items:center;gap:6px}
 .legenda i{width:12px;height:9px}
+.busca{width:min(640px,92vw);margin:12vh auto auto;padding:0;border:1px solid var(--line-2);border-radius:10px;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px var(--sombra)}
+.busca::backdrop{background:var(--sombra)}
+.busca input{width:100%;height:52px;padding:0 16px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:16px}
+.busca input:focus-visible{outline:2px solid var(--sel);outline-offset:-2px}
+.achados{max-height:52vh;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line-2) transparent}
+.achado{display:block;width:100%;text-align:left;padding:10px 16px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink-2);font:inherit;font-size:14px;line-height:1.45}
+.achado b{display:block;font-size:12px;font-weight:600;color:var(--sel-ink)}
+.achado mark{background:var(--sel-soft);color:var(--ink);border-radius:2px}
+.achado[aria-selected="true"],.achado:hover{background:var(--sel-soft)}
+.achado:focus-visible{outline:2px solid var(--sel);outline-offset:-2px}
+.busca .dica{margin:0;padding:8px 16px;font-size:12px;color:var(--ink-3)}
+kbd{font:inherit;font-size:12px;color:var(--ink-3);margin-left:6px}
+.fio .achou{animation:achou 2.4s ease-out}
+@keyframes achou{from{background:var(--sel-soft)}to{background:transparent}}
 
 /* ---------- código ---------- */
 .codigo{display:flex;flex-direction:column;min-width:0;background:var(--bg-3);border-right:1px solid var(--line)}
@@ -114,6 +146,7 @@ button{cursor:pointer}
 .cab .sub{font-size:13px;color:var(--ink-3)}
 .selo{font-size:13px;padding:4px 10px;border-radius:4px;background:var(--sel-soft);color:var(--sel-ink)}
 .selo[data-estado="esperando"]{background:var(--warn);color:var(--warn-ink);font-weight:600}
+.selo[data-estado="pronto"]{background:var(--pronto);color:var(--pronto-ink);font-weight:600}
 .selo[data-estado="livre"]{background:var(--bg-2);color:var(--ink-3)}
 .abas{display:flex;border-bottom:1px solid var(--line);background:var(--bg-2);min-height:40px}
 .aba{height:40px;padding:0 16px;border:0;border-top:2px solid transparent;background:transparent;color:var(--ink-3);font-family:var(--mono);font-size:13px}
@@ -182,7 +215,8 @@ button{cursor:pointer}
 @media (max-width:760px){.app{grid-template-columns:minmax(0,1fr);grid-template-rows:56px 760px auto auto;height:auto}.cena{border-right:0}.codigo{min-height:60vh}.top .resumo{display:none}.conversa{grid-column:auto}}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important}
-  .vao,.skyline,.perto-esq,.perto-dir,.torre{transition:none}
+  .vao,.skyline,.perto-esq,.perto-dir,.torre,.persiana{transition:none}
+  .fio .achou{animation:none;outline:2px solid var(--sel)}
 }
 </style>
 </head>
@@ -193,6 +227,7 @@ button{cursor:pointer}
     <span class="brand"><i><svg width="14" height="16" viewBox="0 0 14 16" fill="none" stroke="#fff" stroke-width="1.6" aria-hidden="true"><rect x="2" y="1" width="10" height="14"/><path d="M5 4h1M8 4h1M5 7h1M8 7h1M5 10h1M8 10h1"/></svg></i>Doorman</span>
     <span class="resumo" id="resumo"></span>
     <span class="hora" id="hora"></span>
+    <button class="btn" id="buscar" aria-keyshortcuts="Control+K">Buscar<kbd>Ctrl K</kbd></button>
     <button class="btn" id="novo">Novo andar</button>
   </header>
 
@@ -219,7 +254,8 @@ button{cursor:pointer}
     <div class="pessoa volta" style="width:42px;--img:url(img/pessoa2.png);--dur:29s;--atraso:-17s"><i></i></div>
     <div class="pessoa" style="width:37px;--img:url(img/pessoa3.png);--dur:40s;--atraso:-26s"><i></i></div>
     <div class="camada taxi"></div>
-    <div class="legenda"><span><i style="background:var(--escritorio)"></i>Trabalhando</span><span><i style="background:var(--warn)"></i>Chamando você</span><span><i style="background:var(--sub)"></i>Subagente</span></div>
+    <div class="outdoor" id="outdoor" hidden></div>
+    <div class="legenda"><span><i style="background:var(--escritorio)"></i>Trabalhando</span><span><i style="background:var(--pronto)"></i>Pronto</span><span><i style="background:var(--warn)"></i>Chamando você</span><span><i style="background:var(--sub)"></i>Subagente</span></div>
   </section>
 
   <section class="codigo" aria-label="Código">
@@ -236,6 +272,7 @@ button{cursor:pointer}
     </div>
   </section>
 </div>
+<dialog class="busca" id="busca" aria-label="Buscar em todas as conversas"><input id="q" autocomplete="off" placeholder="Buscar em todas as conversas" aria-controls="achados"><div class="achados" id="achados" role="listbox"></div><p class="dica">Setas escolhem, Enter abre o andar na mensagem, Esc fecha.</p></dialog>
 
 <script>
 // ===== dados simulados no formato de eventos do Claude Code (texto, tool_use, pergunta) =====
@@ -311,8 +348,8 @@ const TAREFAS = {
   estoque:[{voce:'Compara o estoque do sistema com o da planilha.',passos:[{t:'subs',lista:[{nome:'Explore',tarefa:'achar as duas fontes de estoque',passos:[{verbo:'Leu',alvo:'src/fontes/sistema.ts'},{verbo:'Leu',alvo:'src/fontes/planilha.ts'}]}]},{t:'edit',arq:'src/estoque.ts',em:0,tira:0,poe:["export const diferenca = (f: number, c: number) =>","  Math.abs(f - c) > 10 ? 'conferir' : 'ok';"]}]}],
   financeiro:[{voce:'Confere o total de despesas de novembro.',passos:[{t:'edit',arq:'consultas/despesas.sql',em:0,tira:0,poe:["SELECT conta, sum(valor) AS total","FROM lancamento","WHERE competencia = '2026-11'","GROUP BY conta;"]},{t:'passo',verbo:'Consultou',alvo:'banco financeiro'}]}],
 };
-const ESTADO_TXT = {trabalhando:'trabalhando', esperando:'chamando você', livre:'livre'};
-const SELO_TXT = {trabalhando:'Trabalhando', esperando:'Precisa de você', livre:'Livre'};
+const ESTADO_TXT = {trabalhando:'trabalhando', pronto:'pronto, confira', esperando:'chamando você', livre:'livre'};
+const SELO_TXT = {trabalhando:'Trabalhando', pronto:'Pronto', esperando:'Precisa de você', livre:'Livre'};
 let sel = AGENTES.find(a=>a.id==='busca');
 const $ = (id)=>document.getElementById(id);
 const esc = (s)=>s.replace(/[&<>]/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
@@ -349,7 +386,7 @@ function montaCena(){
 }
 // a torre é crown + N andares iguais recortados da imagem + térreo; encolhe para caber
 function medeTorre(){
-  const c=$('cena'), N=AGENTES.length, alto=c.clientHeight-42-110;
+  const c=$('cena'), N=AGENTES.length, alto=c.clientHeight-42-150; // topo livre para a legenda e o outdoor
   const s=Math.max(.24, Math.min(.5, alto/(114+326+188*N))); // shortcut: abaixo de .24 (uns 15 agentes) a torre passa do topo; aí vira rolagem ou segunda torre
   const t=$('torre'); t.style.setProperty('--s',s); t.style.setProperty('--tw',(1024*s)+'px'); t.style.width=(1024*s)+'px';
   const cx=Math.min(300, c.clientWidth*.62); t.style.left=Math.max(cx-510*s, 150-163*s)+'px'; // placa (até 140px) cabe à esquerda
@@ -359,35 +396,44 @@ function montaTorre(){
   const box=$('andares'); box.innerHTML='';
   [...AGENTES].reverse().forEach((a)=>{
     const b=document.createElement('button'); b.className='andar peca'; b.id='andar-'+a.id;
-    b.innerHTML=`<span class="janelas"><span class="vao"><span class="tela"><pre></pre></span></span><span class="vao"><span class="tela"><pre></pre></span></span><span class="vao"><span class="tela"><pre></pre></span></span></span><span class="mais" hidden></span><span class="placa"><b title="${esc(a.nome)}">${esc(a.nome)}</b><small></small></span>`;
+    b.innerHTML=`<span class="janelas"><span class="vao"><span class="tela"><pre></pre></span><span class="persiana"></span></span><span class="vao"><span class="tela"><pre></pre></span><span class="persiana"></span></span><span class="vao"><span class="tela"><pre></pre></span><span class="persiana"></span></span></span><span class="mais" hidden></span><span class="placa"><b title="${esc(a.nome)}">${esc(a.nome)}</b><small></small></span>`;
     b.querySelectorAll('.tela').forEach((t)=>t.setAttribute('aria-hidden','true'));
-    b.addEventListener('click',()=>{ sel=a; desenha(); });
+    b.addEventListener('click',()=>{ sel=AGENTES.find(x=>x.id===a.id)||a; prontoAte.delete(a.id); desenha(); });
     box.appendChild(b);
   });
   medeTorre();
 }
+// terminou (trabalhando → livre): fica "pronto" em verde por 1 min ou até você entrar no andar ou responder
+const prontoAte=new Map(), antes=new Map();
+function vista(a){
+  const ant=antes.get(a.id); antes.set(a.id,a.estado);
+  if(ant==='trabalhando' && a.estado==='livre') prontoAte.set(a.id, Date.now()+60000);
+  if(a.estado!=='livre') prontoAte.delete(a.id);
+  return a.vista = prontoAte.get(a.id)>Date.now() ? 'pronto' : a.estado;
+}
 function desenhaTorre(){
   AGENTES.forEach((a,i)=>{
-    const b=$('andar-'+a.id); if(!b)return; b.dataset.estado=a.estado; b.setAttribute('aria-pressed', a===sel);
+    const b=$('andar-'+a.id); if(!b)return; b.dataset.estado=vista(a); b.setAttribute('aria-pressed', a===sel);
     const subs=a.subs||[];
-    b.setAttribute('aria-label',`${i+1}º andar, ${a.nome}, ${ESTADO_TXT[a.estado]}${subs.length?`, ${subs.length} subagente${subs.length>1?'s':''}`:''}`);
-    b.querySelector('small').textContent=`${i+1}º, ${ESTADO_TXT[a.estado]}`;
+    b.setAttribute('aria-label',`${i+1}º andar, ${a.nome}, ${ESTADO_TXT[a.vista]}${subs.length?`, ${subs.length} subagente${subs.length>1?'s':''}`:''}`);
+    b.querySelector('small').textContent=`${i+1}º, ${ESTADO_TXT[a.vista]}`;
     const [esq,meio,dir]=b.querySelectorAll('.vao');
     const ls=(a.linhas[a.aba]||[]).filter(l=>l.tipo!=='del').slice(-14).map(l=>l.txt).join('\n');
     meio.querySelector('pre').textContent=ls;
     [[esq,subs[0]],[dir,subs[1]]].forEach(([v,sb])=>{ v.classList.toggle('sub',!!sb); v.querySelector('.tela').hidden=!sb; v.querySelector('pre').textContent=sb?sb.linhas.slice(-10).join('\n'):''; });
     const m=b.querySelector('.mais'); m.hidden=subs.length<=2; m.textContent='+'+(subs.length-2);
   });
-  const n=(e)=>AGENTES.filter(a=>a.estado===e).length, w=n('esperando');
-  $('reflexo').style.setProperty('--acesos', Math.min(.9,(n('trabalhando')+w)/AGENTES.length+.15));
-  $('resumo').innerHTML=`${n('trabalhando')} trabalhando${w?`, <b>${w} chamando você</b>`:''}, ${n('livre')} livres`;
+  const n=(e)=>AGENTES.filter(a=>a.vista===e).length, w=n('esperando'), p=n('pronto');
+  $('reflexo').style.setProperty('--acesos', Math.min(.9,(n('trabalhando')+w+p)/AGENTES.length+.15));
+  $('resumo').innerHTML=`${n('trabalhando')} trabalhando${p?`, ${p} pronto${p>1?'s':''}`:''}${w?`, <b>${w} chamando você</b>`:''}, ${n('livre')} livres`;
+  if(sel){ const s=$('selo'); s.dataset.estado=sel.vista||sel.estado; s.textContent=SELO_TXT[s.dataset.estado]; }
 }
 
 // ===== código =====
 function desenhaCodigo(digitando){
   const a=sel, i=AGENTES.indexOf(a)+1;
   $('sub').textContent=`${i}º andar, pasta ${a.pasta}`; $('nome').textContent=a.nome;
-  const s=$('selo'); s.dataset.estado=a.estado; s.textContent=SELO_TXT[a.estado];
+  const s=$('selo'); s.dataset.estado=a.vista||a.estado; s.textContent=SELO_TXT[s.dataset.estado];
   const abas=$('abas'); abas.innerHTML='';
   Object.keys(a.linhas).forEach((k)=>{ const b=document.createElement('button'); b.className='aba'; b.role='tab'; b.textContent=k.split(/[\\/]/).pop(); b.title=k; b.setAttribute('aria-selected',k===a.aba); b.onclick=()=>{a.aba=k;desenhaCodigo();}; abas.appendChild(b); });
   if (a.mais||a.menos) abas.insertAdjacentHTML('beforeend',`<span class="delta"><span class="a">+${a.mais}</span><span class="d">−${a.menos}</span></span>`);
@@ -414,7 +460,7 @@ function item(m){
   return '';
 }
 function desenhaFio(){
-  const f=$('fio'), html=sel.fio.map(item).join('');
+  const f=$('fio'), html=sel.fio.map((m,k)=>item(m).replace(/^<(\w+)/,`<$1 data-k="${k}"`)).join('');
   if(REAL && f.dataset.de===sel.id && f.dataset.html===html) return; // nada novo: não pula a leitura para o fim
   const noFim=f.dataset.de!==sel.id || f.scrollHeight-f.scrollTop-f.clientHeight<80;
   f.innerHTML=html; f.dataset.html=html; f.dataset.de=sel.id;
@@ -471,7 +517,7 @@ $('novo').addEventListener('click',()=>{
   AGENTES.push(a); sel=a; montaTorre(); desenha();
 });
 $('form').addEventListener('submit',(e)=>{
-  e.preventDefault(); const v=$('msg').value.trim(); if(!v)return;
+  e.preventDefault(); const v=$('msg').value.trim(); if(!v)return; prontoAte.delete(sel.id);
   if(REAL){
     $('msg').value=''; api('/api/mensagem',{id:sel.id,texto:v}).then((r)=>{ if(r.status===409){ $('msg').value=v; aviso('Esta sessão não tem o plugin de mensagens. Veja "Mandar mensagens" no README.'); } else atualiza(); });
     return;
@@ -496,15 +542,58 @@ async function atualiza(){
   sel=AGENTES.find(a=>a.id===sel?.id) || AGENTES[0];
   if(!sel){ ids=''; $('andares').innerHTML=''; medeTorre(); $('resumo').textContent='Nenhum terminal do Claude Code aberto'; return; }
   if(novos!==ids){ ids=novos; montaTorre(); }
-  desenha();
+  desenha(); outdoor(d.uso);
 }
+// ===== outdoor no prédio vizinho: uso do plano =====
+function outdoor(u){
+  const o=$('outdoor'); if(!u||!u.cinco){ o.hidden=true; return; }
+  const quando=(ms,dia)=>new Date(ms).toLocaleString('pt-BR',dia?{weekday:'short',hour:'2-digit',minute:'2-digit'}:{hour:'2-digit',minute:'2-digit'});
+  const lin=(rot,x,dia)=>x?`<div class="lin"><span>${rot}</span><span class="barra ${x.pct>=95?'estouro':x.pct>=80?'alto':''}"><i style="transform:scaleX(${Math.min(100,x.pct)/100})"></i></span><span class="pct">${x.pct}%</span></div>`:'';
+  o.innerHTML=`<b>Seu plano</b>${lin('5 horas',u.cinco)}${lin('Semana',u.semana)}<small>Renova às ${quando(u.cinco.volta)}${u.demo?', exemplo':''}</small>`;
+  o.hidden=false;
+}
+// ===== Ctrl+K: buscar em todas as conversas =====
+const semAcento=(t)=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const puro=(h)=>{ const d=document.createElement('div'); d.innerHTML=h.replace(/<\/(p|li|pre)>/g,' $&'); return d.textContent; };
+function textoDe(m){
+  if(m.t==='voce') return m.v; if(m.t==='texto') return puro(m.v); if(m.t==='passo') return `${m.verbo} ${m.alvo}`;
+  if(m.t==='sub') return `Subagente ${m.nome}: ${m.tarefa}`; if(m.t==='cartao') return `${m.titulo} ${(m.linhas||[]).join(' ')}`; if(m.t==='pede') return m.v; return '';
+}
+let achados=[], ativo=0;
+function busca(){
+  const q=semAcento($('q').value.trim()); achados=[];
+  if(q) for(const a of AGENTES) for(let k=a.fio.length-1;k>=0;k--){ const t=textoDe(a.fio[k]), i=semAcento(t).indexOf(q); if(i>=0) achados.push({a,k,t,i,n:q.length}); }
+  achados=achados.slice(0,40); ativo=0; mostraAchados();
+}
+function mostraAchados(){
+  $('achados').innerHTML = achados.length ? achados.map((r,j)=>{ const de=Math.max(0,r.i-50), t=r.t;
+    return `<button class="achado" role="option" aria-selected="${j===ativo}" data-j="${j}"><b>${esc(r.a.nome)}${r.a.fio[r.k].t==='voce'?', você':''}</b>${de?'…':''}${esc(t.slice(de,r.i))}<mark>${esc(t.slice(r.i,r.i+r.n))}</mark>${esc(t.slice(r.i+r.n,r.i+r.n+90))}</button>`; }).join('')
+    : `<p class="dica">${$('q').value.trim()?'Nada encontrado nas conversas abertas.':'Digite para procurar em todos os andares.'}</p>`;
+  $('achados').querySelectorAll('.achado').forEach((b)=>b.onclick=()=>abreAchado(+b.dataset.j));
+  $('achados').querySelector('[aria-selected="true"]')?.scrollIntoView({block:'nearest'});
+}
+function abreAchado(j){
+  const r=achados[j]; if(!r) return; $('busca').close();
+  sel=r.a; prontoAte.delete(sel.id); desenha();
+  const el=$('fio').querySelector(`[data-k="${r.k}"]`); if(!el) return;
+  el.scrollIntoView({block:'center'}); el.classList.add('achou'); setTimeout(()=>el.classList.remove('achou'),2500);
+}
+function abreBusca(){ const d=$('busca'); if(d.open) return; $('q').value=''; busca(); d.showModal(); $('q').focus(); }
+$('buscar').onclick=abreBusca;
+addEventListener('keydown',(e)=>{ if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k'){ e.preventDefault(); abreBusca(); } });
+$('q').addEventListener('input',busca);
+$('q').addEventListener('keydown',(e)=>{
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); ativo=(ativo+(e.key==='ArrowDown'?1:-1)+achados.length)%Math.max(1,achados.length); mostraAchados(); }
+  if(e.key==='Enter'){ e.preventDefault(); abreAchado(ativo); }
+});
 async function liga(){
   if(!location.protocol.startsWith('http')) return false;
   try{ const r=await fetch('/api/estado',{cache:'no-store'}); if(!r.ok) return false; }catch{ return false; }
   REAL=true; $('novo').hidden=true; await atualiza(); setInterval(atualiza,1500); return true;
 }
 montaCena(); relogio(); setInterval(relogio,30000);
-liga().then((real)=>{ if(real) return; montaTorre(); desenha(); AGENTES.forEach(vida); });
+liga().then((real)=>{ if(real) return; montaTorre(); desenha(); AGENTES.forEach(vida); setInterval(desenhaTorre,5000);
+  outdoor({demo:true, cinco:{pct:42, volta:Date.now()+2.5*36e5}, semana:{pct:18}}); });
 async function vida(a){
   await espera(600+Math.random()*2500);
   if(a.roteiro) await roda(a,a.roteiro);

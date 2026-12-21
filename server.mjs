@@ -183,6 +183,16 @@ function textoPedido(tool, i) {
   return `Quer usar ${curto(tool.replace(/^mcp__/, '').replace(/__/g, ' '))}`;
 }
 
+// Uso do plano (5 h e semana), gravado pelo mod do Habblaud a cada turno em ~/.habblaud/usage/<conta>.json
+function uso() {
+  const dir = process.env.HABBLAUD_USAGE_DIR || join(homedir(), '.habblaud', 'usage');
+  try {
+    const d = JSON.parse(readFileSync(join(dir, basename(CLAUDE) + '.json'), 'utf8'));
+    const j = (x) => x && { pct: Math.round(x.utilization), volta: x.resets_at * 1000 };
+    return { cinco: j(d.five_hour), semana: j(d.seven_day), em: d.fetchedAt };
+  } catch { return null; }
+}
+
 const ESTADO = { busy: 'trabalhando', shell: 'trabalhando', waiting: 'esperando', idle: 'livre' };
 function estado() {
   const config = lerConfig(), vivas = abertas(), andares = [], usadas = new Set();
@@ -205,7 +215,7 @@ function estado() {
     for (const v of vivas.filter((x) => chavePasta(x.cwd) === chavePasta(cfg.pasta))) { andares.push(andar(v, cfg)); usadas.add(v.sessionId); }
   }
   for (const v of vivas) if (!usadas.has(v.sessionId)) andares.push(andar(v));
-  return { agentes: andares };
+  return { agentes: andares, uso: uso() };
 }
 
 // ---------- HTTP ----------

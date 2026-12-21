@@ -45,6 +45,7 @@ Para **ver** os agentes, não precisa de mais nada. Para **mandar pedidos** e **
 claude plugin marketplace add marmottajr/habblaud
 claude plugin install habblaud-mensagens@habblaud    # leva o que você digita no Doorman para a sessão, como se fosse no terminal
 claude plugin install habblaud-permissoes@habblaud   # os pedidos "Do you want to…" aparecem no andar, com Permitir e Recusar
+claude plugin install habblaud@habblaud              # grava o uso do plano, que aparece no outdoor
 ```
 
 Os plugins valem para as sessões abertas **depois** da instalação. Sem eles, a caixa de mensagem avisa que a sessão não tem o plugin, e as aprovações continuam só no terminal. Com eles, o terminal continua funcionando igual: vale o que você responder primeiro.
@@ -68,13 +69,19 @@ O `agentes.json` fica fora do git. Pastas da lista que não têm terminal aberto
 
 - **Cada andar é um agente.** O nome e o estado aparecem na placa à esquerda do andar.
 - **As janelas mostram o estado:**
-  - **Vidro refletindo o céu:** livre.
   - **Escritório aceso, com mesa e monitor:** trabalhando. O monitor do meio mostra, em miniatura, o código que o agente está escrevendo naquele momento.
+  - **Verde:** pronto, acabou de terminar. Fica verde por 1 minuto ou até você entrar no andar ou responder.
   - **Âmbar pulsando:** chamando você (o agente parou e precisa de uma resposta ou aprovação).
+  - **Persiana descida:** livre, esperando o próximo pedido.
 - **Subagentes:** as duas janelas laterais de um andar acendem em **verde-água** quando o agente chama subagentes, e mostram o que cada um está lendo ou rodando. Com mais de 2 ao mesmo tempo, aparece um selo **+1**, **+2**... ao lado do andar.
 - **Clique num andar** para abri-lo. Ele ganha um contorno azul, e o código e a conversa mudam para aquele agente.
 - **Mais terminais, prédio mais alto.** Abriu um terminal do Claude Code, ganhou um andar; fechou, o andar some. A torre se ajusta para caber na tela. (Na demonstração, o botão **Novo andar** acrescenta um andar de exemplo.)
-- O resumo no topo diz quantos estão trabalhando, chamando você e livres.
+- O resumo no topo diz quantos estão trabalhando, prontos, chamando você e livres.
+- **Outdoor no prédio vizinho:** o uso do seu plano do Claude (janela de 5 horas e semana) e a hora em que a janela de 5 horas renova. A barra fica âmbar a partir de 80% e vermelha a partir de 95%. Os números vêm do mod do Habblaud, que os grava a cada turno em `~/.habblaud/usage/`; sem ele, o outdoor não aparece.
+
+### Buscar em todas as conversas (Ctrl+K)
+
+Aperte **Ctrl+K** (ou **⌘K** no Mac, ou o botão **Buscar** no topo) e digite. A busca procura nas conversas de todos os andares ao mesmo tempo, sem diferenciar acentos, e mostra o trecho com a palavra destacada. Use as setas para escolher e **Enter** para abrir o andar já rolado até aquela mensagem. Vale para as últimas 120 mensagens e passos de cada terminal aberto.
 
 ### O código (meio)
 
