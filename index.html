@@ -159,6 +159,8 @@ kbd{font:inherit;font-size:12px;color:var(--ink-3);margin-left:6px}
 .ln .no{width:56px;flex:none;text-align:right;padding-right:16px;color:var(--ink-4);user-select:none}
 .ln.add{background:var(--add-bg)} .ln.add .no{color:var(--add-ink)}
 .ln.del{background:var(--del-bg)} .ln.del .no{color:var(--del-ink)}
+.ln.cmd,.ln.cmd2{color:var(--ink)} .ln.cmd .no{color:var(--sel)}
+.ln.out{color:var(--ink-3)} .ln.err{color:var(--del-ink)} .ln.nota{color:var(--c)}
 .cursor{display:inline-block;width:8px;height:17px;background:var(--sel);vertical-align:-3px;margin-left:1px;animation:cur 1s steps(1) infinite}
 @keyframes cur{50%{opacity:0}}
 .tk{color:var(--k)} .ts{color:var(--s)} .tf{color:var(--f)} .tt{color:var(--t)} .tn{color:var(--n)} .tc{color:var(--c);font-style:normal}
@@ -440,12 +442,14 @@ function desenhaCodigo(digitando){
   const f=$('fonte'), ls=a.linhas[a.aba];
   if(!ls){ f.dataset.chave=''; f.innerHTML=`<div class="vazio">Nenhum arquivo aberto. Mande um pedido ao lado e o código aparece aqui enquanto o agente escreve.</div>`; f.style.display='flex'; return; }
   f.style.display='block'; let n=0;
-  const html=ls.map((l,j)=>{ if(l.tipo!=='del')n++; const no=l.tipo==='del'?'−':l.tipo==='add'?n+' +':n;
-    return `<div class="ln ${l.tipo}"><span class="no">${no}</span><span>${realca(l.txt)}${digitando===j?'<span class="cursor"></span>':''}</span></div>`;}).join('');
+  const term=/^(cmd2?|out|err|nota)$/;
+  const html=ls.map((l,j)=>{ if(l.tipo!=='del'&&!term.test(l.tipo))n++; const no=l.tipo==='cmd'?'$':term.test(l.tipo)?'':l.tipo==='del'?'−':l.tipo==='add'?n+' +':n;
+    return `<div class="ln ${l.tipo}"><span class="no">${no}</span><span>${/^cmd/.test(l.tipo)?realca(l.txt):term.test(l.tipo)?esc(l.txt):realca(l.txt)}${digitando===j?'<span class="cursor"></span>':''}</span></div>`;}).join('');
   if(!REAL){ f.innerHTML=html; return; }
   const chave=a.id+'|'+a.aba+'|'+a.versao; if(f.dataset.chave===chave) return; // mesmo arquivo: mantém a rolagem
   f.innerHTML=html; f.dataset.chave=chave;
-  const mexeu=f.querySelector('.ln.del,.ln.add'); f.scrollTop=mexeu?mexeu.offsetTop-f.offsetTop-80:0; // abre no trecho editado
+  const mexeu=f.querySelector('.ln.del,.ln.add');
+  f.scrollTop = a.aba==='Terminal' ? f.scrollHeight : mexeu?mexeu.offsetTop-f.offsetTop-80:0; // terminal: o comando mais novo; arquivo: o trecho editado
 }
 
 // ===== conversa =====

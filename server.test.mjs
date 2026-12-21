@@ -8,3 +8,7 @@ const l = linhasEdicao('a\nB\nc', 'b', 'B');
 assert.deepEqual(l.map((x) => x.tipo + x.txt), ['ctxa', 'delb', 'addB', 'ctxc']);
 assert.deepEqual(linhasEdicao(null, 'x', 'y').map((x) => x.tipo), ['del', 'add']);
 console.log('ok');
+import { saidaDe } from './server.mjs';
+assert.deepEqual(saidaDe([{ type: 'text', text: 'a\r\nb\n' }]), ['a', 'b']);
+assert.equal(saidaDe('x\n'.repeat(200)).at(-1), '… mais 80 linhas');
+console.log('ok terminal');

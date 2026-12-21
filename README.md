@@ -86,6 +86,8 @@ Aperte **Ctrl+K** (ou **⌘K** no Mac, ou o botão **Buscar** no topo) e digite.
 ### O código (meio)
 
 - Uma aba por arquivo que o agente leu ou mexeu (as 6 últimas). Ao editar, a aba abre no trecho alterado, com o arquivo em volta.
+- **Aba Terminal:** cada comando que o agente roda, inteiro (com a descrição em cima), e a saída dele logo abaixo; enquanto roda, aparece "rodando…". Mostra também as buscas (`grep`, `glob`). Assim dá para ver até as edições que o agente faz por script.
+- **O painel segue o agente ao vivo:** comando novo abre o Terminal no fim; edição nova abre o arquivo no trecho alterado. Se você escolher outra aba, ela fica até o agente fazer algo novo.
 - Linhas removidas em vermelho, adicionadas em verde.
 - O contador **+N −N** ao lado das abas soma o que entrou e saiu.
 

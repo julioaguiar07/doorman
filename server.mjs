@@ -22,7 +22,7 @@ const RAIZ = dirname(fileURLToPath(import.meta.url));
 const PORTA = Number(process.env.DOORMAN_PORT || 4747); // 4747 é a porta que os plugins do Habblaud procuram
 const CLAUDE = (process.env.CLAUDE_CONFIG_DIR || '').split(',')[0].trim() || join(homedir(), '.claude');
 const INICIO_MAX = 1_500_000; // na primeira leitura de uma conversa grande, só o fim
-const FIO_MAX = 120, ABAS_MAX = 6, ARQ_MAX = 1_000_000, JANELA = 60;
+const FIO_MAX = 120, ABAS_MAX = 6, ARQ_MAX = 1_000_000, JANELA = 60, TERM_MAX = 1500, SAIDA_MAX = 120;
 
 // agentes.json (opcional, fica fora do git): [{"nome":"Financeiro","pasta":"C:\\...\\dre-gerencial"}]
 // Só dá nome e ordem aos andares: o prédio mostra apenas as sessões abertas, um andar por terminal.
@@ -73,7 +73,7 @@ export function linhasEdicao(texto, antes, depois) {
 // ---------- uma sessão: lê a conversa aos poucos e mantém o andar ----------
 const sessoes = new Map(); // sessionId -> estado
 function novaSessao(id) {
-  return { id, arq: null, pos: 0, resto: '', fio: [], abas: new Map(), aba: null, versao: 0, mais: 0, menos: 0, subs: new Map(), ferr: new Map() };
+  return { id, arq: null, pos: 0, resto: '', fio: [], abas: new Map(), aba: null, versao: 0, mais: 0, menos: 0, subs: new Map(), ferr: new Map(), term: [], rodando: new Map() };
 }
 function abre(s, caminho, linhas) {
   s.abas.delete(caminho); s.abas.set(caminho, linhas);
@@ -103,8 +103,10 @@ function ferramenta(s, b) {
     s.mais += ls.length; abre(s, i.file_path, ls);
     m = { t: 'passo', verbo: 'Editou', alvo: nomeArq(i.file_path) };
   } else if (n === 'Bash' || n === 'PowerShell') {
+    terminal(s, b.id, i.description, String(i.command || ''));
     m = { t: 'passo', verbo: 'Rodou', alvo: curto(i.description || i.command) };
   } else if (n === 'Grep' || n === 'Glob' || n === 'WebSearch' || n === 'WebFetch') {
+    if (n === 'Grep' || n === 'Glob') terminal(s, b.id, '', `${n.toLowerCase()} "${i.pattern}"${i.path ? ' ' + i.path : ''}`);
     m = { t: 'passo', verbo: 'Consultou', alvo: curto(i.pattern || i.query || i.url) };
   } else if (n === 'Agent' || n === 'Task') {
     m = { t: 'sub', nome: i.subagent_type || 'agente', tarefa: curto(i.description || i.prompt, 120), passos: [], ativo: true };
@@ -120,6 +122,30 @@ function ferramenta(s, b) {
   s.ferr.set(b.id, poe(s, m));
 }
 
+// Aba "Terminal": cada comando inteiro, ao vivo, e a saída quando ele termina
+function terminal(s, id, desc, cmd) {
+  if (desc) s.term.push({ txt: `# ${desc}`, tipo: 'nota' });
+  cmd.replace(/\r/g, '').split('\n').slice(0, 400).forEach((txt, k) => s.term.push({ txt, tipo: k ? 'cmd2' : 'cmd' }));
+  const espera = { txt: 'rodando…', tipo: 'out' }; s.term.push(espera, { txt: '', tipo: 'out' });
+  s.rodando.set(id, espera);
+  if (s.term.length > TERM_MAX) s.term.splice(0, s.term.length - TERM_MAX);
+  abre(s, 'Terminal', s.term);
+}
+export function saidaDe(conteudo) {
+  const t = typeof conteudo === 'string' ? conteudo : Array.isArray(conteudo) ? conteudo.filter((x) => x.type === 'text').map((x) => x.text).join('\n') : '';
+  const ls = t.replace(/\r/g, '').replace(/\n+$/, '').split('\n');
+  return ls.length > SAIDA_MAX ? [...ls.slice(0, SAIDA_MAX), `… mais ${ls.length - SAIDA_MAX} linhas`] : ls;
+}
+function terminou(s, b) {
+  const espera = s.rodando.get(b.tool_use_id); if (!espera) return;
+  s.rodando.delete(b.tool_use_id);
+  const i = s.term.indexOf(espera), ls = saidaDe(b.content);
+  const tipo = b.is_error ? 'err' : 'out';
+  if (i >= 0) s.term.splice(i, 1, ...(ls.length && ls[0] !== '' ? ls : ['(sem saída)']).map((txt) => ({ txt, tipo })));
+  if (s.term.length > TERM_MAX) s.term.splice(0, s.term.length - TERM_MAX);
+  abre(s, 'Terminal', s.term);
+}
+
 function linha(s, d) {
   if (d.isSidechain || d.isMeta || d.isCompactSummary) return;
   const c = d.message?.content;
@@ -129,6 +155,7 @@ function linha(s, d) {
     for (const b of c) {
       if (b.type === 'text' && b.text && !b.text.startsWith('<')) poe(s, { t: 'voce', v: b.text });
       if (b.type === 'tool_result') {
+        terminou(s, b);
         const m = s.ferr.get(b.tool_use_id); s.ferr.delete(b.tool_use_id);
         if (m) { m.agora = false; if (m.t === 'sub') { m.ativo = false; s.subs.delete(b.tool_use_id); } }
       }
