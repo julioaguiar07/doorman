@@ -8,10 +8,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-/* Hallmark · v2.0.0 · shape: app screen · theme: custom (escritório isométrico claro) · signature: a tela de cada mesa mostra o estado e o código do agente */
+/* Hallmark · v2.0.0 · shape: app screen · theme: custom (escritório 3D branco com cafeteria) · signature: a tela de cada mesa mostra o estado e o código do agente */
 /* critique: o escritório é só um mapa calmo para achar o agente; o trabalho acontece no painel de código e conversa */
 /* Hallmark · waive 24b · espaçamentos de 2, 6, 10 e 14px · editor e conversa são desenho denso de app */
-/* Hallmark · waive 80 · div.escritorio, 53 formas · é a interface: cada mesa é um botão e a tela dela mostra o estado do agente, não é ilustração */
+/* Hallmark · waive 80 · div.escritorio, cena 3D · é a interface: cada mesa é um terminal clicável e a tela dela mostra o estado do agente, não é ilustração */
 /* Hallmark · waive 39b · rótulos das mesas com 28px de altura · ficam sobre o desenho e a mesa inteira também é clicável */
 :root{
   --bg:#e8edf4; --surface:#fdfdfe; --surface-2:#f3f6fa; --ink:#111a2e; --ink-2:#334155; --ink-3:#526072; --line:#d5dde8; --line-2:#c3cedc; --campo:#7d8ba3;
@@ -24,6 +24,8 @@
   --k:#c792ea; --s:#c3e88d; --f:#82aaff; --t:#ffcb6b; --n:#f78c6c; --c:#8d9bb8;
   --chao:#f6f8fb; --chao-lado:#cfd8e4; --chao-lado-2:#bcc7d6; --parede:#eef2f7; --parede-linha:#d3dbe6;
   --mesa:#fdfdfe; --mesa-lado:#d2dae6; --mesa-lado-2:#bfcadb; --tela:#22304a; --tela-borda:#16203a; --tela-off:#3a475e; --sombra:rgba(15,23,42,.12); --sombra-forte:rgba(15,23,42,.35);
+  --fundo-3d:#f4f6f9; --luz-ceu:#ffffff; --luz-chao:#d9dee6; --luz-sol:#fff8ee; --mesa-sel:#eaf1fd;
+  --balcao:#f2f2ef; --balcao-tampo:#c9a27c; --inox:#b8bfc7; --grafite:#2a2e35; --teclado:#e9ecf0; --tecla:#cfd5dd; --mouse:#f1f3f6; --pad:#3b4252; --xicara:#fbfaf7; --grao:#5a3a22; --vidro-3d:#cfe3f0;
   --mono:'JetBrains Mono',ui-monospace,monospace; --sans:Manrope,system-ui,sans-serif;
   --dur:160ms;
 }
@@ -56,32 +58,16 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
 kbd{font:inherit;font-size:12px;color:var(--ink-3);margin-left:8px}
 
 .escritorio{position:relative;flex:1;min-height:0}
-.escritorio svg{position:absolute;inset:0;width:100%;height:100%}
-.rotulos{position:absolute;inset:0;pointer-events:none}
-.rotulo{position:absolute;transform:translate(-50%,0);pointer-events:auto;height:28px;padding:0 10px;border-radius:6px;border:1px solid var(--line-2);background:var(--surface);font-size:13px;font-weight:600;white-space:nowrap;max-width:220px;overflow:hidden;text-overflow:ellipsis;box-shadow:0 1px 2px var(--sombra);transition:background-color var(--dur),border-color var(--dur)}
+.tela3d{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.rotulos{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.rotulo{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;height:28px;padding:0 10px;border-radius:6px;border:1px solid var(--line-2);background:var(--surface);font-size:13px;font-weight:600;white-space:nowrap;max-width:220px;overflow:hidden;text-overflow:ellipsis;box-shadow:0 1px 2px var(--sombra);transition:background-color var(--dur),border-color var(--dur)}
 .rotulo:hover{border-color:var(--accent-line)}
 .rotulo[data-estado="esperando"]{background:var(--warn-soft);border-color:var(--warn-line);color:var(--warn-text)}
 .rotulo[data-estado="pronto"]{background:var(--ok-soft);border-color:var(--ok-line);color:var(--ok-text)}
 .rotulo[data-estado="livre"]{color:var(--ink-3);font-weight:500}
 .rotulo[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.mesa{cursor:pointer}
-.mesa .tampo{fill:var(--mesa)}
-.mesa .lado-a{fill:var(--mesa-lado)}.mesa .lado-b{fill:var(--mesa-lado-2)}
-.mesa .moldura{fill:var(--tela-borda)}
-.mesa .tela{fill:var(--tela-off)}
-.mesa[data-estado="trabalhando"] .tela{fill:var(--tela)}
-.mesa[data-estado="esperando"] .tela{fill:var(--warn);animation:respira 2.6s ease-in-out infinite}
-.mesa[data-estado="pronto"] .tela{fill:var(--ok)}
-.mesa .codigo-tela{opacity:0}
-.mesa[data-estado="trabalhando"] .codigo-tela{opacity:1}
-.mesa[data-estado="trabalhando"] .codigo-tela line{animation:digita 2.4s steps(1) infinite}
-.mesa[data-estado="esperando"] .codigo-tela,.mesa[data-estado="pronto"] .codigo-tela{opacity:.5}
-.mesa .escolhida{fill:var(--accent-soft);stroke:var(--accent);opacity:0}
-.mesa[aria-current="true"] .escolhida{opacity:1}
-.mesa:hover .tampo{fill:var(--surface-2)}
-.robo .r-topo{fill:var(--sub-soft)}.robo .r-a{fill:var(--sub)}.robo .r-b{fill:var(--sub-text)}
-@keyframes respira{50%{opacity:.6}}
-@keyframes digita{0%{opacity:.25}50%{opacity:1}}
+.vista-ctl{position:absolute;right:16px;bottom:12px;display:flex;gap:8px}
+.dica3d{position:absolute;left:28px;top:4px;margin:0;max-width:440px;font-size:13px;line-height:1.5;color:var(--ink-3);pointer-events:none}
 .legenda{display:flex;flex-wrap:wrap;gap:18px;padding:0 28px 22px;font-size:13px;color:var(--ink-3)}
 .legenda span{display:flex;align-items:center;gap:6px}
 .legenda i{width:14px;height:10px;border-radius:2px}
@@ -178,7 +164,7 @@ kbd{font:inherit;font-size:12px;color:var(--ink-3);margin-left:8px}
 @media (max-width:760px){.top{flex-wrap:wrap;height:auto;padding:12px 16px;gap:10px}.top .resumo,.top .vazio-flex,kbd{display:none}.legenda{padding:0 16px 16px}}
 @media (max-width:1100px){.app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;height:auto}.escritorio{min-height:520px}.painel{margin:0 16px 16px;min-height:90vh}.plano{display:none}}
 @media (prefers-reduced-motion:reduce){
-  .mesa[data-estado="esperando"] .tela,.mesa[data-estado="trabalhando"] .codigo-tela line,.cursor{animation:none}
+  .cursor{animation:none}
   .fio .achou{animation:none;outline:2px solid var(--accent)}
   .btn,.rotulo,.subag .seta,.ln .comenta{transition:none}
 }
@@ -197,8 +183,9 @@ kbd{font:inherit;font-size:12px;color:var(--ink-3);margin-left:8px}
       <button class="btn cheio" id="novo">Nova mesa</button>
     </header>
     <div class="escritorio" id="escritorio">
-      <svg id="planta" aria-hidden="true"></svg>
       <div class="rotulos" id="rotulos"></div>
+      <p class="dica3d">Arraste para girar, role para aproximar, botão direito para mover a vista. Arraste monitor, teclado, mouse e mouse-pad pela mesa. Duplo clique numa mesa chega perto da tela.</p>
+      <div class="vista-ctl"><button class="btn" id="vertudo">Ver tudo</button><button class="btn" id="aproximar">Aproximar da tela</button></div>
     </div>
     <div class="legenda"><span><i style="background:var(--tela)"></i>Trabalhando</span><span><i style="background:var(--ok)"></i>Pronto, confira</span><span><i style="background:var(--warn)"></i>Esperando você</span><span><i style="background:var(--tela-off)"></i>Livre</span><span><i style="background:var(--sub)"></i>Subagente</span></div>
   </section>
@@ -216,6 +203,8 @@ kbd{font:inherit;font-size:12px;color:var(--ink-3);margin-left:8px}
 </div>
 <dialog class="busca" id="busca" aria-label="Buscar em todas as conversas"><input id="q" autocomplete="off" placeholder="Buscar em todas as conversas" aria-controls="achados"><div class="achados" id="achados" role="listbox"></div><p class="dica">Setas escolhem, Enter abre a mesa na mensagem, Esc fecha.</p></dialog>
 
+<script src="vendor/three.min.js"></script>
+<script src="escritorio3d.js"></script>
 <script>
 // ===== dados simulados no formato de eventos do Claude Code (texto, tool_use, pergunta) =====
 // shortcut: tudo aqui é simulado; trocar FEED por eventos reais das sessões quando ligarmos o backend
@@ -321,64 +310,18 @@ function realca(linha){
 }
 
 
-// ===== escritório isométrico: uma mesa por terminal aberto =====
-const COS=0.866, SEN=0.5, CEL=5, MESA_W=2.6, MESA_D=1.6, MESA_H=0.9;
-const P=(x,y,z=0)=>[(x-y)*COS,(x+y)*SEN-z];
-const pol=(cls,pts,extra='')=>`<polygon class="${cls}" points="${pts.map(p=>P(...p).map(v=>v.toFixed(2)).join(',')).join(' ')}" ${extra}/>`;
-const CORES=['--f','--s','--t','--k','--c','--n'];
-const hash=(s)=>[...s].reduce((h,c)=>(h*31+c.charCodeAt(0))|0,7);
-let grade={cols:2,rows:2};
-function posMesa(k){ return {cx:(k%grade.cols+.5)*CEL, cy:(Math.floor(k/grade.cols)+.5)*CEL}; }
-function desenhoMesa(a,k){
-  const {cx,cy}=posMesa(k), w=MESA_W/2, d=MESA_D/2, z=MESA_H;
-  const y=cy-d+0.3, x0=cx-0.95, x1=cx+0.75, z0=z+0.12, z1=z+1.45, h=hash(a.id);
-  let linhas='';
-  for(let r=0;r<5;r++){ const ind=((h>>r)&3)*0.12, len=0.35+((h>>(r+3))&7)*0.12, zz=z1-0.28-r*0.22;
-    linhas+=`<line x1="${P(x0+0.18+ind,y,zz)[0].toFixed(2)}" y1="${P(x0+0.18+ind,y,zz)[1].toFixed(2)}" x2="${P(Math.min(x1-0.15,x0+0.18+ind+len),y,zz)[0].toFixed(2)}" y2="${P(Math.min(x1-0.15,x0+0.18+ind+len),y,zz)[1].toFixed(2)}" style="stroke:var(${CORES[(h>>r)%CORES.length|0]||'--f'});animation-delay:${r*0.35}s" stroke-width="0.09" stroke-linecap="round"/>`; }
-  return `<g class="mesa" id="mesa-${k}" data-k="${k}">`
-    + pol('escolhida',[[cx-w-.45,cy-d-.45,0],[cx+w+.45,cy-d-.45,0],[cx+w+.45,cy+d+.45,0],[cx-w-.45,cy+d+.45,0]],'stroke-width="0.06"')
-    + pol('lado-a',[[cx+w,cy-d,z],[cx+w,cy+d,z],[cx+w,cy+d,0],[cx+w,cy-d,0]])
-    + pol('lado-b',[[cx-w,cy+d,z],[cx+w,cy+d,z],[cx+w,cy+d,0],[cx-w,cy+d,0]])
-    + pol('tampo',[[cx-w,cy-d,z],[cx+w,cy-d,z],[cx+w,cy+d,z],[cx-w,cy+d,z]])
-    + pol('moldura',[[x0-.07,y,z0-.07],[x1+.07,y,z0-.07],[x1+.07,y,z1+.07],[x0-.07,y,z1+.07]])
-    + pol('tela',[[x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1]])
-    + `<g class="codigo-tela">${linhas}</g><g class="robos"></g></g>`;
-}
-function robos(k,n){ // subagentes: cubinhos verde-água ao lado da mesa
-  const {cx,cy}=posMesa(k); let s='';
-  for(let r=0;r<Math.min(n,4);r++){ const x=cx+MESA_W/2+0.55, y=cy-0.6+r*0.62, t=0.42, z=0.42;
-    s+=`<g class="robo">${pol('r-a',[[x+t,y,z],[x+t,y+t,z],[x+t,y+t,0],[x+t,y,0]])}${pol('r-b',[[x,y+t,z],[x+t,y+t,z],[x+t,y+t,0],[x,y+t,0]])}${pol('r-topo',[[x,y,z],[x+t,y,z],[x+t,y+t,z],[x,y+t,z]])}</g>`; }
-  return s;
-}
+// ===== escritório 3D (escritorio3d.js): uma mesa por terminal aberto =====
 function montaTorre(){
-  const N=AGENTES.length, svg=$('planta'), caixa=$('rotulos');
-  $('escritorio').querySelector('.vazio-escritorio')?.remove();
-  if(!N){ svg.innerHTML=''; caixa.innerHTML=''; $('escritorio').insertAdjacentHTML('beforeend','<div class="vazio-escritorio">Nenhum terminal do Claude Code aberto.<br>Abra um e a mesa dele aparece aqui.</div>'); return; }
-  grade.cols=Math.max(2,Math.ceil(Math.sqrt(N))); grade.rows=Math.max(2,Math.ceil(N/grade.cols));
-  const W=grade.cols*CEL, D=grade.rows*CEL, H=4.2, T=0.7;
-  let s='';
-  s+=pol('parede',[[0,0,0],[W,0,0],[W,0,H],[0,0,H]],'style="fill:var(--parede);stroke:var(--parede-linha)" stroke-width="0.04"');
-  s+=pol('parede',[[0,0,0],[0,D,0],[0,D,H],[0,0,H]],'style="fill:var(--parede);stroke:var(--parede-linha)" stroke-width="0.04"');
-  s+=pol('chao',[[0,0,0],[W,0,0],[W,D,0],[0,D,0]],'style="fill:var(--chao);stroke:var(--parede-linha)" stroke-width="0.04"');
-  s+=pol('chao',[[W,0,0],[W,D,0],[W,D,-T],[W,0,-T]],'style="fill:var(--chao-lado)"');
-  s+=pol('chao',[[0,D,0],[W,D,0],[W,D,-T],[0,D,-T]],'style="fill:var(--chao-lado-2)"');
-  for(let i=1;i<grade.cols;i++){ const a=P(i*CEL,0), b=P(i*CEL,D); s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" style="stroke:var(--parede-linha)" stroke-width="0.03"/>`; }
-  for(let j=1;j<grade.rows;j++){ const a=P(0,j*CEL), b=P(W,j*CEL); s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" style="stroke:var(--parede-linha)" stroke-width="0.03"/>`; }
-  // de trás para a frente, para a mesa da frente cobrir a de trás
-  AGENTES.map((a,k)=>[a,k]).sort((p,q)=>{ const A=posMesa(p[1]), B=posMesa(q[1]); return (A.cx+A.cy)-(B.cx+B.cy); }).forEach(([a,k])=>{ s+=desenhoMesa(a,k); });
-  const x0=P(0,D)[0]-1.5, x1=P(W,0)[0]+3, y0=P(0,0,H)[1]-0.5, y1=P(W,D,-T)[1]+2.4;
-  svg.setAttribute('viewBox',`${x0} ${y0} ${x1-x0} ${y1-y0}`); svg.innerHTML=s;
-  svg.querySelectorAll('.mesa').forEach((g)=>g.addEventListener('click',()=>escolhe(AGENTES[+g.dataset.k])));
-  caixa.innerHTML='';
+  const caixa=$('rotulos'); caixa.innerHTML='';
+  $('escritorio').querySelector('.sem-mesas')?.remove();
+  if(!AGENTES.length) $('escritorio').insertAdjacentHTML('beforeend','<div class="vazio-escritorio sem-mesas">Nenhum terminal do Claude Code aberto.<br>Abra um e a mesa dele aparece aqui.</div>');
   AGENTES.forEach((a,k)=>{ const b=document.createElement('button'); b.className='rotulo'; b.id='rotulo-'+k; b.addEventListener('click',()=>escolhe(AGENTES[k])); caixa.appendChild(b); });
-  medeTorre();
+  window.E3D?.monta(AGENTES);
 }
-// posiciona os rótulos (HTML, para o teclado e leitor de tela) sob cada mesa
-function medeTorre(){
-  const svg=$('planta'), ctm=svg.getScreenCTM(), base=$('escritorio').getBoundingClientRect(); if(!ctm) return;
-  AGENTES.forEach((a,k)=>{ const b=$('rotulo-'+k); if(!b) return; const {cx,cy}=posMesa(k), [x,y]=P(cx+0.2,cy+MESA_D/2+0.5,0);
-    const pt=new DOMPoint(x,y).matrixTransform(ctm); b.style.left=(pt.x-base.left)+'px'; b.style.top=(pt.y-base.top)+'px'; });
-}
+function medeTorre(){ window.E3D?.redimensiona(); }
+if(window.E3D) E3D.onEscolhe=(k)=>escolhe(AGENTES[k]);
+$('vertudo').onclick=()=>window.E3D?.verTudo();
+$('aproximar').onclick=()=>window.E3D?.aproxima(AGENTES.indexOf(sel));
 function escolhe(a){ if(!a) return; sel=a; prontoAte.delete(a.id); desenha(); }
 
 // terminou (trabalhando → livre): fica "pronto" em verde por 1 min ou até você entrar na mesa ou responder
@@ -392,14 +335,13 @@ function vista(a){
 const ROTULO_TXT={esperando:'precisa de você', pronto:'pronto'};
 function desenhaTorre(){
   AGENTES.forEach((a,k)=>{
-    const g=$('mesa-'+k), b=$('rotulo-'+k); if(!g||!b) return;
+    const b=$('rotulo-'+k); if(!b) return;
     const v=vista(a), subs=(a.subs||[]).length;
-    g.dataset.estado=v; g.setAttribute('aria-current',a===sel);
-    if(g.dataset.subs!==String(subs)){ g.dataset.subs=subs; g.querySelector('.robos').innerHTML=robos(k,subs); }
     b.dataset.estado=v; b.setAttribute('aria-pressed',a===sel);
     b.textContent=ROTULO_TXT[v]?`${a.nome}: ${ROTULO_TXT[v]}`:a.nome; b.title=a.nome;
     b.setAttribute('aria-label',`Mesa ${k+1}, ${a.nome}, ${ESTADO_TXT[v]}${subs?`, ${subs} subagente${subs>1?'s':''}`:''}`);
   });
+  window.E3D?.atualiza(AGENTES, sel);
   const n=(e)=>AGENTES.filter(a=>a.vista===e).length, w=n('esperando'), p=n('pronto');
   $('resumo').innerHTML=`${n('trabalhando')} trabalhando${p?`, ${p} pronto${p>1?'s':''}`:''}${w?`, <b>${w} esperando você</b>`:''}, ${n('livre')} livres`;
   if(sel){ const s=$('selo'); s.dataset.estado=sel.vista||sel.estado; s.textContent=SELO_TXT[s.dataset.estado]; }
