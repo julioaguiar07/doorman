@@ -1,10 +1,10 @@
 # Doorman
 
-**Os seus agentes do Claude Code num escritório em 3D.** Cada mesa é um terminal aberto. Você vê de longe quem está trabalhando, quem terminou, quem está esperando você e quem está livre; clica na mesa e acompanha o código e os comandos ao vivo, comenta numa linha e conversa com o agente.
+**Os seus agentes do Claude Code num escritório.** Cada mesa é um terminal aberto. Você vê de longe quem está trabalhando, quem terminou, quem está esperando você e quem está livre; clica na mesa e acompanha o código e os comandos ao vivo, comenta numa linha e conversa com o agente.
 
 ![Doorman: o escritório com as mesas à esquerda e, à direita, o código em cima e a conversa embaixo](docs/screenshot.png)
 
-> **English, in short:** Doorman is a minimal 3D office for your Claude Code agents. Each white desk is one open terminal; its monitor shows the agent's live code, turns green when it finishes and amber when it needs you, and small teal cubes appear for subagents. Orbit, zoom, fly up to a screen and drag the monitor, keyboard and mouse around the desk; a coffee counter sits on the back wall. Click a desk to watch files and commands live, comment on a line and chat with that agent. A small Node server (`node server.mjs`, no dependencies) reads your live Claude Code sessions from `~/.claude`, so every open terminal becomes a desk; with Habblaud's Claude Code plugins installed you can also send prompts and approve permissions from the page. Opened as a plain file, it runs a demo.
+> **English, in short:** Doorman is a minimal visual office for your Claude Code agents. Each desk is one open terminal; its monitor shows code while it works, turns green when it finishes and amber when it needs you, and small teal cubes appear for subagents. Switch between office plus chat, full-screen chat with live code on the right, or office only. Click a desk to watch files and commands live, comment on a line and chat with that agent. A small Node server (`node server.mjs`, no dependencies) reads your live Claude Code sessions from `~/.claude`, so every open terminal becomes a desk; with Habblaud's Claude Code plugins installed you can also send prompts and approve permissions from the page. Opened as a plain file, it runs a demo.
 
 ## Status
 
@@ -79,21 +79,13 @@ As **divisórias se arrastam**:
 
 Duplo clique numa divisória volta ao tamanho padrão; com o foco nela, as setas do teclado também ajustam. Os tamanhos ficam salvos.
 
-### O escritório 3D (esquerda)
+### O escritório
 
-- **Cada mesa branca é um terminal aberto.** Abriu um terminal do Claude Code, ganhou uma mesa; fechou, a mesa some. No fundo, encostado na parede, fica o balcão da cafeteria: máquina de espresso de dois grupos com xícaras em cima, moedor, prateleiras, luminárias pendentes e banquetas. Cada mesa tem a sua cadeira.
-- **A tela do monitor mostra o agente ao vivo:** o código ou os comandos que ele está mexendo, com as cores de estado:
-  - **Com código:** trabalhando.
-  - **Verde, "Pronto, confira":** acabou de terminar. Fica verde por 1 minuto ou até você entrar na mesa ou responder.
-  - **Laranja pulsando, "Precisa de você":** esperando uma resposta ou uma aprovação. O rótulo da mesa também avisa.
-  - **Apagada, "Livre":** esperando o próximo pedido.
-- **Subagentes** aparecem como cubinhos verde-água no canto da mesa, um por subagente trabalhando.
-- **Mexer na vista:** arraste para girar, role a roda do mouse para aproximar, arraste com o botão direito (ou com Shift) para mover a vista.
-- **Chegar perto da tela:** dê duplo clique numa mesa, ou escolha a mesa e clique em **Aproximar da tela**. **Ver tudo** volta à vista inicial.
-- **Arrumar a mesa:** arraste o monitor, o teclado, o mouse e o mouse-pad para onde quiser no tampo. O lugar fica salvo no navegador, por pasta do agente.
-- **Clique na mesa** (ou no rótulo dela) para abrir o agente no painel da direita. A mesa escolhida fica levemente azul.
-- **No topo:** quantos estão trabalhando, prontos, esperando você e livres, e o **uso do seu plano** (janela de 5 horas e semana; passe o mouse para ver a hora em que renova). A barra fica laranja a partir de 80% e vermelha a partir de 95%. Os números vêm do mod do Habblaud, que os grava a cada turno em `~/.habblaud/usage/`; sem ele, o medidor não aparece. (Na demonstração, o botão **Nova mesa** acrescenta uma mesa de exemplo.)
-- O 3D usa WebGL: precisa do Chrome ou do Edge atualizados.
+- **Cada mesa é um terminal aberto.** Abriu um terminal, ganhou uma mesa; fechou, a mesa some.
+- **A tela do monitor mostra o estado:** com código passando é trabalhando; verde é pronto (por 1 minuto ou até você entrar); laranja pulsando é esperando você; apagada é livre.
+- **Subagentes** aparecem como cubinhos verde-água ao lado da mesa.
+- **Clique na mesa** (ou no rótulo) para abrir o agente.
+- **No topo:** o resumo, o uso do plano (5 horas e semana) e a busca.
 
 ### Buscar em todas as conversas (Ctrl+K)
 
@@ -135,15 +127,13 @@ A página é um arquivo só, o `index.html`; o servidor é o `server.mjs`.
 - **Demonstração:** a lista `AGENTES` define cada mesa de exemplo (nome, pasta, estado, arquivos e o roteiro inicial). A lista `TAREFAS` define o que cada um faz depois, em ciclo.
 - **Porta:** `DOORMAN_PORT=5000 node server.mjs`. Os plugins do Habblaud procuram a 4747; com outra porta, defina também `HABBLAUD_PORT` no `settings.json` do Claude Code.
 - **Cores:** todas ficam em variáveis no início do CSS (`:root`).
-- **Escritório 3D:** fica em `escritorio3d.js` (three.js). Cores das mesas, periféricos, balcão e luz são variáveis no `:root` do `index.html` (`--mesa`, `--pad`, `--balcao`, `--inox`...). O tamanho da mesa está em `MESA`, e o espaço entre mesas em `DX` e `DZ`.
+- **Escritório:** o desenho é SVG gerado no `index.html` (funções `montaTorre` e `desenhoMesa`).
 
 ## Estrutura
 
 ```
 doorman/
 ├── index.html          a página inteira (HTML, CSS e JavaScript)
-├── escritorio3d.js     o escritório em 3D (mesas, periféricos, balcão, câmera)
-├── vendor/three.min.js three.js r159 (MIT), incluído para funcionar sem internet
 ├── server.mjs          servidor local: lê as sessões do Claude Code e fala com os plugins
 ├── server.test.mjs     teste rápido (node server.test.mjs)
 ├── agentes.exemplo.json  modelo do agentes.json (nomes e ordem das mesas)
@@ -156,10 +146,7 @@ doorman/
 
 - [x] Ligar cada mesa a uma sessão real do Claude Code, com mensagens e aprovações pela tela.
 - [x] Comentar numa linha do código e mandar ao agente.
-- [x] Escritório em 3D: girar, aproximar, chegar perto da tela, arrastar periféricos.
-- [ ] Loja de periféricos: mouse-pads, mouses e teclados para trocar em cada mesa.
-- [ ] Máquina de espresso funcional no balcão: grãos, moagem, extração single e duplo, vaporizar leite; espresso, latte e mocha.
-- [ ] Latte art de verdade, escolher a xícara e levá-la para uma mesa.
+- [ ] Game do barista (rascunho no ramo `3d-cafeteria`).
 - [ ] Mostrar os passos de cada subagente (hoje o cubinho e o bloco na conversa mostram só a tarefa).
 
 ## Licença
