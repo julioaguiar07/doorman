@@ -26,6 +26,7 @@
   --mesa:#fdfdfe; --mesa-lado:#d2dae6; --mesa-lado-2:#bfcadb; --tela:#22304a; --tela-borda:#16203a; --tela-off:#3a475e; --sombra:rgba(15,23,42,.12); --sombra-forte:rgba(15,23,42,.35);
   --fundo-3d:#f4f6f9; --luz-ceu:#ffffff; --luz-chao:#d9dee6; --luz-sol:#fff8ee; --mesa-sel:#eaf1fd;
   --balcao:#f2f2ef; --balcao-tampo:#c9a27c; --inox:#b8bfc7; --grafite:#2a2e35; --teclado:#e9ecf0; --tecla:#cfd5dd; --mouse:#f1f3f6; --pad:#3b4252; --xicara:#fbfaf7; --grao:#5a3a22; --vidro-3d:#cfe3f0;
+  --cafe-liq:#3a2215; --crema:#a8703f; --leite:#f6f1e6; --choco:#4b2a1b; --po:#5b3b25; --borra:#2e1f15; --vapor:#f3f6fa; --agulha:#c8372d; --lcd:#0f1a14; --lcd-tinta:#9fe3a9;
   --mono:'JetBrains Mono',ui-monospace,monospace; --sans:Manrope,system-ui,sans-serif;
   --dur:160ms;
 }
@@ -90,6 +91,23 @@ kbd{font:inherit;font-size:12px;color:var(--ink-3);margin-left:8px}
 .rotulo[data-estado="livre"]{color:var(--ink-3);font-weight:500}
 .rotulo[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .vista-ctl{position:absolute;right:16px;bottom:12px;display:flex;gap:8px}
+.barista{position:absolute;top:12px;right:16px;width:320px;max-height:calc(100% - 80px);overflow-y:auto;scrollbar-width:none;padding:16px;border-radius:12px;background:var(--surface);border:1px solid var(--line-2);box-shadow:0 6px 24px var(--sombra);display:flex;flex-direction:column;gap:10px}
+.b-cab{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:16px}
+.b-cab .btn{height:30px;padding:0 10px;font-size:13px}
+.b-passo{margin:0;font-size:14px;line-height:1.5;color:var(--ink-2)}
+.b-aviso{margin:0;font-size:13px;line-height:1.45;padding:8px 10px;border-radius:8px;background:var(--warn-soft);color:var(--warn-text)}
+.b-medidas{display:flex;flex-direction:column;gap:8px}
+.b-med{display:grid;grid-template-columns:1fr auto;gap:4px 8px;font-size:13px;color:var(--ink-3)}
+.b-med b{font:600 13px var(--mono);color:var(--ink)}
+.b-med b.ok{color:var(--ok-text)}
+.b-med i{grid-column:1/-1;height:4px;border-radius:2px;background:var(--line);position:relative;overflow:hidden}
+.b-med i::after{content:"";position:absolute;inset:0;background:var(--accent);transform-origin:left;transform:scaleX(var(--f))}
+.b-notas{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:1.45}
+.b-notas li{padding:7px 10px;border-radius:8px}
+.b-notas .ok{background:var(--ok-soft);color:var(--ok-text)}
+.b-notas .ajuste{background:var(--warn-soft);color:var(--warn-text)}
+.b-acoes{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.b-acoes .btn{height:34px;font-size:13px;touch-action:none;user-select:none}
 .dica3d{position:absolute;left:28px;top:4px;margin:0;max-width:440px;font-size:13px;line-height:1.5;color:var(--ink-3);pointer-events:none}
 .legenda{display:flex;flex-wrap:wrap;gap:18px;padding:0 28px 22px;font-size:13px;color:var(--ink-3)}
 .legenda span{display:flex;align-items:center;gap:6px}
@@ -215,8 +233,15 @@ kbd{font:inherit;font-size:12px;color:var(--ink-3);margin-left:8px}
   <section class="lado" aria-label="Escritório">
     <div class="escritorio" id="escritorio">
       <div class="rotulos" id="rotulos"></div>
+      <section class="barista" id="barista" aria-label="Barista" hidden>
+        <div class="b-cab"><b id="b-titulo">Cafeteria</b><button class="btn" id="b-sair" type="button">Sair</button></div>
+        <p class="b-passo" id="b-passo" aria-live="polite"></p>
+        <p class="b-aviso" id="b-aviso" hidden></p>
+        <div class="b-medidas" id="b-medidas"></div>
+        <div class="b-acoes" id="b-acoes"></div>
+      </section>
       <p class="dica3d">Arraste para girar, role para aproximar, botão direito para mover a vista. Arraste monitor, teclado, mouse e mouse-pad pela mesa. Duplo clique numa mesa chega perto da tela.</p>
-      <div class="vista-ctl"><button class="btn" id="vertudo">Ver tudo</button><button class="btn" id="aproximar">Aproximar da tela</button></div>
+      <div class="vista-ctl"><button class="btn" id="cafe">Fazer um café</button><button class="btn" id="vertudo">Ver tudo</button><button class="btn" id="aproximar">Aproximar da tela</button></div>
     </div>
     <div class="legenda"><span><i style="background:var(--tela)"></i>Trabalhando</span><span><i style="background:var(--ok)"></i>Pronto, confira</span><span><i style="background:var(--warn)"></i>Esperando você</span><span><i style="background:var(--tela-off)"></i>Livre</span><span><i style="background:var(--sub)"></i>Subagente</span></div>
   </section>
@@ -238,6 +263,7 @@ kbd{font:inherit;font-size:12px;color:var(--ink-3);margin-left:8px}
 
 <script src="vendor/three.min.js"></script>
 <script src="escritorio3d.js"></script>
+<script src="cafeteria.js"></script>
 <script>
 // ===== dados simulados no formato de eventos do Claude Code (texto, tool_use, pergunta) =====
 // shortcut: tudo aqui é simulado; trocar FEED por eventos reais das sessões quando ligarmos o backend
