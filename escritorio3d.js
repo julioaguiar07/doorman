@@ -38,7 +38,7 @@
   // ---------- sala: chão, parede do fundo e o balcão da cafeteria ----------
   const sala = new T.Group(); cena.add(sala);
   const M = { mesa: mat('--mesa', { roughness: 0.45 }), perna: mat('--mesa-lado'), chao: mat('--chao', { roughness: 0.9 }), parede: mat('--parede', { roughness: 0.95 }),
-    balcao: mat('--balcao'), tampo: mat('--balcao-tampo', { roughness: 0.5 }), inox: mat('--inox', { metalness: 0.85, roughness: 0.28 }), preto: mat('--grafite', { roughness: 0.4 }),
+    balcao: mat('--balcao'), tampo: mat('--balcao-tampo', { roughness: 0.5 }), inox: mat('--inox', { metalness: 0.35, roughness: 0.3 }), preto: mat('--grafite', { roughness: 0.4 }),
     moldura: mat('--tela-borda', { roughness: 0.35 }), teclado: mat('--teclado'), tecla: mat('--tecla'), mouse: mat('--mouse', { roughness: 0.3 }), pad: mat('--pad', { roughness: 0.95 }),
     sub: mat('--sub', { roughness: 0.3 }), xicara: mat('--xicara', { roughness: 0.25 }), grao: mat('--grao', { roughness: 0.8 }) };
   let fundoZ = -6;
@@ -51,23 +51,81 @@
     const L = Math.max(6, largura * 0.8), bal = new T.Group(); bal.position.set(0, 0, fundoZ + 0.4); sala.add(bal);
     const corpo = caixaM(L, 0.95, 0.75, M.balcao); corpo.position.y = 0.475; bal.add(corpo);
     const tampo = caixaM(L + 0.1, 0.05, 0.82, M.tampo); tampo.position.y = 0.975; bal.add(tampo);
-    const prat = caixaM(L * 0.7, 0.04, 0.28, M.tampo); prat.position.set(0, 2.05, -0.22); bal.add(prat); // prateleira com xícaras
-    for (let i = 0; i < 8; i++) { const x = cil(0.055, 0.045, 0.09, M.xicara); x.position.set(-L * 0.3 + i * (L * 0.6 / 7), 2.115, -0.22); bal.add(x); }
-    bal.add(maquinaEspresso(-0.6), moedor(0.55), potes(1.25));
-  }
-  // máquina de espresso (etapa 3 deixa cada parte funcionar; por ora, o modelo)
-  function maquinaEspresso(x) {
-    const g = new T.Group(); g.position.set(x, 1.0, -0.05);
-    const corpo = caixaM(0.85, 0.5, 0.5, M.inox); corpo.position.y = 0.25; g.add(corpo);
-    const topo = caixaM(0.85, 0.04, 0.5, M.preto); topo.position.y = 0.52; g.add(topo);
-    const bandeja = caixaM(0.75, 0.03, 0.22, M.preto); bandeja.position.set(0, 0.02, 0.33); g.add(bandeja);
-    for (const dx of [-0.18, 0.18]) {
-      const grupo = cil(0.055, 0.06, 0.08, M.inox); grupo.position.set(dx, 0.28, 0.29); g.add(grupo);
-      const cabo = caixaM(0.04, 0.03, 0.18, M.preto); cabo.position.set(dx, 0.23, 0.42); g.add(cabo);
-      for (let b = 0; b < 2; b++) { const bt = cil(0.018, 0.018, 0.015, M.preto, 12); bt.rotation.x = Math.PI / 2; bt.position.set(dx - 0.03 + b * 0.06, 0.42, 0.252); g.add(bt); }
+    // duas prateleiras na parede: xícaras, potes e garrafas (como nas referências)
+    for (const [px, py, w] of [[-L * 0.22, 1.75, L * 0.34], [L * 0.22, 2.2, L * 0.3]]) {
+      const pr = caixaM(w, 0.035, 0.24, M.tampo); pr.position.set(px, py, -0.25); bal.add(pr);
+      for (let i = 0; i < 6; i++) {
+        const gx = px - w / 2 + 0.15 + i * ((w - 0.3) / 5), tipo = (i + (py > 2 ? 1 : 0)) % 3;
+        const o = tipo === 0 ? xicara() : tipo === 1 ? cil(0.05, 0.05, 0.16, M.xicara) : garrafa();
+        o.position.set(gx, py + 0.0175 + (tipo === 1 ? 0.08 : 0), -0.25); bal.add(o);
+      }
     }
-    const lanca = cil(0.008, 0.008, 0.22, M.inox, 8); lanca.position.set(0.38, 0.18, 0.3); lanca.rotation.z = 0.25; g.add(lanca);
-    const mano = cil(0.04, 0.04, 0.012, M.xicara, 20); mano.rotation.x = Math.PI / 2; mano.position.set(0, 0.42, 0.252); g.add(mano);
+    // luminárias pendentes sobre o balcão
+    for (const px of [-L * 0.3, 0, L * 0.3]) {
+      const fio = cil(0.004, 0.004, 1.1, M.preto, 6); fio.position.set(px, 3.05, 0.1); bal.add(fio);
+      const cup = cil(0.07, 0.11, 0.24, M.xicara); cup.position.set(px, 2.4, 0.1); bal.add(cup);
+      const luz = new T.PointLight(cor('--luz-sol'), 0.6, 3.5); luz.position.set(px, 2.2, 0.1); bal.add(luz);
+    }
+    // letreiro "Coffee" na frente do balcão
+    const c = document.createElement('canvas'); c.width = 512; c.height = 160;
+    const g2 = c.getContext('2d'); g2.font = '700 120px Manrope, sans-serif'; g2.textAlign = 'center'; g2.textBaseline = 'middle';
+    g2.fillStyle = raiz.getPropertyValue('--balcao-tampo').trim(); g2.fillText('Coffee', 256, 86);
+    const tx = new T.CanvasTexture(c); tx.colorSpace = T.SRGBColorSpace;
+    const placa = new T.Mesh(new T.PlaneGeometry(1.6, 0.5), new T.MeshStandardMaterial({ map: tx, transparent: true, roughness: 0.6 }));
+    placa.position.set(L * 0.28, 0.5, 0.38); bal.add(placa);
+    // banquetas na frente
+    for (const px of [-L * 0.35, -L * 0.2, L * 0.05]) { const b = banqueta(); b.position.set(px, 0, 0.85); bal.add(b); }
+    bal.add(maquinaEspresso(-0.7), moedor(0.55), potes(1.15));
+  }
+  // máquina de espresso de dois grupos (referências do Júlio); a etapa 3 faz cada parte funcionar
+  function xicara() {
+    const g = new T.Group();
+    const corpo = cil(0.045, 0.035, 0.07, M.xicara); corpo.position.y = 0.035; g.add(corpo);
+    const asa = new T.Mesh(new T.TorusGeometry(0.022, 0.006, 6, 12, Math.PI), M.xicara); asa.rotation.z = -Math.PI / 2; asa.position.set(0.045, 0.035, 0); g.add(asa);
+    return g;
+  }
+  function garrafa() {
+    const g = new T.Group();
+    const corpo = cil(0.035, 0.035, 0.18, M.preto, 12); corpo.position.y = 0.09; g.add(corpo);
+    const gargalo = cil(0.012, 0.03, 0.08, M.preto, 10); gargalo.position.y = 0.22; g.add(gargalo);
+    return g;
+  }
+  function banqueta() {
+    const g = new T.Group();
+    const assento = cil(0.18, 0.17, 0.05, M.xicara); assento.position.y = 0.72; g.add(assento);
+    const haste = cil(0.02, 0.02, 0.7, M.inox, 10); haste.position.y = 0.36; g.add(haste);
+    const pe = cil(0.16, 0.18, 0.02, M.inox); pe.position.y = 0.01; g.add(pe);
+    return g;
+  }
+  function maquinaEspresso(x) {
+    const g = new T.Group(); g.position.set(x, 1.0, -0.08);
+    const W = 1.05, H = 0.52, D = 0.55;
+    const base = caixaM(W, 0.09, D, M.inox); base.position.y = 0.045; g.add(base);
+    const fundo = caixaM(W, H, 0.2, M.inox); fundo.position.set(0, H / 2, -D / 2 + 0.1); g.add(fundo);
+    const cabeca = caixaM(W, 0.16, D * 0.75, M.inox); cabeca.position.set(0, H - 0.08, -D * 0.125); g.add(cabeca);
+    const frente = caixaM(W * 0.86, 0.1, 0.01, M.preto); frente.position.set(0, H - 0.08, D * 0.25 + 0.005); g.add(frente);
+    // aquecedor de xícaras com grade e xícaras viradas
+    const grade = caixaM(W - 0.06, 0.012, D * 0.7, M.preto); grade.position.set(0, H + 0.006, -D * 0.125); g.add(grade);
+    for (let i = 0; i < 6; i++) { const xc = xicara(); xc.rotation.x = Math.PI; xc.position.set(-0.38 + i * 0.15, H + 0.085, -0.12 + (i % 2) * 0.12); g.add(xc); }
+    // painel: duas fileiras de botões e o manômetro
+    for (const dx of [-0.24, 0.24]) for (let b = 0; b < 4; b++) {
+      const bt = cil(0.011, 0.011, 0.012, M.xicara, 10); bt.rotation.x = Math.PI / 2; bt.position.set(dx - 0.07 + b * 0.047, H - 0.08, D * 0.25 + 0.016); g.add(bt);
+    }
+    const mano = cil(0.035, 0.035, 0.012, M.xicara, 20); mano.rotation.x = Math.PI / 2; mano.position.set(0, H - 0.08, D * 0.25 + 0.016); g.add(mano);
+    // grupos e porta-filtros com cabo de madeira
+    for (const dx of [-0.24, 0.24]) {
+      const grupo = cil(0.05, 0.055, 0.07, M.inox); grupo.position.set(dx, H - 0.195, 0.08); g.add(grupo);
+      const filtro = cil(0.045, 0.04, 0.035, M.inox); filtro.position.set(dx, H - 0.245, 0.08); g.add(filtro);
+      const cabo = cil(0.014, 0.018, 0.17, M.tampo, 10); cabo.rotation.x = Math.PI / 2 - 0.12; cabo.position.set(dx, H - 0.25, 0.2); g.add(cabo);
+    }
+    // lancetas de vapor nos dois lados, com botão de girar
+    for (const lado of [-1, 1]) {
+      const k = cil(0.025, 0.025, 0.03, M.preto, 12); k.rotation.z = Math.PI / 2; k.position.set(lado * (W / 2 + 0.015), H - 0.08, 0.05); g.add(k);
+      const l = cil(0.006, 0.006, 0.32, M.inox, 8); l.position.set(lado * (W / 2 - 0.06), H - 0.3, 0.2); l.rotation.z = lado * 0.12; g.add(l);
+    }
+    // bandeja com grade de barras
+    const bandeja = caixaM(W - 0.04, 0.03, 0.24, M.inox); bandeja.position.set(0, 0.105, 0.17); g.add(bandeja);
+    for (let i = 0; i < 14; i++) { const barra = caixaM(0.012, 0.006, 0.22, M.preto, false); barra.position.set(-0.45 + i * 0.07, 0.123, 0.17); g.add(barra); }
     return g;
   }
   function moedor(x) {
@@ -139,6 +197,11 @@
     m.itens.teclado = item('teclado', teclado, ...pos('teclado', -0.05, 0.22));
     m.itens.mouse = item('mouse', mouse, ...pos('mouse', 0.55, 0.18));
     m.subs.position.set(-0.75, topo, -0.25); g.add(m.subs);
+    const cad = new T.Group(); cad.position.set(0, 0, MESA.d / 2 + 0.35); g.add(cad);
+    const assento = caixaM(0.46, 0.06, 0.44, M.mesa); assento.position.y = 0.47; cad.add(assento);
+    const encosto = caixaM(0.44, 0.48, 0.05, M.mesa); encosto.position.set(0, 0.78, 0.22); encosto.rotation.x = -0.1; cad.add(encosto);
+    const coluna = cil(0.025, 0.025, 0.36, M.inox, 10); coluna.position.y = 0.26; cad.add(coluna);
+    for (let r = 0; r < 5; r++) { const perna = caixaM(0.03, 0.025, 0.28, M.inox); perna.rotation.y = r * Math.PI * 2 / 5; perna.position.set(Math.sin(r * Math.PI * 2 / 5) * 0.13, 0.05, Math.cos(r * Math.PI * 2 / 5) * 0.13); cad.add(perna); }
     cena.add(g);
     return m;
   }

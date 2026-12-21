@@ -35,7 +35,30 @@ html,body{margin:0;height:100%;overflow-x:clip;background:var(--bg);color:var(--
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
-.app{display:grid;grid-template-columns:minmax(0,1fr) 620px;height:100vh;min-height:0}
+.app{--painel-w:620px;--fonte-h:46%;--codigo-w:48%;display:grid;height:100vh;min-height:0;grid-template-rows:64px minmax(0,1fr);grid-template-columns:minmax(0,1fr) 10px var(--painel-w);grid-template-areas:"top top top" "lado div painel"}
+.app>.top{grid-area:top}.app>.lado{grid-area:lado}.app>.painel{grid-area:painel}.app>.divisor{grid-area:div}.app>.lista{grid-area:lista}
+.app[data-modo="conversa"]{grid-template-columns:240px minmax(0,1fr);grid-template-areas:"top top" "lista painel"}
+.app[data-modo="escritorio"]{grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "lado"}
+.app[data-modo="conversa"] .lado,.app[data-modo="conversa"]>.divisor,.app[data-modo="escritorio"] .painel,.app[data-modo="escritorio"]>.divisor,.app:not([data-modo="conversa"]) .lista{display:none}
+.divisor{position:relative;cursor:col-resize;touch-action:none}
+.divisor::after{content:"";position:absolute;inset:40% 3px;border-radius:3px;background:var(--line-2);transition:background-color var(--dur)}
+.divisor:hover::after,.divisor:focus-visible::after,.divisor[data-ativo]::after{background:var(--accent)}
+.divisor:focus-visible{outline:none}
+.divisor.horiz{cursor:row-resize;height:10px;margin:0 22px}
+.divisor.horiz::after{inset:3px 40%}
+.modos{display:flex;padding:3px;gap:2px;border-radius:9px;background:var(--surface-2);border:1px solid var(--line)}
+.modos button{height:30px;padding:0 12px;border:0;border-radius:6px;background:none;font-size:13px;color:var(--ink-2);white-space:nowrap;transition:background-color var(--dur)}
+.modos button:hover{background:var(--surface)}
+.modos button[aria-pressed="true"]{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:0 1px 2px var(--sombra)}
+.lista{display:flex;flex-direction:column;gap:4px;padding:0 12px 16px 16px;overflow-y:auto;scrollbar-width:none}
+.lista button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:9px 12px;border:1px solid transparent;border-radius:8px;background:none;text-align:left;transition:background-color var(--dur)}
+.lista button:hover{background:var(--surface)}
+.lista button[aria-current="true"]{background:var(--surface);border-color:var(--line-2)}
+.lista b{font-size:14px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lista span{font-size:13px;color:var(--ink-3)}
+.lista [data-estado="esperando"] span{color:var(--warn-text);font-weight:600}
+.lista [data-estado="pronto"] span{color:var(--ok-text)}
+
 .lado{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0}
 .top{height:64px;display:flex;align-items:center;gap:14px;padding:0 28px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px}
@@ -74,7 +97,7 @@ kbd{font:inherit;font-size:12px;color:var(--ink-3);margin-left:8px}
 .vazio-escritorio{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--ink-3);font-size:15px;line-height:1.6;padding:24px}
 
 /* painel: código em cima, conversa embaixo */
-.painel{margin:16px 16px 16px 0;background:var(--surface);border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.painel{margin:0 16px 16px 0;background:var(--surface);border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
 .cab{display:flex;align-items:flex-start;gap:12px;padding:18px 22px 14px;border-bottom:1px solid var(--line)}
 .cab h1{margin:0;text-wrap:balance;font-size:19px;font-weight:700;overflow-wrap:break-word;min-width:0}
 .cab .sub{font-size:13px;color:var(--ink-3);margin-top:2px;overflow-wrap:anywhere}
@@ -88,7 +111,7 @@ kbd{font:inherit;font-size:12px;color:var(--ink-3);margin-left:8px}
 .aba[aria-selected="true"]{background:var(--code-bg);border-color:var(--code-bg);color:var(--code-ink)}
 .delta{margin-left:auto;flex:none;font:500 12px var(--mono)}
 .delta .a{color:var(--ok)}.delta .d{color:var(--red);margin-left:8px}
-.fonte{flex:1.15;min-height:120px;margin:0 22px;border-radius:10px;background:var(--code-bg);overflow:auto;padding:10px 0;font:400 13px/1.7 var(--mono);color:var(--code-ink);scrollbar-width:thin;scrollbar-color:var(--code-line) transparent}
+.fonte{flex:0 0 var(--fonte-h);min-height:80px;margin:0 22px;border-radius:10px;background:var(--code-bg);overflow:auto;padding:10px 0;font:400 13px/1.7 var(--mono);color:var(--code-ink);scrollbar-width:thin;scrollbar-color:var(--code-line) transparent}
 .fonte .vazio{margin:auto;max-width:320px;text-align:center;color:var(--code-no);font:400 14px/1.6 var(--sans);padding:24px}
 .ln{display:flex;white-space:pre;padding-right:16px;position:relative}
 .ln .no{width:52px;flex:none;text-align:right;padding-right:14px;color:var(--code-no);user-select:none}
@@ -108,7 +131,7 @@ kbd{font:inherit;font-size:12px;color:var(--ink-3);margin-left:8px}
 .coment textarea{width:100%;min-height:60px;resize:vertical;padding:8px 10px;border:1px solid var(--campo);border-radius:6px;font:400 14px/1.5 var(--sans);color:var(--ink);background:var(--surface)}
 .coment .botoes{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
 
-.fio{flex:1;min-height:120px;overflow:auto;padding:16px 22px;display:flex;flex-direction:column;gap:12px;scrollbar-width:thin;scrollbar-color:var(--line-2) transparent}
+.fio{flex:1;min-height:80px;overflow:auto;padding:16px 22px;display:flex;flex-direction:column;gap:12px;scrollbar-width:thin;scrollbar-color:var(--line-2) transparent}
 .voce{align-self:flex-end;max-width:86%;background:var(--accent-soft);color:var(--ink);padding:10px 14px;border-radius:12px 12px 4px 12px;font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
 .voce.pendente{opacity:.55}
 .texto{font-size:14px;line-height:1.6;color:var(--ink-2);overflow-wrap:anywhere}
@@ -144,6 +167,12 @@ kbd{font:inherit;font-size:12px;color:var(--ink-3);margin-left:8px}
 .fio .achou{animation:achou 2.4s ease-out}
 @keyframes achou{from{background:var(--accent-soft)}to{background:transparent}}
 .envio{padding:12px 22px 18px;border-top:1px solid var(--line)}
+.app[data-modo="conversa"] .painel{display:grid;grid-template-columns:minmax(0,1fr) 10px var(--codigo-w);grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"cab cab cab" "fio div abas" "fio div fonte" "envio div fonte"}
+.app[data-modo="conversa"] .cab{grid-area:cab}.app[data-modo="conversa"] .abas{grid-area:abas;padding-left:0}.app[data-modo="conversa"] .fio{grid-area:fio;padding-inline:max(22px,calc((100% - 760px)/2))}.app[data-modo="conversa"] .envio{grid-area:envio;padding-inline:max(22px,calc((100% - 760px)/2))}
+.app[data-modo="conversa"] .fonte{grid-area:fonte;margin:0 22px 18px 0}
+.app[data-modo="conversa"] .painel>.divisor{grid-area:div;cursor:col-resize;height:auto;margin:12px 0 18px}
+.app[data-modo="conversa"] .painel>.divisor::after{inset:40% 3px}
+
 .envio label{display:block;font-size:13px;color:var(--ink-3);margin-bottom:6px}
 .envio form{display:flex;gap:8px}
 .envio input{flex:1;min-width:0;height:44px;padding:0 14px;border:1px solid var(--campo);border-radius:8px;background:var(--surface-2);color:var(--ink);font:inherit;font-size:15px}
@@ -161,8 +190,8 @@ kbd{font:inherit;font-size:12px;color:var(--ink-3);margin-left:8px}
 .achado:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .busca .dica{margin:0;padding:10px 18px;font-size:13px;color:var(--ink-3)}
 
-@media (max-width:760px){.top{flex-wrap:wrap;height:auto;padding:12px 16px;gap:10px}.top .resumo,.top .vazio-flex,kbd{display:none}.legenda{padding:0 16px 16px}}
-@media (max-width:1100px){.app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;height:auto}.escritorio{min-height:520px}.painel{margin:0 16px 16px;min-height:90vh}.plano{display:none}}
+@media (max-width:760px){.top{flex-wrap:wrap;height:auto;padding:12px 16px;gap:10px}.top .resumo,.top .vazio-flex,kbd,.modos{display:none}.legenda{padding:0 16px 16px}}
+@media (max-width:1100px){.app,.app[data-modo]{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;height:auto;grid-template-areas:"top" "lista" "lado" "painel"}.app>.divisor{display:none}.app[data-modo="conversa"] .painel{display:flex}.modos{display:none}.escritorio{min-height:520px}.painel{margin:0 16px 16px;min-height:90vh}.plano{display:none}}
 @media (prefers-reduced-motion:reduce){
   .cursor{animation:none}
   .fio .achou{animation:none;outline:2px solid var(--accent)}
@@ -172,16 +201,18 @@ kbd{font:inherit;font-size:12px;color:var(--ink-3);margin-left:8px}
 </head>
 <body>
 <noscript><p style="padding:24px">O Doorman precisa de JavaScript ligado para mostrar os agentes.</p></noscript>
-<div class="app">
+<div class="app" id="app">
+  <header class="top">
+    <span class="brand"><i><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" style="color:var(--accent-ink)" aria-hidden="true"><path d="M8 1.5l6 3.5v6l-6 3.5-6-3.5V5z"/><path d="M2 5l6 3.5L14 5M8 8.5v6"/></svg></i>Doorman</span>
+    <span class="resumo" id="resumo"></span>
+    <span class="vazio-flex"></span>
+    <span class="plano" id="plano" hidden></span>
+    <div class="modos" role="group" aria-label="Como mostrar"><button data-modo="misto" title="Escritório e conversa (Alt 1)">Os dois</button><button data-modo="conversa" title="Só a conversa, com o código do lado (Alt 2)">Conversa</button><button data-modo="escritorio" title="Só o escritório em 3D (Alt 3)">Escritório</button></div>
+    <button class="btn" id="buscar" aria-keyshortcuts="Control+K">Buscar<kbd>Ctrl K</kbd></button>
+    <button class="btn cheio" id="novo">Nova mesa</button>
+  </header>
+  <nav class="lista" id="lista" aria-label="Agentes"></nav>
   <section class="lado" aria-label="Escritório">
-    <header class="top">
-      <span class="brand"><i><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" style="color:var(--accent-ink)" aria-hidden="true"><path d="M8 1.5l6 3.5v6l-6 3.5-6-3.5V5z"/><path d="M2 5l6 3.5L14 5M8 8.5v6"/></svg></i>Doorman</span>
-      <span class="resumo" id="resumo"></span>
-      <span class="vazio-flex"></span>
-      <span class="plano" id="plano" hidden></span>
-      <button class="btn" id="buscar" aria-keyshortcuts="Control+K">Buscar<kbd>Ctrl K</kbd></button>
-      <button class="btn cheio" id="novo">Nova mesa</button>
-    </header>
     <div class="escritorio" id="escritorio">
       <div class="rotulos" id="rotulos"></div>
       <p class="dica3d">Arraste para girar, role para aproximar, botão direito para mover a vista. Arraste monitor, teclado, mouse e mouse-pad pela mesa. Duplo clique numa mesa chega perto da tela.</p>
@@ -190,10 +221,12 @@ kbd{font:inherit;font-size:12px;color:var(--ink-3);margin-left:8px}
     <div class="legenda"><span><i style="background:var(--tela)"></i>Trabalhando</span><span><i style="background:var(--ok)"></i>Pronto, confira</span><span><i style="background:var(--warn)"></i>Esperando você</span><span><i style="background:var(--tela-off)"></i>Livre</span><span><i style="background:var(--sub)"></i>Subagente</span></div>
   </section>
 
+  <div class="divisor" id="div-painel" role="separator" aria-orientation="vertical" aria-label="Largura do painel" tabindex="0"></div>
   <section class="painel" aria-label="Agente aberto">
     <div class="cab"><div><h1 id="nome"></h1><div class="sub" id="sub"></div></div><span class="selo" id="selo"></span></div>
     <div class="abas" role="tablist" id="abas"></div>
     <div class="fonte" id="fonte"></div>
+    <div class="divisor horiz" id="div-fonte" role="separator" aria-label="Tamanho do código" tabindex="0"></div>
     <div class="fio" id="fio" aria-live="polite"></div>
     <div class="envio">
       <label for="msg" id="rotulo">Mensagem</label>
@@ -342,6 +375,9 @@ function desenhaTorre(){
     b.setAttribute('aria-label',`Mesa ${k+1}, ${a.nome}, ${ESTADO_TXT[v]}${subs?`, ${subs} subagente${subs>1?'s':''}`:''}`);
   });
   window.E3D?.atualiza(AGENTES, sel);
+  const lista=$('lista');
+  if(lista.children.length!==AGENTES.length){ lista.innerHTML=''; AGENTES.forEach((a,k)=>{ const b=document.createElement('button'); b.innerHTML='<b></b><span></span>'; b.onclick=()=>escolhe(AGENTES[k]); lista.appendChild(b); }); }
+  AGENTES.forEach((a,k)=>{ const b=lista.children[k], v=vista(a); b.dataset.estado=v; b.setAttribute('aria-current',a===sel); b.children[0].textContent=a.nome; b.children[1].textContent=ESTADO_TXT[v][0].toUpperCase()+ESTADO_TXT[v].slice(1); });
   const n=(e)=>AGENTES.filter(a=>a.vista===e).length, w=n('esperando'), p=n('pronto');
   $('resumo').innerHTML=`${n('trabalhando')} trabalhando${p?`, ${p} pronto${p>1?'s':''}`:''}${w?`, <b>${w} esperando você</b>`:''}, ${n('livre')} livres`;
   if(sel){ const s=$('selo'); s.dataset.estado=sel.vista||sel.estado; s.textContent=SELO_TXT[s.dataset.estado]; }
@@ -529,6 +565,42 @@ function abreAchado(j){
 function abreBusca(){ const d=$('busca'); if(d.open) return; $('q').value=''; busca(); d.showModal(); $('q').focus(); }
 $('buscar').onclick=abreBusca;
 addEventListener('keydown',(e)=>{ if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k'){ e.preventDefault(); abreBusca(); } });
+
+// ===== modos de tela (os dois, só a conversa, só o escritório) e divisórias arrastáveis; tudo fica salvo =====
+const LAYOUT_KEY='doorman.layout', layout=Object.assign({modo:'misto',painel:620,fonte:46,codigo:48}, JSON.parse(localStorage.getItem(LAYOUT_KEY)||'{}'));
+const limita=(v,a,b)=>Math.max(a,Math.min(b,v));
+function aplicaLayout(){
+  const app=$('app');
+  app.dataset.modo=layout.modo;
+  app.style.setProperty('--painel-w',limita(layout.painel,380,innerWidth-360)+'px');
+  app.style.setProperty('--fonte-h',layout.fonte+'%');
+  app.style.setProperty('--codigo-w',layout.codigo+'%');
+  document.querySelectorAll('.modos button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.modo===layout.modo));
+  $('div-painel').setAttribute('aria-valuenow',layout.painel);
+  localStorage.setItem(LAYOUT_KEY,JSON.stringify(layout));
+  requestAnimationFrame(()=>{ window.E3D?.redimensiona(); desenhaTorre(); });
+}
+function mudaModo(m){ layout.modo=m; aplicaLayout(); }
+document.querySelectorAll('.modos button').forEach(b=>b.onclick=()=>mudaModo(b.dataset.modo));
+addEventListener('keydown',(e)=>{ if(e.altKey&&!e.ctrlKey&&['1','2','3'].includes(e.key)){ e.preventDefault(); mudaModo(['misto','conversa','escritorio'][+e.key-1]); } });
+// arrastar (ou setas do teclado) muda o tamanho; duplo clique volta ao padrão
+function divisoria(el, mede, padrao){
+  el.addEventListener('pointerdown',(e)=>{ el.setPointerCapture(e.pointerId); el.dataset.ativo=''; document.body.style.userSelect='none'; });
+  el.addEventListener('pointermove',(e)=>{ if(!el.hasPointerCapture(e.pointerId)) return; mede(e); aplicaLayout(); });
+  const solta=()=>{ delete el.dataset.ativo; document.body.style.userSelect=''; };
+  el.addEventListener('pointerup',solta); el.addEventListener('pointercancel',solta);
+  el.addEventListener('dblclick',()=>{ padrao(); aplicaLayout(); });
+  el.addEventListener('keydown',(e)=>{ const d={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1}[e.key]; if(!d) return; e.preventDefault(); mede(null,d); aplicaLayout(); });
+}
+divisoria($('div-painel'),(e,d)=>{ layout.painel = e ? innerWidth-16-e.clientX : layout.painel-d*24; layout.painel=limita(layout.painel,380,innerWidth-360); },()=>layout.painel=620);
+divisoria($('div-fonte'),(e,d)=>{
+  const r=document.querySelector('.painel').getBoundingClientRect();
+  if(layout.modo==='conversa') layout.codigo = e ? (r.right-e.clientX)/r.width*100 : layout.codigo-d*3;
+  else layout.fonte = e ? (e.clientY-$('fonte').getBoundingClientRect().top)/r.height*100 : layout.fonte+d*3;
+  layout.codigo=limita(layout.codigo,25,70); layout.fonte=limita(layout.fonte,15,75);
+},()=>{ layout.fonte=46; layout.codigo=48; });
+addEventListener('resize',aplicaLayout);
+aplicaLayout();
 $('q').addEventListener('input',busca);
 $('q').addEventListener('keydown',(e)=>{
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); ativo=(ativo+(e.key==='ArrowDown'?1:-1)+achados.length)%Math.max(1,achados.length); mostraAchados(); }

@@ -65,9 +65,23 @@ O `agentes.json` fica fora do git. Pastas da lista que não têm terminal aberto
 
 ## Como usar
 
+### Três jeitos de ver (e larguras ajustáveis)
+
+No topo há três botões. A escolha fica salva.
+
+- **Os dois** (Alt+1): o escritório 3D à esquerda e o agente à direita, com o código em cima e a conversa embaixo.
+- **Conversa** (Alt+2): tela cheia de conversa, como no ChatGPT. A lista de agentes fica à esquerda, com o estado de cada um. A conversa fica no meio e o código e o Terminal ficam à direita, atualizando ao vivo.
+- **Escritório** (Alt+3): só o 3D, na tela inteira.
+
+As **divisórias se arrastam**:
+- entre o escritório e o painel, para mudar a largura do painel;
+- entre o código e a conversa, para mudar o tamanho de cada um. No modo Conversa, essa divisória fica entre a conversa e o código.
+
+Duplo clique numa divisória volta ao tamanho padrão; com o foco nela, as setas do teclado também ajustam. Os tamanhos ficam salvos.
+
 ### O escritório 3D (esquerda)
 
-- **Cada mesa branca é um terminal aberto.** Abriu um terminal do Claude Code, ganhou uma mesa; fechou, a mesa some. No fundo, encostado na parede, fica o balcão da cafeteria, com máquina de espresso, moedor e xícaras.
+- **Cada mesa branca é um terminal aberto.** Abriu um terminal do Claude Code, ganhou uma mesa; fechou, a mesa some. No fundo, encostado na parede, fica o balcão da cafeteria: máquina de espresso de dois grupos com xícaras em cima, moedor, prateleiras, luminárias pendentes e banquetas. Cada mesa tem a sua cadeira.
 - **A tela do monitor mostra o agente ao vivo:** o código ou os comandos que ele está mexendo, com as cores de estado:
   - **Com código:** trabalhando.
   - **Verde, "Pronto, confira":** acabou de terminar. Fica verde por 1 minuto ou até você entrar na mesa ou responder.
