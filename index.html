@@ -464,7 +464,7 @@ function item(m){
   return '';
 }
 function desenhaFio(){
-  const f=$('fio'), html=sel.fio.map((m,k)=>item(m).replace(/^<(\w+)/,`<$1 data-k="${k}"`)).join('');
+  const f=$('fio'), lista=avisos.has(sel.id)?sel.fio.concat(avisos.get(sel.id)):sel.fio, html=lista.map((m,k)=>item(m).replace(/^<(\w+)/,`<$1 data-k="${k}"`)).join('');
   if(REAL && f.dataset.de===sel.id && f.dataset.html===html) return; // nada novo: não pula a leitura para o fim
   const noFim=f.dataset.de!==sel.id || f.scrollHeight-f.scrollTop-f.clientHeight<80;
   f.innerHTML=html; f.dataset.html=html; f.dataset.de=sel.id;
@@ -521,9 +521,9 @@ $('novo').addEventListener('click',()=>{
   AGENTES.push(a); sel=a; montaTorre(); desenha();
 });
 $('form').addEventListener('submit',(e)=>{
-  e.preventDefault(); const v=$('msg').value.trim(); if(!v)return; prontoAte.delete(sel.id);
+  e.preventDefault(); const v=$('msg').value.trim(); if(!v)return; prontoAte.delete(sel.id); avisos.delete(sel.id);
   if(REAL){
-    $('msg').value=''; api('/api/mensagem',{id:sel.id,texto:v}).then((r)=>{ if(r.status===409){ $('msg').value=v; aviso('Esta sessão não tem o plugin de mensagens. Veja "Mandar mensagens" no README.'); } else atualiza(); });
+    $('msg').value=''; api('/api/mensagem',{id:sel.id,texto:v}).then((r)=>r.json()).then((d)=>{ atualiza(); if(!d.plugin) aviso('Ficou na fila: esta sessão ainda não respondeu ao Doorman. Se a mensagem não sair do cinza em 1 minuto, a sessão não tem o plugin de mensagens (veja "Mandar mensagens" no README).','Na fila'); }).catch(()=>{ $('msg').value=v; aviso('O servidor do Doorman não respondeu. Ele está aberto?'); });
     return;
   }
   $('msg').value='';
@@ -534,7 +534,8 @@ $('form').addEventListener('submit',(e)=>{
 // ===== modo real: a página veio do server.mjs e lê as sessões abertas =====
 let REAL=false, ids='';
 const api=(u,corpo)=>fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(corpo)});
-function aviso(t){ const f=$('fio'); f.insertAdjacentHTML('beforeend',`<div class="cartao"><b>Não deu para mandar</b><div>${esc(t)}</div></div>`); f.scrollTop=f.scrollHeight; }
+const avisos=new Map(); // o último aviso de cada andar fica no fim da conversa até o próximo envio
+function aviso(t,titulo='Não deu para mandar'){ avisos.set(sel.id,{t:'cartao',titulo,linhas:[t]}); desenhaFio(); }
 async function atualiza(){
   let d; try{ d=await (await fetch('/api/estado',{cache:'no-store'})).json(); }catch{ return; }
   const velhos=new Map(AGENTES.map(a=>[a.id,a]));

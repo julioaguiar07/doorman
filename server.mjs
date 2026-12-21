@@ -201,7 +201,8 @@ const caixa = new Map();    // sessionId -> [{id, text}]
 const entregando = new Map(); // id -> {session, text, quando}
 const pedidos = new Map();  // id da permissão -> {session, tool, input, decisao, visto}
 let paginaVista = 0;
-const temPlugin = (id) => Date.now() - (presenca.get(id) || 0) < 10_000;
+// 45 s: depois de o Doorman reiniciar, o plugin só volta a perguntar a cada 30 s até reencontrá-lo
+const temPlugin = (id) => Date.now() - (presenca.get(id) || 0) < 45_000;
 
 function textoPedido(tool, i) {
   if (tool === 'Bash' || tool === 'PowerShell') return `Quer rodar: ${curto(i.command, 240)}`;
@@ -263,9 +264,9 @@ export const servidor = createServer(async (req, res) => {
   if (p === '/api/mensagem' && req.method === 'POST') {
     const { id, texto } = await corpo(req);
     if (!id || !String(texto || '').trim()) return json(res, 400, { erro: 'vazio' });
-    if (!temPlugin(id)) return json(res, 409, { erro: 'sem-plugin' });
+    // entra sempre na fila: o plugin entrega quando perguntar de novo (a página mostra como pendente)
     const fila = caixa.get(id) || caixa.set(id, []).get(id); fila.push({ id: randomUUID(), text: String(texto) });
-    return json(res, 201, { ok: true });
+    return json(res, 201, { ok: true, plugin: temPlugin(id) });
   }
   if (p === '/api/permissao' && req.method === 'POST') {
     const { id, r } = await corpo(req), ped = pedidos.get(id);

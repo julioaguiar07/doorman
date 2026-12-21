@@ -48,7 +48,7 @@ claude plugin install habblaud-permissoes@habblaud   # os pedidos "Do you want t
 claude plugin install habblaud@habblaud              # grava o uso do plano, que aparece no outdoor
 ```
 
-Os plugins valem para as sessões abertas **depois** da instalação. Sem eles, a caixa de mensagem avisa que a sessão não tem o plugin, e as aprovações continuam só no terminal. Com eles, o terminal continua funcionando igual: vale o que você responder primeiro.
+Os plugins valem para as sessões abertas **depois** da instalação. Sem eles, a mensagem fica cinza na fila e um aviso explica o porquê; as aprovações continuam só no terminal. Se o servidor do Doorman acabou de abrir, a primeira mensagem pode levar até 30 s para sair: é o tempo de o plugin reencontrá-lo. Com eles, o terminal continua funcionando igual: vale o que você responder primeiro.
 
 ### Nomes dos andares (opcional)
 
