@@ -1,0 +1,281 @@
+#!/usr/bin/env node
+// Doorman: liga a torre às sessões reais do Claude Code desta máquina.
+//
+// Lê (só leitura) o que o próprio Claude Code grava:
+//   ~/.claude/sessions/<pid>.json             quem está aberto, em que pasta e o status (busy, idle, waiting...)
+//   ~/.claude/projects/<pasta>/<sessão>.jsonl  a conversa: texto, ferramentas, edições, subagentes
+// e fala o mesmo protocolo dos plugins do Habblaud (MIT), para mandar mensagens e responder permissões:
+//   POST /api/mod/inbox, /api/mod/inbox/ack   plugin habblaud-mensagens busca o que você digitou e entrega à sessão
+//   POST /api/permissions, GET .../:id/wait   hook habblaud-permissoes espera você aprovar ou recusar pelo prédio
+// Sem esses plugins a torre funciona igual, só que para ver: mandar e aprovar continuam no terminal.
+//
+// Segurança: escuta só em 127.0.0.1, recusa Host que não seja local (DNS rebinding) e POST sem JSON (formulário
+// de outro site). Nada sai desta máquina.
+import { createServer } from 'node:http';
+import { readFileSync, readdirSync, statSync, openSync, readSync, closeSync } from 'node:fs';
+import { join, extname, basename, dirname, resolve, sep } from 'node:path';
+import { homedir } from 'node:os';
+import { fileURLToPath } from 'node:url';
+import { randomUUID } from 'node:crypto';
+
+const RAIZ = dirname(fileURLToPath(import.meta.url));
+const PORTA = Number(process.env.DOORMAN_PORT || 4747); // 4747 é a porta que os plugins do Habblaud procuram
+const CLAUDE = (process.env.CLAUDE_CONFIG_DIR || '').split(',')[0].trim() || join(homedir(), '.claude');
+const INICIO_MAX = 1_500_000; // na primeira leitura de uma conversa grande, só o fim
+const FIO_MAX = 120, ABAS_MAX = 6, ARQ_MAX = 1_000_000, JANELA = 60;
+
+// agentes.json (opcional, fica fora do git): [{"nome":"Financeiro","pasta":"C:\\...\\dre-gerencial"}]
+// Só dá nome e ordem aos andares: o prédio mostra apenas as sessões abertas, um andar por terminal.
+function lerConfig() {
+  try { return JSON.parse(readFileSync(join(RAIZ, 'agentes.json'), 'utf8')).filter((a) => a && a.pasta); } catch { return []; }
+}
+const chavePasta = (p) => resolve(p).toLowerCase();
+const pastaProjeto = (cwd) => join(CLAUDE, 'projects', cwd.replace(/[^a-zA-Z0-9]/g, '-'));
+
+// ---------- texto das respostas: markdown simples, escapado ----------
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function inline(s) {
+  return esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+}
+export function md(texto) {
+  const out = []; let lista = null, bloco = null;
+  const fecha = () => { if (lista) { out.push(`<ul>${lista.join('')}</ul>`); lista = null; } };
+  for (const l of String(texto).replace(/\r/g, '').split('\n')) {
+    if (bloco) { if (/^\s*```/.test(l)) { out.push(`<pre>${esc(bloco.join('\n'))}</pre>`); bloco = null; } else bloco.push(l); continue; }
+    if (/^\s*```/.test(l)) { fecha(); bloco = []; continue; }
+    const li = /^\s*(?:[-*]|\d+[.)])\s+(.*)$/.exec(l);
+    if (li) { (lista ||= []).push(`<li>${inline(li[1])}</li>`); continue; }
+    fecha();
+    if (!l.trim()) continue;
+    const h = /^#{1,6}\s+(.*)$/.exec(l);
+    out.push(h ? `<p><b>${inline(h[1])}</b></p>` : `<p>${inline(l)}</p>`);
+  }
+  if (bloco) out.push(`<pre>${esc(bloco.join('\n'))}</pre>`);
+  fecha();
+  return out.join('');
+}
+
+// ---------- código: o arquivo inteiro em volta do trecho, com o que saiu e o que entrou marcados ----------
+function lerArquivo(p) {
+  try { if (statSync(p).size > ARQ_MAX) return null; return readFileSync(p, 'utf8').replace(/\r/g, ''); } catch { return null; }
+}
+const ctx = (ls) => ls.map((txt) => ({ txt, tipo: 'ctx' }));
+export function linhasEdicao(texto, antes, depois) {
+  const del = antes.replace(/\r/g, '').split('\n').map((txt) => ({ txt, tipo: 'del' }));
+  const add = depois.replace(/\r/g, '').split('\n').map((txt) => ({ txt, tipo: 'add' }));
+  const i = texto == null || !depois ? -1 : texto.indexOf(depois.replace(/\r/g, ''));
+  if (i < 0) return [...del, ...add];
+  const linhas = texto.split('\n'), ini = texto.slice(0, i).split('\n').length - 1, fim = ini + add.length;
+  const de = Math.max(0, ini - JANELA);
+  return [...ctx(linhas.slice(de, ini)), ...del, ...add, ...ctx(linhas.slice(fim, fim + JANELA))];
+}
+
+// ---------- uma sessão: lê a conversa aos poucos e mantém o andar ----------
+const sessoes = new Map(); // sessionId -> estado
+function novaSessao(id) {
+  return { id, arq: null, pos: 0, resto: '', fio: [], abas: new Map(), aba: null, versao: 0, mais: 0, menos: 0, subs: new Map(), ferr: new Map() };
+}
+function abre(s, caminho, linhas) {
+  s.abas.delete(caminho); s.abas.set(caminho, linhas);
+  while (s.abas.size > ABAS_MAX) s.abas.delete(s.abas.keys().next().value);
+  s.aba = caminho; s.versao++;
+}
+const nomeArq = (p) => String(p || '').split(/[\\/]/).pop();
+const curto = (s, n = 90) => { s = String(s || '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
+function poe(s, m) { s.fio.push(m); if (s.fio.length > FIO_MAX) s.fio.splice(0, s.fio.length - FIO_MAX); return m; }
+
+function ferramenta(s, b) {
+  const i = b.input || {}, n = b.name;
+  let m;
+  if (n === 'Read') {
+    const t = lerArquivo(i.file_path);
+    if (t != null) { const de = Math.max(0, (i.offset || 1) - 1); abre(s, i.file_path, ctx(t.split('\n').slice(de, de + (i.limit || 400)))); }
+    m = { t: 'passo', verbo: 'Leu', alvo: nomeArq(i.file_path) };
+  } else if (n === 'Edit' || n === 'MultiEdit') {
+    const eds = n === 'Edit' ? [i] : i.edits || [], t = lerArquivo(i.file_path);
+    let ls = [];
+    for (const e of eds) { const l = linhasEdicao(t, e.old_string || '', e.new_string || ''); ls = eds.length > 1 ? ls.concat(l.filter((x) => x.tipo !== 'ctx')) : l; }
+    s.mais += ls.filter((x) => x.tipo === 'add').length; s.menos += ls.filter((x) => x.tipo === 'del').length;
+    abre(s, i.file_path, ls);
+    m = { t: 'passo', verbo: 'Editou', alvo: nomeArq(i.file_path) };
+  } else if (n === 'Write') {
+    const ls = String(i.content || '').replace(/\r/g, '').split('\n').slice(0, 600).map((txt) => ({ txt, tipo: 'add' }));
+    s.mais += ls.length; abre(s, i.file_path, ls);
+    m = { t: 'passo', verbo: 'Editou', alvo: nomeArq(i.file_path) };
+  } else if (n === 'Bash' || n === 'PowerShell') {
+    m = { t: 'passo', verbo: 'Rodou', alvo: curto(i.description || i.command) };
+  } else if (n === 'Grep' || n === 'Glob' || n === 'WebSearch' || n === 'WebFetch') {
+    m = { t: 'passo', verbo: 'Consultou', alvo: curto(i.pattern || i.query || i.url) };
+  } else if (n === 'Agent' || n === 'Task') {
+    m = { t: 'sub', nome: i.subagent_type || 'agente', tarefa: curto(i.description || i.prompt, 120), passos: [], ativo: true };
+    s.subs.set(b.id, { nome: m.nome, linhas: [`> ${m.tarefa}`] });
+  } else if (n === 'AskUserQuestion') {
+    m = { t: 'cartao', titulo: 'Pergunta para você', linhas: (i.questions || []).map((q) => q.question) };
+  } else if (n === 'TodoWrite' || n === 'ToolSearch') {
+    return;
+  } else {
+    m = { t: 'passo', verbo: 'Usou', alvo: curto(n.replace(/^mcp__/, '').replace(/__/g, ' ')) };
+  }
+  if (m.t === 'passo') m.agora = true;
+  s.ferr.set(b.id, poe(s, m));
+}
+
+function linha(s, d) {
+  if (d.isSidechain || d.isMeta || d.isCompactSummary) return;
+  const c = d.message?.content;
+  if (d.type === 'user') {
+    if (typeof c === 'string') { if (!c.startsWith('<') && c.trim()) poe(s, { t: 'voce', v: c }); return; }
+    if (!Array.isArray(c)) return;
+    for (const b of c) {
+      if (b.type === 'text' && b.text && !b.text.startsWith('<')) poe(s, { t: 'voce', v: b.text });
+      if (b.type === 'tool_result') {
+        const m = s.ferr.get(b.tool_use_id); s.ferr.delete(b.tool_use_id);
+        if (m) { m.agora = false; if (m.t === 'sub') { m.ativo = false; s.subs.delete(b.tool_use_id); } }
+      }
+    }
+  } else if (d.type === 'assistant' && Array.isArray(c)) {
+    for (const b of c) {
+      if (b.type === 'text' && b.text?.trim()) poe(s, { t: 'texto', v: md(b.text) });
+      else if (b.type === 'tool_use') ferramenta(s, b);
+    }
+  }
+}
+
+function acompanha(s, caminho) {
+  let st; try { st = statSync(caminho); } catch { return; }
+  if (s.arq !== caminho || st.size < s.pos) { // conversa nova (ou /clear): recomeça o andar
+    Object.assign(s, novaSessao(s.id), { arq: caminho, pos: Math.max(0, st.size - INICIO_MAX) });
+    s.pular = s.pos > 0; // começou no meio de uma linha
+  }
+  if (st.size === s.pos) return;
+  const fd = openSync(caminho, 'r');
+  try {
+    const buf = Buffer.alloc(st.size - s.pos); readSync(fd, buf, 0, buf.length, s.pos); s.pos = st.size;
+    const partes = (s.resto + buf.toString('utf8')).split('\n'); s.resto = partes.pop();
+    if (s.pular) { partes.shift(); s.pular = false; }
+    for (const p of partes) { if (!p) continue; try { linha(s, JSON.parse(p)); } catch { /* linha quebrada: ignora */ } }
+  } finally { closeSync(fd); }
+}
+
+// ---------- quem está aberto ----------
+const vivo = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
+function abertas() {
+  const dir = join(CLAUDE, 'sessions'), out = [];
+  let nomes = []; try { nomes = readdirSync(dir).filter((f) => f.endsWith('.json')); } catch { return out; }
+  for (const f of nomes) {
+    try { const d = JSON.parse(readFileSync(join(dir, f), 'utf8')); if (d.sessionId && d.cwd && vivo(d.pid)) out.push(d); } catch { /* arquivo em escrita */ }
+  }
+  return out;
+}
+
+// ---------- mensagens e permissões (protocolo dos plugins do Habblaud) ----------
+const presenca = new Map(); // sessionId -> último pedido do plugin de mensagens
+const caixa = new Map();    // sessionId -> [{id, text}]
+const entregando = new Map(); // id -> {session, text, quando}
+const pedidos = new Map();  // id da permissão -> {session, tool, input, decisao, visto}
+let paginaVista = 0;
+const temPlugin = (id) => Date.now() - (presenca.get(id) || 0) < 10_000;
+
+function textoPedido(tool, i) {
+  if (tool === 'Bash' || tool === 'PowerShell') return `Quer rodar: ${curto(i.command, 240)}`;
+  if (/^(Edit|MultiEdit|Write|NotebookEdit)$/.test(tool)) return `Quer editar ${nomeArq(i.file_path || i.notebook_path)}`;
+  if (tool === 'WebFetch') return `Quer abrir ${curto(i.url, 160)}`;
+  return `Quer usar ${curto(tool.replace(/^mcp__/, '').replace(/__/g, ' '))}`;
+}
+
+const ESTADO = { busy: 'trabalhando', shell: 'trabalhando', waiting: 'esperando', idle: 'livre' };
+function estado() {
+  const config = lerConfig(), vivas = abertas(), andares = [], usadas = new Set();
+  for (const [id, p] of pedidos) if (Date.now() - p.visto > 35_000) pedidos.delete(id); // hook sumiu: respondido no terminal
+  for (const [id, e] of entregando) if (Date.now() - e.quando > 60_000) entregando.delete(id);
+  const andar = (sess, cfg) => {
+    const s = sessoes.get(sess.sessionId) || sessoes.set(sess.sessionId, novaSessao(sess.sessionId)).get(sess.sessionId);
+    acompanha(s, join(pastaProjeto(sess.cwd), sess.sessionId + '.jsonl'));
+    const meus = [...pedidos].filter(([, p]) => p.session === sess.sessionId && !p.decisao);
+    const fio = s.fio.concat((caixa.get(sess.sessionId) || []).concat([...entregando.values()].filter((e) => e.session === sess.sessionId)).map((e) => ({ t: 'voce', v: e.text, pendente: true })),
+      meus.map(([id, p]) => ({ t: 'pede', id, v: textoPedido(p.tool, p.input), sim: 'Permitir', nao: 'Recusar' })));
+    return {
+      id: sess.sessionId, nome: cfg?.nome || sess.name || basename(sess.cwd), pasta: sess.cwd, sessao: sess.name || '',
+      estado: meus.length ? 'esperando' : ESTADO[sess.status] || 'trabalhando',
+      linhas: Object.fromEntries(s.abas), aba: s.aba, versao: s.versao, mais: s.mais, menos: s.menos,
+      subs: [...s.subs.values()], fio, plugin: temPlugin(sess.sessionId),
+    };
+  };
+  for (const cfg of config) {
+    for (const v of vivas.filter((x) => chavePasta(x.cwd) === chavePasta(cfg.pasta))) { andares.push(andar(v, cfg)); usadas.add(v.sessionId); }
+  }
+  for (const v of vivas) if (!usadas.has(v.sessionId)) andares.push(andar(v));
+  return { agentes: andares };
+}
+
+// ---------- HTTP ----------
+const TIPOS = { '.html': 'text/html; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.css': 'text/css', '.js': 'text/javascript', '.md': 'text/markdown; charset=utf-8' };
+const json = (res, cod, obj) => { res.writeHead(cod, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(obj)); };
+function corpo(req) {
+  return new Promise((ok) => { let t = ''; req.on('data', (c) => { t += c; if (t.length > 300_000) req.destroy(); }); req.on('end', () => { try { ok(JSON.parse(t || '{}')); } catch { ok({}); } }); });
+}
+const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+
+export const servidor = createServer(async (req, res) => {
+  const url = new URL(req.url, 'http://x'), p = url.pathname;
+  if (!/^(127\.0\.0\.1|localhost)(:\d+)?$/.test(req.headers.host || '')) return json(res, 403, { erro: 'host' });
+  if (req.method === 'POST' && !String(req.headers['content-type']).startsWith('application/json')) return json(res, 415, { erro: 'json' });
+
+  if (p === '/api/estado') { paginaVista = Date.now(); return json(res, 200, estado()); }
+
+  if (p === '/api/mensagem' && req.method === 'POST') {
+    const { id, texto } = await corpo(req);
+    if (!id || !String(texto || '').trim()) return json(res, 400, { erro: 'vazio' });
+    if (!temPlugin(id)) return json(res, 409, { erro: 'sem-plugin' });
+    const fila = caixa.get(id) || caixa.set(id, []).get(id); fila.push({ id: randomUUID(), text: String(texto) });
+    return json(res, 201, { ok: true });
+  }
+  if (p === '/api/permissao' && req.method === 'POST') {
+    const { id, r } = await corpo(req), ped = pedidos.get(id);
+    if (!ped) return json(res, 404, {});
+    ped.decisao = r === 'sim' ? 'allow' : 'deny'; return json(res, 200, {});
+  }
+
+  // plugin habblaud-mensagens
+  if (p === '/api/mod/inbox' && req.method === 'POST') {
+    const { session } = await corpo(req); if (!session) return json(res, 200, { messages: [] });
+    presenca.set(session, Date.now());
+    const msgs = caixa.get(session) || []; caixa.delete(session);
+    for (const m of msgs) entregando.set(m.id, { session, text: m.text, quando: Date.now() });
+    return json(res, 200, { messages: msgs });
+  }
+  if (p === '/api/mod/inbox/ack' && req.method === 'POST') {
+    const { results = [] } = await corpo(req);
+    for (const r of results) entregando.delete(r.id); // entregue: a conversa já mostra a mensagem de verdade
+    return json(res, 200, { ok: true });
+  }
+
+  // hook habblaud-permissoes
+  if (p === '/api/permissions' && req.method === 'POST') {
+    const b = await corpo(req);
+    // Pergunta (AskUserQuestion) fica no terminal; sem a página aberta, o pedido não tem quem responda
+    if (b.tool_name === 'AskUserQuestion' || Date.now() - paginaVista > 10_000 || !sessoes.has(b.session_id)) return json(res, 409, {});
+    const id = randomUUID(); pedidos.set(id, { session: b.session_id, tool: b.tool_name, input: b.tool_input || {}, visto: Date.now() });
+    return json(res, 201, { id });
+  }
+  const w = /^\/api\/permissions\/([^/]+)\/wait$/.exec(p);
+  if (w) {
+    const ped = pedidos.get(decodeURIComponent(w[1])); if (!ped) return json(res, 404, {});
+    const ate = Date.now() + Math.min(25, Number(url.searchParams.get('timeout')) || 25) * 1000;
+    while (!ped.decisao && Date.now() < ate) { ped.visto = Date.now(); await espera(300); }
+    if (!ped.decisao) return json(res, 200, { status: 'pending' });
+    pedidos.delete(decodeURIComponent(w[1]));
+    return json(res, 200, { status: 'decided', behavior: ped.decisao });
+  }
+  if (p.startsWith('/api/')) return json(res, 404, {});
+
+  // arquivos da página
+  const arq = resolve(RAIZ, '.' + decodeURIComponent(p === '/' ? '/index.html' : p));
+  if (!arq.startsWith(RAIZ + sep) || !TIPOS[extname(arq)] || /agentes\.json$/.test(arq)) { res.writeHead(404); return res.end(); }
+  try { const dados = readFileSync(arq); res.writeHead(200, { 'content-type': TIPOS[extname(arq)] }); res.end(dados); } catch { res.writeHead(404); res.end(); }
+});
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  servidor.on('error', (e) => { console.error(e.code === 'EADDRINUSE' ? `A porta ${PORTA} já está em uso (o Doorman já está aberto?).` : e.message); process.exit(1); });
+  servidor.listen(PORTA, '127.0.0.1', () => console.log(`Doorman em http://127.0.0.1:${PORTA} (lendo ${CLAUDE})`));
+}

@@ -80,7 +80,7 @@ button{cursor:pointer}
 .vao.sub .tela pre{color:var(--sub)}
 .mais{position:absolute;left:calc(var(--s) * 770px);top:calc(var(--s) * 90px);font-size:11px;font-weight:600;line-height:1;padding:3px 5px;border-radius:3px;background:var(--sub);color:var(--sub-ink)}
 .placa{position:absolute;right:calc(100% - var(--s) * 163px + 10px);top:50%;transform:translateY(-50%);white-space:nowrap;text-align:right;pointer-events:none;background:var(--placa-bg);padding:6px 9px;border-radius:5px;line-height:1.25}
-.placa b{display:block;font-size:13px;font-weight:600;color:var(--ink)}
+.placa b{display:block;max-width:122px;overflow:hidden;text-overflow:ellipsis;font-size:13px;font-weight:600;color:var(--ink)}
 .placa small{font-size:12px;color:var(--ink-3)}
 .andar[data-estado="esperando"] .placa small{color:var(--warn)}
 .asfalto{position:absolute;left:0;right:0;bottom:0;height:22px;background:linear-gradient(var(--asfalto-a),var(--asfalto-b))}
@@ -137,6 +137,9 @@ button{cursor:pointer}
 .voce{align-self:flex-end;max-width:85%;background:var(--sel-soft);padding:10px 14px;border-radius:10px 10px 2px 10px;font-size:14px;line-height:1.5}
 .texto{font-size:14px;line-height:1.55;color:var(--code-ink)}
 .texto code{font-family:var(--mono);font-size:13px;color:var(--sel-ink)}
+.texto p{margin:0 0 8px}.texto ul{margin:0 0 8px;padding-left:20px}
+.texto pre{margin:0 0 8px;padding:10px;border-radius:6px;background:var(--screen-bg);font:400 12px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.voce.pendente{opacity:.6}
 .passo{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ink-2)}
 .passo svg{flex:none}
 .passo .alvo{font-family:var(--mono);font-size:12px;color:var(--ink-3);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -349,14 +352,14 @@ function medeTorre(){
   const c=$('cena'), N=AGENTES.length, alto=c.clientHeight-42-110;
   const s=Math.max(.24, Math.min(.5, alto/(114+326+188*N))); // shortcut: abaixo de .24 (uns 15 agentes) a torre passa do topo; aí vira rolagem ou segunda torre
   const t=$('torre'); t.style.setProperty('--s',s); t.style.setProperty('--tw',(1024*s)+'px'); t.style.width=(1024*s)+'px';
-  const cx=Math.min(300, c.clientWidth*.62); t.style.left=(cx-510*s)+'px';
+  const cx=Math.min(300, c.clientWidth*.62); t.style.left=Math.max(cx-510*s, 150-163*s)+'px'; // placa (até 140px) cabe à esquerda
   const r=$('reflexo'); r.style.left=(cx-240*s)+'px'; r.style.width=(480*s)+'px';
 }
 function montaTorre(){
   const box=$('andares'); box.innerHTML='';
   [...AGENTES].reverse().forEach((a)=>{
     const b=document.createElement('button'); b.className='andar peca'; b.id='andar-'+a.id;
-    b.innerHTML=`<span class="janelas"><span class="vao"><span class="tela"><pre></pre></span></span><span class="vao"><span class="tela"><pre></pre></span></span><span class="vao"><span class="tela"><pre></pre></span></span></span><span class="mais" hidden></span><span class="placa"><b>${esc(a.nome)}</b><small></small></span>`;
+    b.innerHTML=`<span class="janelas"><span class="vao"><span class="tela"><pre></pre></span></span><span class="vao"><span class="tela"><pre></pre></span></span><span class="vao"><span class="tela"><pre></pre></span></span></span><span class="mais" hidden></span><span class="placa"><b title="${esc(a.nome)}">${esc(a.nome)}</b><small></small></span>`;
     b.querySelectorAll('.tela').forEach((t)=>t.setAttribute('aria-hidden','true'));
     b.addEventListener('click',()=>{ sel=a; desenha(); });
     box.appendChild(b);
@@ -386,34 +389,42 @@ function desenhaCodigo(digitando){
   $('sub').textContent=`${i}º andar, pasta ${a.pasta}`; $('nome').textContent=a.nome;
   const s=$('selo'); s.dataset.estado=a.estado; s.textContent=SELO_TXT[a.estado];
   const abas=$('abas'); abas.innerHTML='';
-  Object.keys(a.linhas).forEach((k)=>{ const b=document.createElement('button'); b.className='aba'; b.role='tab'; b.textContent=k.split('/').pop(); b.title=k; b.setAttribute('aria-selected',k===a.aba); b.onclick=()=>{a.aba=k;desenhaCodigo();}; abas.appendChild(b); });
+  Object.keys(a.linhas).forEach((k)=>{ const b=document.createElement('button'); b.className='aba'; b.role='tab'; b.textContent=k.split(/[\\/]/).pop(); b.title=k; b.setAttribute('aria-selected',k===a.aba); b.onclick=()=>{a.aba=k;desenhaCodigo();}; abas.appendChild(b); });
   if (a.mais||a.menos) abas.insertAdjacentHTML('beforeend',`<span class="delta"><span class="a">+${a.mais}</span><span class="d">−${a.menos}</span></span>`);
   const f=$('fonte'), ls=a.linhas[a.aba];
-  if(!ls){ f.innerHTML=`<div class="vazio">Nenhum arquivo aberto. Mande um pedido ao lado e o código aparece aqui enquanto o agente escreve.</div>`; f.style.display='flex'; return; }
+  if(!ls){ f.dataset.chave=''; f.innerHTML=`<div class="vazio">Nenhum arquivo aberto. Mande um pedido ao lado e o código aparece aqui enquanto o agente escreve.</div>`; f.style.display='flex'; return; }
   f.style.display='block'; let n=0;
-  f.innerHTML=ls.map((l,j)=>{ if(l.tipo!=='del')n++; const no=l.tipo==='del'?'−':l.tipo==='add'?n+' +':n;
+  const html=ls.map((l,j)=>{ if(l.tipo!=='del')n++; const no=l.tipo==='del'?'−':l.tipo==='add'?n+' +':n;
     return `<div class="ln ${l.tipo}"><span class="no">${no}</span><span>${realca(l.txt)}${digitando===j?'<span class="cursor"></span>':''}</span></div>`;}).join('');
+  if(!REAL){ f.innerHTML=html; return; }
+  const chave=a.id+'|'+a.aba+'|'+a.versao; if(f.dataset.chave===chave) return; // mesmo arquivo: mantém a rolagem
+  f.innerHTML=html; f.dataset.chave=chave;
+  const mexeu=f.querySelector('.ln.del,.ln.add'); f.scrollTop=mexeu?mexeu.offsetTop-f.offsetTop-80:0; // abre no trecho editado
 }
 
 // ===== conversa =====
 const ICONE = {Leu:'<path d="M2 3h5v10H2zM9 3h5v10H9z"/>', Editou:'<path d="M3 13l1-4 7-7 3 3-7 7z"/>', Rodou:'<path d="M4 3l9 5-9 5z"/>', Consultou:'<ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1 2 2 5 2s5-1 5-2V4"/>'};
 function item(m){
-  if(m.t==='voce') return `<div class="voce">${esc(m.v)}</div>`;
+  if(m.t==='voce') return `<div class="voce${m.pendente?' pendente':''}">${esc(m.v)}</div>`;
   if(m.t==='texto') return `<div class="texto">${m.v}</div>`;
   if(m.t==='passo') return `<div class="passo${m.agora?' agora':''}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">${ICONE[m.verbo]||ICONE.Rodou}</svg>${m.verbo}<span class="alvo">${esc(m.alvo)}</span></div>`;
   if(m.t==='sub') return `<details class="subag" data-ativo="${!!m.ativo}"${m.ativo||m.aberto?' open':''}><summary><svg class="seta" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 2l4 4-4 4"/></svg><span>Subagente <b>${esc(m.nome)}</b></span><span class="st">${m.ativo?'trabalhando':`pronto, ${m.passos.length} passos`}</span><span class="tarefa">${esc(m.tarefa)}</span></summary><div class="passos">${m.passos.map(item).join('')}</div></details>`;
   if(m.t==='cartao') return `<div class="cartao"><b>${m.titulo}</b>${m.linhas.map(l=>`<div>${esc(l)}</div>`).join('')}</div>`;
-  if(m.t==='pede') return `<div class="pede"><span>${esc(m.v)}</span>${m.respondido?`<em style="font-style:normal;color:var(--ink-3)">${m.respondido}</em>`:`<div class="botoes"><button class="btn nao" data-r="nao">Ainda não</button><button class="btn sim" data-r="sim">Pode subir</button></div>`}</div>`;
+  if(m.t==='pede') return `<div class="pede"><span>${esc(m.v)}</span>${m.respondido?`<em style="font-style:normal;color:var(--ink-3)">${m.respondido}</em>`:`<div class="botoes"><button class="btn nao" data-r="nao">${m.nao||'Ainda não'}</button><button class="btn sim" data-r="sim">${m.sim||'Pode subir'}</button></div>`}</div>`;
   return '';
 }
 function desenhaFio(){
-  const f=$('fio'); f.innerHTML=sel.fio.map(item).join('');
-  f.querySelectorAll('.pede button').forEach((b)=>b.onclick=()=>responde(sel,b.dataset.r));
+  const f=$('fio'), html=sel.fio.map(item).join('');
+  if(REAL && f.dataset.de===sel.id && f.dataset.html===html) return; // nada novo: não pula a leitura para o fim
+  const noFim=f.dataset.de!==sel.id || f.scrollHeight-f.scrollTop-f.clientHeight<80;
+  f.innerHTML=html; f.dataset.html=html; f.dataset.de=sel.id;
+  f.querySelectorAll('.pede button[data-r]').forEach((b)=>b.onclick=()=>responde(sel,b.dataset.r,b));
   const subsFio=sel.fio.filter(m=>m.t==='sub'); f.querySelectorAll('details.subag').forEach((d,k)=>d.addEventListener('toggle',()=>{ if(!subsFio[k].ativo) subsFio[k].aberto=d.open; }));
-  f.scrollTop=f.scrollHeight;
+  if(noFim) f.scrollTop=f.scrollHeight;
   $('rotulo').textContent=`Falar com ${sel.nome}`;
 }
-function responde(a,r){
+function responde(a,r,b){
+  if(REAL){ const p=[...a.fio].reverse().find(m=>m.t==='pede'); if(p){ b.closest('.botoes').querySelectorAll('button').forEach(x=>x.disabled=true); api('/api/permissao',{id:p.id,r}); } return; }
   const p=[...a.fio].reverse().find(m=>m.t==='pede'&&!m.respondido); if(!p)return;
   p.respondido = r==='sim' ? 'Você aprovou.' : 'Você pediu para esperar.';
   if(r==='sim'){ a.fio.push({t:'passo',verbo:'Rodou',alvo:'git commit && git push'}); a.fio.push({t:'texto',v:'Subido.'}); }
@@ -460,12 +471,40 @@ $('novo').addEventListener('click',()=>{
   AGENTES.push(a); sel=a; montaTorre(); desenha();
 });
 $('form').addEventListener('submit',(e)=>{
-  e.preventDefault(); const v=$('msg').value.trim(); if(!v)return; $('msg').value='';
+  e.preventDefault(); const v=$('msg').value.trim(); if(!v)return;
+  if(REAL){
+    $('msg').value=''; api('/api/mensagem',{id:sel.id,texto:v}).then((r)=>{ if(r.status===409){ $('msg').value=v; aviso('Esta sessão não tem o plugin de mensagens. Veja "Mandar mensagens" no README.'); } else atualiza(); });
+    return;
+  }
+  $('msg').value='';
   const a=sel; a.fio.push({t:'voce',v}); a.estado='trabalhando'; desenha();
   roda(a,[{t:'passo',verbo:'Leu',alvo:a.pasta},{t:'texto',v:'Entendido. (simulação: aqui entra a resposta real do agente)'}]);
 });
 
-montaCena(); montaTorre(); relogio(); setInterval(relogio,30000); desenha();
+// ===== modo real: a página veio do server.mjs e lê as sessões abertas =====
+let REAL=false, ids='';
+const api=(u,corpo)=>fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(corpo)});
+function aviso(t){ const f=$('fio'); f.insertAdjacentHTML('beforeend',`<div class="cartao"><b>Não deu para mandar</b><div>${esc(t)}</div></div>`); f.scrollTop=f.scrollHeight; }
+async function atualiza(){
+  let d; try{ d=await (await fetch('/api/estado',{cache:'no-store'})).json(); }catch{ return; }
+  const velhos=new Map(AGENTES.map(a=>[a.id,a]));
+  AGENTES.length=0;
+  for(const n of d.agentes){ const v=velhos.get(n.id);
+    // segue o arquivo que o agente acabou de mexer; senão fica na aba que você escolheu
+    n.aba = v && v.versao===n.versao && n.linhas[v.aba] ? v.aba : n.aba; AGENTES.push(n); }
+  const novos=AGENTES.map(a=>a.id).join('|');
+  sel=AGENTES.find(a=>a.id===sel?.id) || AGENTES[0];
+  if(!sel){ ids=''; $('andares').innerHTML=''; medeTorre(); $('resumo').textContent='Nenhum terminal do Claude Code aberto'; return; }
+  if(novos!==ids){ ids=novos; montaTorre(); }
+  desenha();
+}
+async function liga(){
+  if(!location.protocol.startsWith('http')) return false;
+  try{ const r=await fetch('/api/estado',{cache:'no-store'}); if(!r.ok) return false; }catch{ return false; }
+  REAL=true; $('novo').hidden=true; await atualiza(); setInterval(atualiza,1500); return true;
+}
+montaCena(); relogio(); setInterval(relogio,30000);
+liga().then((real)=>{ if(real) return; montaTorre(); desenha(); AGENTES.forEach(vida); });
 async function vida(a){
   await espera(600+Math.random()*2500);
   if(a.roteiro) await roda(a,a.roteiro);
@@ -478,7 +517,6 @@ async function vida(a){
     await roda(a,t.passos);
   }
 }
-AGENTES.forEach(vida);
 addEventListener('resize',()=>{medeTorre();desenhaTorre();});
 </script>
 </body>

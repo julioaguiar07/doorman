@@ -4,44 +4,63 @@
 
 ![Doorman: a torre com os agentes à esquerda, o código no meio e a conversa à direita](docs/screenshot.png)
 
-> **English, in short:** Doorman is a visual office for your Claude Code agents. Each floor of a New York loft building is one agent; its windows light up while it works, glow amber when it needs you, and side windows turn teal when it spawns subagents. Click a floor to watch the code being written and to chat with that agent. It is an early prototype with simulated agents; wiring it to real Claude Code sessions is the next step.
+> **English, in short:** Doorman is a visual office for your Claude Code agents. Each floor of a New York loft building is one agent; its windows light up while it works, glow amber when it needs you, and side windows turn teal when it spawns subagents. Click a floor to watch the code being written and to chat with that agent. A small Node server (`node server.mjs`, no dependencies) reads your live Claude Code sessions from `~/.claude`, so every open terminal becomes a floor; with Habblaud's Claude Code plugins installed you can also send prompts and approve permissions from the building. Opened as a plain file, it runs a demo.
 
 ## Status
 
-Protótipo visual. **Os agentes ainda são simulados**: o que aparece na tela vem de um roteiro de exemplo dentro do `index.html`, no mesmo formato dos eventos do Claude Code (texto, uso de ferramenta, pergunta). O próximo passo é ligar cada andar a uma sessão real (veja [Próximos passos](#próximos-passos)).
+Funciona com os seus terminais reais do Claude Code. Cada terminal aberto vira um andar, e o prédio cresce e diminui conforme você abre e fecha sessões. Aberto direto do arquivo, sem o servidor, o Doorman mostra uma demonstração com agentes de exemplo.
 
 ## Como abrir
 
-Não precisa instalar nada.
+Precisa do [Node.js](https://nodejs.org) 18 ou mais novo e do Claude Code. Não há nada para instalar com `npm`.
 
 1. Baixe o projeto: `git clone https://github.com/julioaguiar07/doorman.git`, ou **Code › Download ZIP** no GitHub e extraia.
-2. Abra o `index.html` no Chrome ou no Edge (duplo clique já funciona).
+2. Suba o servidor e abra a página:
 
-### Como app, sem barra do navegador (Windows)
+```bash
+node server.mjs          # Doorman em http://127.0.0.1:4747
+```
 
-Dê duplo clique em **`abrir-doorman.bat`**. Ele abre o Doorman numa janela própria do Chrome, como um aplicativo. Para ter um atalho na área de trabalho ou numa pasta sua, crie um `.bat` com uma linha apontando para ele:
+No Windows, o **`abrir-doorman.bat`** faz os dois de uma vez: sobe o servidor numa janela minimizada (se ainda não estiver no ar) e abre o Doorman numa janela própria do Chrome, como um aplicativo. Para ter um atalho numa pasta sua, crie um `.bat` com uma linha:
 
 ```bat
 @echo off
 call "C:\caminho\para\doorman\abrir-doorman.bat"
 ```
 
-No Mac ou no Linux, o equivalente é:
+No Mac ou no Linux, depois do `node server.mjs`:
 
 ```bash
-google-chrome --app="file://$PWD/index.html"      # Linux
-open -na "Google Chrome" --args --app="file://$PWD/index.html"   # Mac
+open -na "Google Chrome" --args --app=http://127.0.0.1:4747     # Mac
+google-chrome --app=http://127.0.0.1:4747                        # Linux
 ```
 
-### Servidor local (opcional)
+Para fechar, feche a janela **Doorman (servidor)** (ou `Ctrl+C` no terminal do `node`). Só a demonstração? Abra o `index.html` com duplo clique.
 
-Se preferir abrir por `http://`:
+### Mandar mensagens e aprovar pelo prédio
+
+Para **ver** os agentes, não precisa de mais nada. Para **mandar pedidos** e **aprovar permissões** pela tela, o Doorman usa os plugins do Claude Code do [Habblaud](https://github.com/marmottajr/habblaud) (MIT), que falam com a porta 4747:
 
 ```bash
-python -m http.server 8080     # ou: npx serve .
+claude plugin marketplace add marmottajr/habblaud
+claude plugin install habblaud-mensagens@habblaud    # leva o que você digita no Doorman para a sessão, como se fosse no terminal
+claude plugin install habblaud-permissoes@habblaud   # os pedidos "Do you want to…" aparecem no andar, com Permitir e Recusar
 ```
 
-e acesse `http://localhost:8080`.
+Os plugins valem para as sessões abertas **depois** da instalação. Sem eles, a caixa de mensagem avisa que a sessão não tem o plugin, e as aprovações continuam só no terminal. Com eles, o terminal continua funcionando igual: vale o que você responder primeiro.
+
+### Nomes dos andares (opcional)
+
+Por padrão, o andar leva o nome da sessão ou da pasta. Para dar nomes seus e fixar a ordem (de baixo para cima), copie `agentes.exemplo.json` para `agentes.json` e liste as pastas:
+
+```json
+[
+  { "nome": "Suporte", "pasta": "C:\\Users\\voce\\projetos\\helpdesk" },
+  { "nome": "Dados",   "pasta": "C:\\Users\\voce\\projetos\\analytics" }
+]
+```
+
+O `agentes.json` fica fora do git. Pastas da lista que não têm terminal aberto não aparecem.
 
 ## Como usar
 
@@ -54,13 +73,13 @@ e acesse `http://localhost:8080`.
   - **Âmbar pulsando:** chamando você (o agente parou e precisa de uma resposta ou aprovação).
 - **Subagentes:** as duas janelas laterais de um andar acendem em **verde-água** quando o agente chama subagentes, e mostram o que cada um está lendo ou rodando. Com mais de 2 ao mesmo tempo, aparece um selo **+1**, **+2**... ao lado do andar.
 - **Clique num andar** para abri-lo. Ele ganha um contorno azul, e o código e a conversa mudam para aquele agente.
-- **Mais agentes, prédio mais alto.** A torre ganha um andar por agente e se ajusta para caber na tela. O botão **Novo andar**, no topo, acrescenta um andar.
+- **Mais terminais, prédio mais alto.** Abriu um terminal do Claude Code, ganhou um andar; fechou, o andar some. A torre se ajusta para caber na tela. (Na demonstração, o botão **Novo andar** acrescenta um andar de exemplo.)
 - O resumo no topo diz quantos estão trabalhando, chamando você e livres.
 
 ### O código (meio)
 
-- Uma aba por arquivo que o agente mexeu.
-- Linhas removidas em vermelho, adicionadas em verde, e o cursor onde o agente está digitando agora.
+- Uma aba por arquivo que o agente leu ou mexeu (as 6 últimas). Ao editar, a aba abre no trecho alterado, com o arquivo em volta.
+- Linhas removidas em vermelho, adicionadas em verde.
 - O contador **+N −N** ao lado das abas soma o que entrou e saiu.
 
 ### A conversa (direita)
@@ -69,19 +88,28 @@ e acesse `http://localhost:8080`.
 - **Passos do agente** (Leu, Editou, Rodou, Consultou) aparecem em linhas curtas, com o arquivo ou comando ao lado.
 - **Subagentes** viram um bloco recolhível com o nome, a tarefa e "trabalhando" ou "pronto, N passos". Fica aberto enquanto ele trabalha; clique para rever os passos depois.
 - **Cartões** resumem o que mudou.
-- **Pedidos de aprovação** aparecem num cartão âmbar com **Ainda não** e **Pode subir**.
-- Escreva na caixa de baixo e aperte **Enviar** (ou Enter) para mandar um pedido ao agente aberto.
+- **Pedidos de aprovação** aparecem num cartão âmbar com **Recusar** e **Permitir** (precisa do plugin de permissões). Perguntas com opções ficam no terminal.
+- Escreva na caixa de baixo e aperte **Enviar** (ou Enter) para mandar um pedido ao agente aberto. Se ele estiver no meio de uma tarefa, o pedido entra na fila e roda quando ele terminar.
 
 ### Acessibilidade
 
 - Tudo funciona pelo teclado (Tab até o andar, Enter para abrir).
 - Com **reduzir movimento** ligado no sistema, a cena para de animar e o código aparece pronto, sem digitação.
 
+## Como funciona e privacidade
+
+- **Quem está aberto:** enquanto um terminal está aberto, o Claude Code mantém `~/.claude/sessions/<pid>.json` com a pasta e o status (trabalhando, livre, esperando). Cada um vira um andar.
+- **O que está fazendo:** o servidor lê, a cada 1,5 s, só o que foi acrescentado à conversa em `~/.claude/projects/<pasta>/<sessão>.jsonl` e traduz em passos, código e respostas. O código vem do próprio arquivo no disco, em volta do trecho editado.
+- **Mensagens e aprovações:** seguem o protocolo dos plugins do [Habblaud](https://github.com/marmottajr/habblaud), de quem veio a ideia de ler as sessões assim.
+- **Nada sai da sua máquina.** O servidor escuta só em `127.0.0.1`, recusa pedidos com outro endereço (proteção contra DNS rebinding) e só aceita `POST` em JSON, então outro site aberto no navegador não consegue mandar mensagens aos seus agentes. Ele só **lê** os arquivos do Claude Code; não grava nada lá.
+- Usa outra pasta de configuração? Ponha o caminho em `CLAUDE_CONFIG_DIR` antes do `node server.mjs`.
+
 ## Personalizar
 
-Tudo está num arquivo só, o `index.html`.
+A página é um arquivo só, o `index.html`; o servidor é o `server.mjs`.
 
-- **Agentes:** a lista `AGENTES` define cada andar (nome, pasta, estado, arquivos e o roteiro inicial). A lista `TAREFAS` define o que cada agente faz depois, em ciclo.
+- **Demonstração:** a lista `AGENTES` define cada andar de exemplo (nome, pasta, estado, arquivos e o roteiro inicial). A lista `TAREFAS` define o que cada um faz depois, em ciclo.
+- **Porta:** `DOORMAN_PORT=5000 node server.mjs`. Os plugins do Habblaud procuram a 4747; com outra porta, defina também `HABBLAUD_PORT` no `settings.json` do Claude Code.
 - **Cores:** todas ficam em variáveis no início do CSS (`:root`).
 - **Imagens:** ficam em `img/`. Para trocar a torre por outro prédio, a imagem precisa ter **6 andares × 3 janelas pretas** alinhadas em grade, porque o Doorman recorta um andar e repete. As medidas do recorte (coroa, altura do andar, térreo e posição das janelas) estão no CSS, nas regras `.coroa`, `.andar`, `.terreo` e `.janelas`. Os prompts usados para gerar as imagens estão em [`docs/PROMPTS.md`](docs/PROMPTS.md).
 
@@ -89,8 +117,11 @@ Tudo está num arquivo só, o `index.html`.
 
 ```
 doorman/
-├── index.html          a aplicação inteira (HTML, CSS e JavaScript)
-├── abrir-doorman.bat   abre como app no Windows
+├── index.html          a página inteira (HTML, CSS e JavaScript)
+├── server.mjs          servidor local: lê as sessões do Claude Code e fala com os plugins
+├── server.test.mjs     teste rápido (node server.test.mjs)
+├── agentes.exemplo.json  modelo do agentes.json (nomes e ordem dos andares)
+├── abrir-doorman.bat   sobe o servidor e abre como app no Windows
 ├── img/                camadas da cena: céu, skyline, prédios, torre, rua, pessoas, táxi
 └── docs/
     ├── screenshot.png
@@ -99,7 +130,8 @@ doorman/
 
 ## Próximos passos
 
-- [ ] Ligar cada andar a uma sessão real do Claude Code (via [Claude Agent SDK](https://docs.claude.com/en/docs/agent-sdk/overview)), com um servidor local que transmite os eventos para a tela e entrega os seus pedidos ao agente.
+- [x] Ligar cada andar a uma sessão real do Claude Code, com mensagens e aprovações pelo prédio.
+- [ ] Mostrar os passos de cada subagente (hoje a janela lateral mostra só a tarefa).
 - [ ] Abrir o código de um subagente ao clicar na janela lateral.
 - [ ] Versão de fim de tarde da cena, seguindo o relógio.
 - [ ] Passos de verdade para os pedestres (mais poses por pessoa).
