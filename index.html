@@ -6,10 +6,10 @@
 <title>Doorman: escritório dos seus agentes</title>
 <meta name="description" content="Doorman: os seus agentes do Claude Code num escritório. Cada mesa é um terminal aberto; clique para ver o código e conversar.">
 <style>
-/* Hallmark · v2.0.0 · shape: app screen · theme: custom (empresarial neutro, fonte do sistema) · signature: cada agente é um robô de cerâmica cuja linha de luz no visor mostra o estado */
+/* Hallmark · v2.0.0 · shape: app screen · theme: custom (empresarial neutro, fonte do sistema) · signature: cada agente é um aparelho de alumínio cuja luz na borda mostra o estado */
 /* critique: ferramenta de trabalho sóbria; o time fica sempre à esquerda, o escritório é o mapa e o trabalho acontece no painel de código e conversa */
 /* Hallmark · waive 24b · espaçamentos de 2, 6, 10 e 14px · editor e conversa são desenho denso de app */
-/* Hallmark · waive 80 · div.escritorio, 53 formas · é a interface: cada mesa é um botão e a luz do robô mostra o estado do agente, não é ilustração */
+/* Hallmark · waive 80 · div.escritorio, 53 formas · é a interface: cada mesa é um botão e a luz do aparelho mostra o estado do agente, não é ilustração */
 /* Hallmark · waive 39b · rótulos das mesas com 28px de altura · ficam sobre o desenho e a mesa inteira também é clicável */
 :root{
   --bg:#f5f5f4; --side:#efefed; --surface:#fdfdfc; --surface-2:#f4f4f3; --ink:#1d1d1f; --ink-2:#3a3a3c; --ink-3:#6b6b70; --line:#e4e4e1; --line-2:#d4d4d0; --campo:#8a8a8f;
@@ -104,36 +104,34 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
 .escritorio{position:relative;flex:1;min-height:0}
 .escritorio svg{position:absolute;inset:0;width:100%;height:100%}
 .rotulos{position:absolute;inset:0;pointer-events:none}
-.rotulo{position:absolute;transform:translate(-50%,0);pointer-events:auto;height:28px;padding:0 12px;border-radius:14px;border:0;background:var(--surface);box-shadow:var(--elev);font-size:12px;font-weight:600;white-space:nowrap;max-width:220px;overflow:hidden;text-overflow:ellipsis;transition:background-color var(--dur),box-shadow var(--dur)}
+.rotulo{position:relative;z-index:1;pointer-events:auto;max-width:calc(100% - 16px);height:28px;padding:0 12px;border-radius:14px;border:0;background:var(--surface);box-shadow:var(--elev);font-size:12px;font-weight:600;white-space:nowrap;max-width:220px;overflow:hidden;text-overflow:ellipsis;transition:background-color var(--dur),box-shadow var(--dur)}
 .rotulo:hover{box-shadow:0 0 0 1px var(--line-2),0 2px 6px var(--veu-3)}
 .rotulo[data-estado="esperando"]{background:var(--warn-soft);color:var(--warn-text)}
 .rotulo[data-estado="pronto"]{background:var(--ok-soft);color:var(--ok-text)}
 .rotulo[data-estado="livre"]{color:var(--ink-3);font-weight:500}
 .rotulo[aria-pressed="true"]{background:var(--primary);color:var(--primary-ink)}
 .mesa{cursor:pointer}
-.mesa .corpo{transition:filter var(--dur)}
-.mesa:hover .corpo{filter:brightness(1.03)}
-.mesa .escolhida{fill:none;stroke:var(--accent);stroke-width:1.5;opacity:0}
-.mesa[aria-current="true"] .escolhida{opacity:1}
-/* a luz: linha dentro do vidro, brilho na parede e na mesa */
-.mesa .luz-parede,.mesa .luz-mesa{fill:var(--luz-1);opacity:0;transition:opacity .5s}
-.mesa .barra-movel,.mesa .barra-cheia{display:none;fill:var(--luz-1)}
-.mesa .ponto{fill:var(--vidro-2)}
-.mesa[data-estado="livre"] .ponto{fill:var(--alu-4)}
-.mesa[data-estado="trabalhando"] .ponto,.mesa[data-estado="pronto"] .ponto,.mesa[data-estado="esperando"] .ponto{display:none}
-.mesa[data-estado="trabalhando"] .barra-movel{display:inline;animation:varre 1.8s ease-in-out infinite alternate}
-.mesa[data-estado="trabalhando"] .luz-parede{opacity:.14}.mesa[data-estado="trabalhando"] .luz-mesa{opacity:.5}
-.mesa[data-estado="pronto"] .barra-cheia{display:inline;fill:var(--luz-ok)}
-.mesa[data-estado="pronto"] .luz-parede,.mesa[data-estado="pronto"] .luz-mesa{fill:var(--luz-ok)}
-.mesa[data-estado="pronto"] .luz-parede{opacity:.13}.mesa[data-estado="pronto"] .luz-mesa{opacity:.45}
-.mesa[data-estado="esperando"] .barra-cheia{display:inline;fill:var(--luz-warn);animation:respira 2.2s ease-in-out infinite}
-.mesa[data-estado="esperando"] .luz-parede,.mesa[data-estado="esperando"] .luz-mesa{fill:var(--luz-warn)}
-.mesa[data-estado="esperando"] .luz-parede{opacity:.18;animation:respira 2.2s ease-in-out infinite}.mesa[data-estado="esperando"] .luz-mesa{opacity:.55}
-.mesa[data-estado] .robo-sub .barra-movel{display:inline;fill:var(--sub);animation:varre 1.2s ease-in-out infinite alternate}
-.mesa[data-estado] .robo-sub .barra-cheia,.mesa[data-estado] .robo-sub .ponto,.mesa[data-estado] .robo-sub .escolhida,.mesa[data-estado] .robo-sub .luz-parede{display:none}
-.mesa[data-estado] .robo-sub .luz-mesa{fill:var(--sub);opacity:.4;animation:none}
-@keyframes varre{from{transform:translateX(-9px)}to{transform:translateX(9px)}}
-@keyframes respira{50%{opacity:.45}}
+/* planta baixa: piso claro, mesas brancas vistas de cima, um aparelho de alumínio em cada uma */
+@property --giro{syntax:'<angle>';inherits:false;initial-value:0deg}
+.planta{position:absolute;inset:64px 18px 12px;border-radius:20px;background:var(--chao);box-shadow:inset 0 0 0 1px var(--line);display:grid;grid-template-columns:repeat(var(--cols,4),var(--mesa-w,180px));gap:18px;padding:22px;align-content:center;justify-content:center;pointer-events:auto}
+.mesa{--cor:var(--alu-4);--dev:calc(var(--mesa-w,180px)*.3);position:relative;isolation:isolate;aspect-ratio:1.3;border-radius:16px;background:linear-gradient(var(--surface),var(--surface-2));box-shadow:0 1px 1px var(--veu-1),0 10px 24px var(--veu-3),0 0 0 1px var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14%;transition:box-shadow var(--dur)}
+.mesa:hover{box-shadow:0 1px 1px var(--veu-1),0 12px 28px var(--veu-4),0 0 0 1px var(--line-2)}
+.mesa[aria-current="true"]{box-shadow:0 0 0 2px var(--accent),0 12px 28px var(--veu-4)}
+.mesa[data-estado="trabalhando"]{--cor:var(--luz-1)} .mesa[data-estado="pronto"]{--cor:var(--luz-ok)} .mesa[data-estado="esperando"]{--cor:var(--luz-warn)}
+.dev{position:relative;flex:none;width:var(--dev);height:var(--dev);border-radius:30%;background:linear-gradient(145deg,var(--alu-1),var(--alu-2) 55%,var(--alu-3));box-shadow:inset 0 1px 1px var(--alu-1),inset 0 -2px 3px var(--veu-3),0 5px 12px var(--veu-4),0 1px 2px var(--veu-3)}
+.dev::before{content:"";position:absolute;inset:-5px;z-index:-1;border-radius:34%;background:var(--cor);filter:blur(7px);opacity:0;transition:opacity .5s}
+.dev::after{content:"";position:absolute;inset:35%;border-radius:50%;background:radial-gradient(circle at 40% 32%,var(--vidro-2),var(--vidro) 70%);box-shadow:inset 0 1px 2px var(--veu-5),0 1px 0 var(--alu-1)}
+.dev i{position:absolute;inset:44%;z-index:1;border-radius:50%;background:var(--cor);box-shadow:0 0 6px var(--cor);opacity:0;transition:opacity .5s}
+.mesa[data-estado="trabalhando"] .dev::before{opacity:.9;background:conic-gradient(from var(--giro),var(--cor),transparent 35%,var(--cor) 55%,transparent 85%,var(--cor));animation:giro 2.8s linear infinite}
+.mesa[data-estado="pronto"] .dev::before{opacity:.55}
+.mesa[data-estado="esperando"] .dev::before{opacity:.75;animation:respira 2.2s ease-in-out infinite}
+.mesa[data-estado="trabalhando"] .dev i,.mesa[data-estado="pronto"] .dev i,.mesa[data-estado="esperando"] .dev i{opacity:1}
+.robos{position:absolute;top:10px;right:10px;display:flex;gap:6px}
+.mesa .dev.sub{--cor:var(--sub);--dev:16px;border-radius:30%}
+.mesa .dev.sub::before{inset:-3px;filter:blur(3px);opacity:.9;background:conic-gradient(from var(--giro),var(--cor),transparent 45%,var(--cor));animation:giro 1.6s linear infinite}
+.mesa .dev.sub i{opacity:1;inset:38%}
+@keyframes giro{to{--giro:360deg}}
+@keyframes respira{50%{opacity:.35}}
 .placar{position:absolute;top:6px;left:24px;z-index:1;display:flex;align-items:flex-end;gap:28px;font-size:12px;color:var(--ink-3);white-space:nowrap}
 .placar>span{display:flex;flex-direction:column;gap:3px}
 .placar .hoje{align-self:flex-end;font-weight:600;color:var(--ink-2)}
@@ -246,9 +244,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
 @media (max-width:760px){.top{flex-wrap:wrap;height:auto;padding:10px 16px;gap:10px}.top .resumo,.top .vazio-flex,.modos{display:none}.legenda{padding:0 16px 16px}}
 @media (max-width:1100px){.app{grid-template-columns:minmax(0,1fr);height:auto}.side{border-right:0;border-bottom:1px solid var(--line)}.lista{max-height:220px}.area,.app[data-modo] .area{grid-template-columns:minmax(0,1fr);grid-template-areas:"lado" "painel";padding:12px}.area>.divisor{display:none}.app[data-modo="conversa"] .painel{display:flex}.modos{display:none}.escritorio{min-height:480px}.painel{min-height:90vh}.app[data-modo] .lado,.app[data-modo] .painel{display:flex}}
 @media (prefers-reduced-motion:reduce){
-  .mesa .barra-movel,.mesa .barra-cheia,.mesa .luz-parede,.cursor,.placar.pulou b{animation:none}
+  .dev::before,.cursor,.placar.pulou b{animation:none!important}
   .fio .achou{animation:none;outline:2px solid var(--accent)}
-  .btn,.rotulo,.subag .seta,.ln .comenta,.mesa .corpo,.mesa .luz-parede,.mesa .luz-mesa{transition:none}
+  .btn,.rotulo,.subag .seta,.ln .comenta,.mesa,.dev::before,.dev i{transition:none}
 }
 </style>
 </head>
@@ -402,62 +400,25 @@ function realca(linha){
 }
 
 
-// ===== escritório: cena fixa de frente, fileiras de mesas brancas; cada agente é um robô de cerâmica =====
-const CEL_W=150, CEL_H=200, MARGEM=20, TOPO=70; // TOPO: espaço do placar
+// ===== escritório: planta baixa, mesas brancas vistas de cima; cada agente é um aparelho de alumínio com lente de vidro =====
 let grade={cols:1,rows:1};
-function posMesa(k){ return {x:MARGEM+(k%grade.cols+.5)*CEL_W, y:Math.floor(k/grade.cols)*CEL_H+150}; } // y = tampo da mesa
-// o robô: seixo de cerâmica com uma faixa de vidro; a linha de luz dentro do vidro é o estado
-function seixo(k){ return `
-  <ellipse class="luz-parede" cx="0" cy="-52" rx="70" ry="62" filter="url(#b16)"/>
-  <ellipse class="luz-mesa" cx="0" cy="1" rx="44" ry="5" filter="url(#b3)"/>
-  <ellipse class="escolhida" cx="0" cy="1" rx="36" ry="5"/>
-  <ellipse cx="0" cy="0" rx="27" ry="3.5" fill="var(--veu-5)" filter="url(#b3)"/>
-  <path class="corpo" d="M-26 -5 C-29 -40 -22 -79 0 -80 C22 -79 29 -40 26 -5 C19 1 -19 1 -26 -5Z" fill="url(#ceramica)"/>
-  <ellipse cx="-9" cy="-66" rx="8" ry="5" fill="var(--alu-1)" opacity=".9"/>
-  <rect x="-22" y="-58" width="44" height="17" rx="8.5" fill="url(#vidro)"/>
-  <path d="M-16 -56 H16" stroke="var(--alu-1)" stroke-opacity=".16" stroke-width="1.2" stroke-linecap="round"/>
-  <clipPath id="vis-${k}"><rect x="-18" y="-54" width="36" height="9" rx="4.5"/></clipPath>
-  <g clip-path="url(#vis-${k})"><rect class="barra-movel" x="-7" y="-51.5" width="14" height="4" rx="2"/><rect class="barra-cheia" x="-14" y="-51.5" width="28" height="4" rx="2"/></g>
-  <circle class="ponto" cx="0" cy="-49.5" r="1.6"/>
-  <circle cx="-25" cy="-49.5" r="2.4" fill="var(--alu-3)"/><circle cx="25" cy="-49.5" r="2.4" fill="var(--alu-3)"/>`; }
-function desenhoMesa(a,k){ const {x,y}=posMesa(k);
-  return `<g class="mesa" id="mesa-${k}" data-k="${k}"><rect class="alvo" x="${x-CEL_W/2+8}" y="${y-120}" width="${CEL_W-16}" height="140" fill="transparent"/><g transform="translate(${x-12} ${y})">${seixo(k)}</g><g class="robos"></g></g>`; }
-function robos(k,n){ // subagentes: seixos pequenos ao lado, com a luz verde-água
-  const {x,y}=posMesa(k); let s='';
-  for(let r=0;r<Math.min(n,3);r++) s+=`<g class="robo-sub" transform="translate(${x+36+r*17} ${y}) scale(.36)">${seixo(`${k}-${r}`)}</g>`;
-  return s;
-}
-// quantas mesas por fileira: a que deixa os robôs maiores no espaço que o escritório tem agora
-function melhorGrade(N){ const r=$('escritorio').getBoundingClientRect(); let melhor=1, esc=-1;
-  for(let c=1;c<=N;c++){ const l=Math.ceil(N/c), e=Math.min(r.width/(c*CEL_W+2*MARGEM), r.height/(l*CEL_H+TOPO+30)); if(e>esc+1e-9){ esc=e; melhor=c; } }
+// quantas mesas por fileira: a que deixa as mesas maiores no espaço que o escritório tem agora
+function melhorGrade(N){ const r=$('escritorio').getBoundingClientRect(), W=r.width-36-44, H=r.height-76-44, G=18; let melhor={c:1,w:0};
+  for(let c=1;c<=N;c++){ const l=Math.ceil(N/c), w=Math.min(200,(W-(c-1)*G)/c,((H-(l-1)*G)/l)*1.3); if(w>melhor.w+1e-6) melhor={c,w}; }
   return melhor; }
-function reorganiza(){ const N=AGENTES.length; if(!N) return; const l=Math.ceil(N/melhorGrade(N)); if(Math.ceil(N/l)!==grade.cols){ montaTorre(); desenhaTorre(); } }
+function robos(k,n){ return '<span class="dev sub"><i></i></span>'.repeat(Math.min(n,4)); } // subagentes: aparelhos pequenos no canto da mesa
+function reorganiza(){ const N=AGENTES.length; if(!N) return; if(melhorGrade(N).c!==grade.cols){ montaTorre(); desenhaTorre(); } else medeTorre(); }
 function montaTorre(){
-  const N=AGENTES.length, svg=$('planta'), caixa=$('rotulos');
-  $('escritorio').querySelector('.vazio-escritorio')?.remove();
-  if(!N){ svg.innerHTML=''; caixa.innerHTML=''; $('escritorio').insertAdjacentHTML('beforeend','<div class="vazio-escritorio">Nenhum terminal do Claude Code aberto.<br>Abra um e a mesa dele aparece aqui.</div>'); return; }
-  const m=melhorGrade(N); grade.rows=Math.ceil(N/m); grade.cols=Math.ceil(N/grade.rows);
-  const W=grade.cols*CEL_W+2*MARGEM, H=grade.rows*CEL_H+TOPO+30;
-  let s='<defs><filter id="b3" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter><filter id="b16" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="16"/></filter>'
-    +'<radialGradient id="ceramica" cx=".36" cy=".28" r=".85"><stop offset="0" style="stop-color:var(--alu-1)"/><stop offset=".55" style="stop-color:var(--alu-2)"/><stop offset="1" style="stop-color:var(--alu-3)"/></radialGradient>'
-    +'<radialGradient id="vidro" cx=".45" cy=".3" r=".8"><stop offset="0" style="stop-color:var(--vidro-2)"/><stop offset="1" style="stop-color:var(--vidro)"/></radialGradient>'
-    +'<linearGradient id="tampoG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--surface)"/><stop offset="1" style="stop-color:var(--alu-2)"/></linearGradient>'
-    +'<linearGradient id="frenteG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--alu-2)"/><stop offset="1" style="stop-color:var(--alu-3)"/></linearGradient></defs>';
-    for(let r=0;r<grade.rows;r++){ const y=r*CEL_H+150;
-    s+=`<rect x="${MARGEM-6}" y="${y+22}" width="${W-2*MARGEM+12}" height="14" fill="var(--veu-2)" filter="url(#b3)"/><rect x="${MARGEM-6}" y="${y}" width="${W-2*MARGEM+12}" height="8" rx="3" fill="url(#tampoG)"/><rect x="${MARGEM-6}" y="${y+8}" width="${W-2*MARGEM+12}" height="14" fill="url(#frenteG)"/>`; }
-  AGENTES.forEach((a,k)=>{ s+=desenhoMesa(a,k); });
-  svg.setAttribute('viewBox',`0 ${-TOPO} ${W} ${H}`); svg.innerHTML=s;
-  svg.querySelectorAll('.mesa').forEach((g)=>g.addEventListener('click',()=>escolhe(AGENTES[+g.dataset.k])));
-  caixa.innerHTML='';
-  AGENTES.forEach((a,k)=>{ const b=document.createElement('button'); b.className='rotulo'; b.id='rotulo-'+k; b.addEventListener('click',()=>escolhe(AGENTES[k])); caixa.appendChild(b); });
+  const N=AGENTES.length, caixa=$('rotulos');
+  $('escritorio').querySelector('.vazio-escritorio')?.remove(); $('planta').innerHTML='';
+  if(!N){ caixa.innerHTML=''; $('escritorio').insertAdjacentHTML('beforeend','<div class="vazio-escritorio">Nenhum terminal do Claude Code aberto.<br>Abra um e a mesa dele aparece aqui.</div>'); return; }
+  grade.cols=melhorGrade(N).c; grade.rows=Math.ceil(N/grade.cols);
+  caixa.innerHTML='<div class="planta" id="chao">'+AGENTES.map((a,k)=>`<div class="mesa" id="mesa-${k}" data-k="${k}"><span class="dev" aria-hidden="true"><i></i></span><span class="robos" aria-hidden="true"></span><button class="rotulo" id="rotulo-${k}"></button></div>`).join('')+'</div>';
+  caixa.querySelectorAll('.mesa').forEach((m)=>m.addEventListener('click',()=>escolhe(AGENTES[+m.dataset.k])));
   medeTorre();
 }
-// posiciona os rótulos (HTML, para o teclado e leitor de tela) sob cada mesa
-function medeTorre(){
-  const svg=$('planta'), ctm=svg.getScreenCTM(), base=$('escritorio').getBoundingClientRect(); if(!ctm) return;
-  AGENTES.forEach((a,k)=>{ const b=$('rotulo-'+k); if(!b) return; const {x,y}=posMesa(k);
-    const pt=new DOMPoint(x,y+32).matrixTransform(ctm); b.style.left=(pt.x-base.left)+'px'; b.style.top=(pt.y-base.top)+'px'; });
-}
+// ajusta o tamanho das mesas ao espaço (chamado ao mudar de modo ou de tamanho)
+function medeTorre(){ const ch=$('chao'); if(!ch) return; const m=melhorGrade(AGENTES.length); ch.style.setProperty('--cols',grade.cols); ch.style.setProperty('--mesa-w',Math.max(110,m.w)+'px'); }
 function escolhe(a){ if(!a) return; sel=a; prontoAte.delete(a.id); desenha(); }
 
 // terminou (trabalhando → livre): fica "pronto" em verde por 1 min ou até você entrar na mesa ou responder
