@@ -411,7 +411,8 @@ html[data-lado="fecha"]::view-transition-new(lado),html[data-lado="abre"]::view-
 .rp-pe select{height:30px;border-radius:7px;border:0;box-shadow:inset 0 0 0 1px var(--line-2);background:var(--surface);color:var(--ink);font:inherit;font-size:12px;padding:0 8px}
 .rp-pe select:focus-visible{outline:2px solid var(--accent)}
 .rp-pe .conta-rp{font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums;white-space:nowrap}
-.tv{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:36px 44px;border:0;border-radius:0;background:linear-gradient(var(--side),var(--side-2));color:var(--alu-1);overflow:auto;scrollbar-width:none}
+.tv{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:36px 44px;border:0;border-radius:0;background:linear-gradient(var(--side),var(--side-2));color:var(--alu-1);overflow:hidden}
+.tv[open]{display:flex;flex-direction:column}
 .tv::backdrop{background:var(--side-2)}
 .tv-topo{display:flex;align-items:center;gap:24px;margin-bottom:32px}
 .tv-topo h2{margin:0;font:600 30px/1.2 var(--display)}
@@ -419,9 +420,9 @@ html[data-lado="fecha"]::view-transition-new(lado),html[data-lado="abre"]::view-
 .tv-topo>div{flex:1;min-width:0}
 .tv-hora{font:300 54px/1 var(--display);font-variant-numeric:tabular-nums;color:var(--alu-1)}
 .tv .ico-btn{width:40px;height:40px;color:var(--side-ink-2)}.tv .ico-btn:hover{background:var(--side-veu-2);color:var(--alu-1)}
-.tv-grade{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:64px;grid-auto-flow:dense;gap:20px}
-.tv-card{position:relative;min-height:0;overflow:hidden;display:grid;grid-template-columns:72px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;column-gap:20px;row-gap:6px;align-items:center;padding:24px;border-radius:20px;background:var(--side-veu);box-shadow:inset 0 0 0 1px var(--side-line)}
-.tv-card[data-estado="esperando"]{background:var(--side-esp);box-shadow:inset 0 0 0 2px var(--luz-warn)}
+.tv-grade{position:relative;flex:1;min-height:0}
+.tv-card{position:absolute;min-height:0;overflow:hidden;transition:box-shadow .2s;display:grid;grid-template-columns:72px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;column-gap:20px;row-gap:6px;align-items:center;padding:24px;border-radius:20px;background:linear-gradient(var(--side-veu),var(--side-veu)) var(--side);box-shadow:inset 0 0 0 1px var(--side-line)}
+.tv-card[data-estado="esperando"]{background:linear-gradient(var(--side-esp),var(--side-esp)) var(--side);box-shadow:inset 0 0 0 2px var(--luz-warn)}
 .tv-card .av{grid-row:1/3;width:72px;height:72px;border-radius:20px}.tv-card .av svg{width:34px;height:34px}
 .tv-card .av::after{content:"";position:absolute;inset:-6px;border-radius:25px;box-shadow:0 0 0 3px var(--c);opacity:0}
 .tv-card[data-estado="trabalhando"] .av::after{animation:onda 2s ease-out infinite}
@@ -439,17 +440,24 @@ html[data-lado="fecha"]::view-transition-new(lado),html[data-lado="abre"]::view-
 .tv-msgs .eu>span:last-child{color:var(--alu-1)}
 .tv-msgs .vazio{display:block;font-size:14px;color:var(--side-ink-3)}
 .tv-trava{display:flex;align-items:center;gap:10px}
-.tv-trava p{margin:0;font-size:14px;color:var(--side-ink-2)}
+.tv-trava p{margin:0;font-size:14px;color:var(--side-ink-2);white-space:nowrap}
 .tv-trava .btn{height:38px;background:var(--side-veu);box-shadow:inset 0 0 0 1px var(--side-line);color:var(--alu-1)}
 .tv-trava .btn:hover{background:var(--side-veu-2)}
 .tv-trava .btn[aria-pressed="true"]{background:var(--alu-1);color:var(--side)}
-.tv.editando .tv-card{cursor:grab;box-shadow:inset 0 0 0 2px var(--side-ink-3)}
+.tv.editando .tv-card{cursor:grab;box-shadow:inset 0 0 0 2px var(--side-ink-3);touch-action:none;user-select:none}
 .tv.editando .tv-card:focus-visible{outline:3px solid var(--luz-1);outline-offset:2px}
-.tv.editando .tv-card.arrastando{opacity:.35}
-.tv.editando .tv-card.alvo{box-shadow:inset 0 0 0 3px var(--luz-1)}
-.tv-alca{display:none;position:absolute;right:6px;bottom:6px;width:26px;height:26px;border-radius:8px;cursor:nwse-resize;background:var(--side-veu-2);color:var(--side-ink-2);place-items:center;touch-action:none}
-.tv.editando .tv-alca{display:grid}
-.tv-alca:hover{background:var(--alu-1);color:var(--side)}
+.tv.editando .tv-card.pegando{cursor:grabbing;box-shadow:inset 0 0 0 2px var(--luz-1),0 28px 70px var(--sombra-forte)}
+.tv-borda{display:none;position:absolute;z-index:3}
+.tv.editando .tv-borda{display:block}
+.tv-borda[data-d="n"]{top:0;left:18px;right:18px;height:10px;cursor:ns-resize}.tv-borda[data-d="s"]{bottom:0;left:18px;right:18px;height:10px;cursor:ns-resize}
+.tv-borda[data-d="e"]{right:0;top:18px;bottom:18px;width:10px;cursor:ew-resize}.tv-borda[data-d="w"]{left:0;top:18px;bottom:18px;width:10px;cursor:ew-resize}
+.tv-borda[data-d="nw"],.tv-borda[data-d="se"]{width:22px;height:22px;cursor:nwse-resize}.tv-borda[data-d="ne"],.tv-borda[data-d="sw"]{width:22px;height:22px;cursor:nesw-resize}
+.tv-borda[data-d="nw"]{left:0;top:0}.tv-borda[data-d="ne"]{right:0;top:0}.tv-borda[data-d="sw"]{left:0;bottom:0}
+.tv-borda[data-d="se"]{right:4px;bottom:4px;border-radius:7px;display:none;place-items:center;background:var(--side-veu-2);color:var(--side-ink-2)}
+.tv.editando .tv-borda[data-d="se"]{display:grid}
+.tv-borda[data-d="se"]:hover{background:var(--alu-1);color:var(--side)}
+.tv-guia{position:absolute;z-index:999;background:var(--luz-1);pointer-events:none;display:none}
+.tv-guia.x{top:0;bottom:0;width:1px}.tv-guia.y{left:0;right:0;height:1px}
 .tv-card .base{grid-column:1/3;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end;margin-top:14px}
 .tv-card .pulso{height:44px}
 .tv-card .pc{font-size:14px;color:var(--side-ink-3);font-variant-numeric:tabular-nums}
@@ -1013,42 +1021,62 @@ function fazDe(a,v){ return v==='trabalhando'?agora(a)||'Pensando':v==='esperand
 function msgsTV(a){ const ms=(a.ultimas||(a.fio||[]).filter(m=>m.t==='voce'||m.t==='texto')).slice(-14); // o cartão mostra as que couberem, as mais novas embaixo
   if(!ms.length) return '<ul class="tv-msgs"><li class="vazio">Nenhuma mensagem ainda</li></ul>';
   return `<ul class="tv-msgs">${ms.map(m=>`<li${m.t==='voce'?' class="eu"':''}><span>${m.t==='voce'?'Você':'Agente'}</span><span>${esc((m.t==='voce'?m.v:puro(m.v)).replace(/\s+/g,' ').trim().slice(0,240))}</span></li>`).join('')}</ul>`; }
-// arrumação do modo TV: ordem e tamanho de cada cartão (colunas de 12 e linhas de 64 px), guardados por nome
-const TV_KEY='doorman.tv', TVP={w:4,h:5};
-let tvArr=(()=>{ try{ return Object.assign({ordem:[],tam:{}},JSON.parse(localStorage.getItem(TV_KEY)||'{}')); }catch{ return {ordem:[],tam:{}}; } })(), tvEditando=false, tvMexendo=false;
+// arrumação livre do modo TV: cada cartão tem lugar e tamanho em fração da área (vale em qualquer tela), guardados por nome
+const TV_KEY='doorman.tv', TV_GAP=20, TV_MIN={w:240,h:160}, TV_IMA=10;
+const tvLe=()=>{ try{ const o=JSON.parse(localStorage.getItem(TV_KEY)||'{}'); return {pos:o.pos||{},z:o.z||[]}; }catch{ return {pos:{},z:[]}; } };
+let tvArr=tvLe(), tvEditando=false, tvMexendo=false;
 const salvaTV=()=>{ try{ localStorage.setItem(TV_KEY,JSON.stringify(tvArr)); }catch{} };
-const tamTV=(nome)=>({...TVP,...(tvArr.tam[nome]||{})});
-function ordemTV(){ const st=(a)=>ORDEM_TV[a.vista||a.estado];
-  if(!tvArr.ordem.length) return [...AGENTES].sort((p,q)=>st(p)-st(q)); // sem arrumação: quem precisa de você primeiro
-  const pos=(a)=>{ const i=tvArr.ordem.indexOf(a.nome); return i<0?999+st(a):i; }; return [...AGENTES].sort((p,q)=>pos(p)-pos(q)); }
+function tvPadrao(nomes,W,H){ // sem arrumação: lado a lado ocupando a tela, quem precisa de você primeiro
+  const n=Math.max(1,nomes.length), cols=Math.min(n,Math.max(1,Math.round(Math.sqrt(n*W/H/1.4)))), rows=Math.ceil(n/cols);
+  const cw=(W-TV_GAP*(cols-1))/cols, ch=(H-TV_GAP*(rows-1))/rows;
+  return Object.fromEntries(nomes.map((nm,i)=>[nm,{x:(i%cols)*(cw+TV_GAP)/W,y:Math.floor(i/cols)*(ch+TV_GAP)/H,w:cw/W,h:ch/H}])); }
 function desenhaTV(forca){ const dlg=$('tv'), n=(e)=>AGENTES.filter(a=>a.vista===e).length, w=n('esperando');
   if(tvMexendo && !forca) return; // não redesenha no meio de um arrasto
-  const cards=ordemTV().map(a=>{ const v=a.vista||a.estado, c=ctxInfo(a), tm=tamTV(a.nome);
-    return `<div class="tv-card" data-estado="${v}" data-nome="${escA(a.nome)}" ${tvEditando?`draggable="true" tabindex="0" aria-label="${escA(a.nome)}: setas movem, Shift e setas mudam o tamanho"`:''} style="--c:${marca(a.nome).cor};grid-column:span ${tm.w};grid-row:span ${tm.h}">${avatar(a.nome)}<b><span>${esc(a.nome)}</span><span class="pilula">${v==='esperando'?'Esperando':SELO_TXT[v]}</span></b><span class="faz">${esc(fazDe(a,v))}</span>${msgsTV(a)}<div class="base">${pulso(a.atividade)||'<span></span>'}<span class="pc">${c?`contexto ${c.pct}%`:''}</span></div><span class="tv-alca" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M10.5 4.5l-6 6M10.5 8.5l-2 2"/></svg></span></div>`; }).join('');
-  const html=`<div class="tv-topo"><div><h2>${w?`${w} ${w>1?'agentes esperando':'agente esperando'} você`:'Time'}</h2><p>${n('trabalhando')} trabalhando, ${n('pronto')} prontos, ${n('livre')} livres</p></div><div class="tv-trava">${tvEditando?'<p>Arraste para mover, puxe o canto para mudar o tamanho</p><button class="btn" id="tv-restaura">Restaurar</button>':''}<button class="btn" id="tv-trava" aria-pressed="${tvEditando}">${tvEditando?'Bloquear':'Desbloquear para arrumar'}</button></div><span class="tv-hora" id="tv-hora"></span><form method="dialog"><button class="ico-btn" aria-label="Sair do modo TV" title="Sair (Esc)"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></form></div><div class="tv-grade">${cards}</div>`;
+  const st=(a)=>ORDEM_TV[a.vista||a.estado], ags=[...AGENTES].sort((p,q)=>st(p)-st(q));
+  const area=dlg.querySelector('.tv-grade'), W=area?.clientWidth||innerWidth-88, H=area?.clientHeight||innerHeight-170, pad=tvPadrao(ags.map(a=>a.nome),W,H);
+  const cards=ags.map(a=>{ const v=a.vista||a.estado, c=ctxInfo(a), p=tvArr.pos[a.nome]||pad[a.nome], z=tvArr.z.indexOf(a.nome)+1;
+    return `<div class="tv-card" data-estado="${v}" data-nome="${escA(a.nome)}" ${tvEditando?`tabindex="0" aria-label="${escA(a.nome)}: arraste ou use as setas para mover; Shift e setas mudam o tamanho"`:''} style="--c:${marca(a.nome).cor};left:${(p.x*100).toFixed(3)}%;top:${(p.y*100).toFixed(3)}%;width:${(p.w*100).toFixed(3)}%;height:${(p.h*100).toFixed(3)}%;z-index:${z}">${avatar(a.nome)}<b><span>${esc(a.nome)}</span><span class="pilula">${v==='esperando'?'Esperando':SELO_TXT[v]}</span></b><span class="faz">${esc(fazDe(a,v))}</span>${msgsTV(a)}<div class="base">${pulso(a.atividade)||'<span></span>'}<span class="pc">${c?`contexto ${c.pct}%`:''}</span></div>${['n','s','e','w','nw','ne','sw'].map(d=>`<span class="tv-borda" data-d="${d}" aria-hidden="true"></span>`).join('')}<span class="tv-borda" data-d="se" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M10.5 4.5l-6 6M10.5 8.5l-2 2"/></svg></span></div>`; }).join('');
+  const html=`<div class="tv-topo"><div><h2>${w?`${w} ${w>1?'agentes esperando':'agente esperando'} você`:'Time'}</h2><p>${n('trabalhando')} trabalhando, ${n('pronto')} prontos, ${n('livre')} livres</p></div><div class="tv-trava">${tvEditando?'<p>Arraste para mover, puxe as bordas para o tamanho</p><button class="btn" id="tv-restaura">Restaurar</button>':''}<button class="btn" id="tv-trava" aria-pressed="${tvEditando}">${tvEditando?'Bloquear':'Desbloquear para arrumar'}</button></div><span class="tv-hora" id="tv-hora"></span><form method="dialog"><button class="ico-btn" aria-label="Sair do modo TV" title="Sair (Esc)"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></form></div><div class="tv-grade">${cards}<i class="tv-guia x"></i><i class="tv-guia y"></i></div>`;
   dlg.classList.toggle('editando',tvEditando);
-  if(dlg.dataset.html!==html){ const foco=document.activeElement?.closest?.('.tv-card')?.dataset.nome; dlg.dataset.html=html; dlg.innerHTML=html; if(foco) dlg.querySelector(`.tv-card[data-nome="${CSS.escape(foco)}"]`)?.focus(); } relogioTV(); }
-// arrumar: arrastar troca de lugar, o canto muda o tamanho, e o teclado faz o mesmo
-const tvOrdemAtual=()=>[...$('tv').querySelectorAll('.tv-card')].map(c=>c.dataset.nome);
-function moveTV(nome,para){ const o=tvOrdemAtual(), i=o.indexOf(nome); if(i<0) return; o.splice(i,1); o.splice(Math.max(0,Math.min(o.length,para)),0,nome); tvArr.ordem=o; salvaTV(); desenhaTV(true); }
-function mudaTamTV(nome,dw,dh){ const t=tamTV(nome); tvArr.tam[nome]={w:Math.max(2,Math.min(12,t.w+dw)),h:Math.max(3,Math.min(14,t.h+dh))}; salvaTV(); desenhaTV(true); }
+  if(dlg.dataset.html!==html){ const foco=document.activeElement?.closest?.('.tv-card')?.dataset.nome; dlg.dataset.html=html; dlg.innerHTML=html; if(foco) dlg.querySelector(`.tv-card[data-nome="${CSS.escape(foco)}"]`)?.focus(); }
+  if(!area) requestAnimationFrame(()=>{ dlg.dataset.html=''; desenhaTV(true); }); // primeira vez: agora a área tem tamanho de verdade
+  relogioTV(); }
+// mover e redimensionar à mão: segue o ponteiro sem degraus, com um ímã leve nas bordas da tela e dos outros cartões
+function rectsTV(area){ const W=area.clientWidth, H=area.clientHeight; return [...area.querySelectorAll('.tv-card')].map(c=>({nome:c.dataset.nome,el:c,l:c.offsetLeft,t:c.offsetTop,w:c.offsetWidth,h:c.offsetHeight,W,H})); }
+function ima(v,linhas){ let m=null; for(const l of linhas){ const d=l-v; if(Math.abs(d)<=TV_IMA&&(m===null||Math.abs(d)<Math.abs(m))) m=d; } return m; }
+function guardaTV(r){ tvArr.pos[r.nome]={x:r.l/r.W,y:r.t/r.H,w:r.w/r.W,h:r.h/r.H}; }
+function frenteTV(nome){ tvArr.z=tvArr.z.filter(n=>n!==nome).concat(nome); }
+function fixaTodos(area){ for(const r of rectsTV(area)) if(!tvArr.pos[r.nome]) guardaTV(r); } // a partir do primeiro ajuste, todos ficam onde estão
 $('tv').addEventListener('click',(e)=>{
   if(e.target.closest('#tv-trava')){ tvEditando=!tvEditando; desenhaTV(true); }
-  else if(e.target.closest('#tv-restaura')){ tvArr={ordem:[],tam:{}}; salvaTV(); desenhaTV(true); } });
-$('tv').addEventListener('dragstart',(e)=>{ const c=e.target.closest?.('.tv-card'); if(!tvEditando||!c) return; tvMexendo=true; c.classList.add('arrastando'); e.dataTransfer.effectAllowed='move'; e.dataTransfer.setData('text/plain',c.dataset.nome); });
-$('tv').addEventListener('dragover',(e)=>{ const c=e.target.closest('.tv-card'); if(!tvEditando||!c) return; e.preventDefault(); $('tv').querySelectorAll('.alvo').forEach(x=>x!==c&&x.classList.remove('alvo')); c.classList.add('alvo'); });
-$('tv').addEventListener('drop',(e)=>{ const c=e.target.closest('.tv-card'), nome=e.dataTransfer.getData('text/plain'); if(!tvEditando||!c||!nome) return; e.preventDefault(); tvMexendo=false; if(c.dataset.nome!==nome) moveTV(nome,tvOrdemAtual().indexOf(c.dataset.nome)); else desenhaTV(true); });
-$('tv').addEventListener('dragend',()=>{ if(!tvMexendo) return; tvMexendo=false; desenhaTV(true); });
-$('tv').addEventListener('keydown',(e)=>{ const c=e.target.closest?.('.tv-card'); if(!tvEditando||!c||!/^Arrow/.test(e.key)) return; e.preventDefault();
-  const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
-  if(e.shiftKey) mudaTamTV(c.dataset.nome,d[0],d[1]); else moveTV(c.dataset.nome,tvOrdemAtual().indexOf(c.dataset.nome)+(d[0]||d[1])); });
-$('tv').addEventListener('pointerdown',(e)=>{ const al=e.target.closest('.tv-alca'); if(!tvEditando||!al) return; e.preventDefault();
-  const card=al.closest('.tv-card'), grade=card.parentElement, cs=getComputedStyle(grade), gap=parseFloat(cs.columnGap)||20;
-  const col=(grade.clientWidth-gap*11)/12+gap, lin=64+(parseFloat(cs.rowGap)||20), ini=tamTV(card.dataset.nome), x0=e.clientX, y0=e.clientY;
-  let tm={...ini}; tvMexendo=true; card.draggable=false; al.setPointerCapture(e.pointerId);
-  const mexe=(ev)=>{ tm={w:Math.max(2,Math.min(12,Math.round(ini.w+(ev.clientX-x0)/col))),h:Math.max(3,Math.min(14,Math.round(ini.h+(ev.clientY-y0)/lin)))}; card.style.gridColumn=`span ${tm.w}`; card.style.gridRow=`span ${tm.h}`; };
-  const solta=()=>{ al.removeEventListener('pointermove',mexe); al.removeEventListener('pointerup',solta); al.removeEventListener('pointercancel',solta); tvMexendo=false; tvArr.tam[card.dataset.nome]=tm; salvaTV(); desenhaTV(true); };
-  al.addEventListener('pointermove',mexe); al.addEventListener('pointerup',solta); al.addEventListener('pointercancel',solta); });
+  else if(e.target.closest('#tv-restaura')){ tvArr={pos:{},z:[]}; salvaTV(); desenhaTV(true); } });
+$('tv').addEventListener('pointerdown',(e)=>{ const card=e.target.closest('.tv-card'); if(!tvEditando||!card||e.button!==0||e.target.closest('button,a')) return; e.preventDefault();
+  const area=card.parentElement, todos=rectsTV(area), eu=todos.find(r=>r.el===card), outros=todos.filter(r=>r!==eu), d=e.target.closest('.tv-borda')?.dataset.d||'';
+  const gx=area.querySelector('.tv-guia.x'), gy=area.querySelector('.tv-guia.y');
+  const LX=[0,eu.W,...outros.flatMap(o=>[o.l,o.l+o.w,o.l-TV_GAP,o.l+o.w+TV_GAP])], LY=[0,eu.H,...outros.flatMap(o=>[o.t,o.t+o.h,o.t-TV_GAP,o.t+o.h+TV_GAP])];
+  const x0=e.clientX, y0=e.clientY, ini={...eu}; let fim={...eu};
+  fixaTodos(area); frenteTV(eu.nome); card.style.zIndex=tvArr.z.length; tvMexendo=true; card.classList.add('pegando'); card.setPointerCapture(e.pointerId); card.focus({preventScroll:true});
+  const guia=(el,v,pos)=>{ el.style.display=v==null?'none':'block'; if(v!=null) el.style[pos]=`${v}px`; };
+  const mexe=(ev)=>{ const dx=ev.clientX-x0, dy=ev.clientY-y0; let l=ini.l, t=ini.t, r=ini.l+ini.w, b=ini.t+ini.h, sx=null, sy=null;
+    if(!d){ l=Math.max(0,Math.min(eu.W-ini.w,ini.l+dx)); t=Math.max(0,Math.min(eu.H-ini.h,ini.t+dy));
+      const a=ima(l,LX), a2=ima(l+ini.w,LX); const mx=a!==null&&(a2===null||Math.abs(a)<=Math.abs(a2))?a:a2; if(mx!==null){ l+=mx; sx=mx===a?l:l+ini.w; }
+      const c=ima(t,LY), c2=ima(t+ini.h,LY); const my=c!==null&&(c2===null||Math.abs(c)<=Math.abs(c2))?c:c2; if(my!==null){ t+=my; sy=my===c?t:t+ini.h; }
+      r=l+ini.w; b=t+ini.h; card.style.transform=`translate(${l-ini.l}px,${t-ini.t}px)`; }
+    else { if(d.includes('e')){ r=Math.min(eu.W,Math.max(l+TV_MIN.w,ini.l+ini.w+dx)); const m=ima(r,LX); if(m!==null&&r+m-l>=TV_MIN.w){ r+=m; sx=r; } }
+      if(d.includes('w')){ l=Math.max(0,Math.min(r-TV_MIN.w,ini.l+dx)); const m=ima(l,LX); if(m!==null&&r-(l+m)>=TV_MIN.w){ l+=m; sx=l; } }
+      if(d.includes('s')){ b=Math.min(eu.H,Math.max(t+TV_MIN.h,ini.t+ini.h+dy)); const m=ima(b,LY); if(m!==null&&b+m-t>=TV_MIN.h){ b+=m; sy=b; } }
+      if(d.includes('n')){ t=Math.max(0,Math.min(b-TV_MIN.h,ini.t+dy)); const m=ima(t,LY); if(m!==null&&b-(t+m)>=TV_MIN.h){ t+=m; sy=t; } }
+      Object.assign(card.style,{left:`${l}px`,top:`${t}px`,width:`${r-l}px`,height:`${b-t}px`}); }
+    guia(gx,sx,'left'); guia(gy,sy,'top'); fim={...eu,l,t,w:r-l,h:b-t}; };
+  const solta=()=>{ card.removeEventListener('pointermove',mexe); card.removeEventListener('pointerup',solta); card.removeEventListener('pointercancel',solta);
+    card.classList.remove('pegando'); card.style.transform=''; guia(gx,null); guia(gy,null); guardaTV(fim); salvaTV(); tvMexendo=false; desenhaTV(true); };
+  card.addEventListener('pointermove',mexe); card.addEventListener('pointerup',solta); card.addEventListener('pointercancel',solta); });
+$('tv').addEventListener('keydown',(e)=>{ const card=e.target.closest?.('.tv-card'); if(!tvEditando||!card||!/^Arrow/.test(e.key)) return; e.preventDefault();
+  const area=card.parentElement; fixaTodos(area); const r=rectsTV(area).find(x=>x.el===card), p=e.altKey?1:12, [dx,dy]={ArrowLeft:[-p,0],ArrowRight:[p,0],ArrowUp:[0,-p],ArrowDown:[0,p]}[e.key];
+  if(e.shiftKey){ r.w=Math.max(TV_MIN.w,Math.min(r.W-r.l,r.w+dx)); r.h=Math.max(TV_MIN.h,Math.min(r.H-r.t,r.h+dy)); }
+  else { r.l=Math.max(0,Math.min(r.W-r.w,r.l+dx)); r.t=Math.max(0,Math.min(r.H-r.h,r.t+dy)); }
+  guardaTV(r); frenteTV(r.nome); salvaTV(); desenhaTV(true); });
+addEventListener('resize',()=>{ if($('tv').open){ $('tv').dataset.html=''; desenhaTV(true); } });
 function relogioTV(){ const h=$('tv-hora'); if(h) h.textContent=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }
 setInterval(()=>{ if($('tv').open) relogioTV(); },1000);
 // tema claro ou escuro: a escolha fica salva; sem escolha, segue o sistema
