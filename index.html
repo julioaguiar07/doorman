@@ -483,6 +483,8 @@ html[data-lado="fecha"]::view-transition-new(lado),html[data-lado="abre"]::view-
 .retro .acoes{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
 .busca .dica{margin:0;padding:10px 18px;font-size:12px;color:var(--ink-3);border-top:1px solid var(--line)}
 
+.cel-link{margin:12px 0;padding:14px 16px;border-radius:var(--raio);background:var(--bg);font:600 18px/1.4 var(--mono);overflow-wrap:anywhere;white-space:pre-wrap;user-select:all}
+.cel .acoes{display:flex;justify-content:flex-end}
 @media (max-width:900px){.lt-grade{grid-template-columns:minmax(0,120px) minmax(0,1fr)}.lt-soma{display:none}.rp-corpo{grid-template-columns:minmax(0,1fr)}.rp-lista{display:none}}
 @media (max-width:760px){.top{flex-wrap:wrap;height:auto;padding:10px 16px;gap:10px}.top .resumo,.top .vazio-flex{display:none}}
 @media (max-width:1100px){
@@ -496,6 +498,10 @@ html[data-lado="fecha"]::view-transition-new(lado),html[data-lado="abre"]::view-
   .painel[data-vista="codigo"] .fio,.painel[data-vista="codigo"] .envio{display:none}
   .abas{padding-left:16px}.codbar{margin:0 16px}.fonte{margin:0 16px 16px}
   .fio,.envio{padding-inline:16px}
+}
+@media (max-width:600px){ /* celular: nome em cima, medidores embaixo; sem dica de teclado */
+  .cab{flex-wrap:wrap;gap:8px 12px;padding:12px 14px}.cab>div{flex:1 1 100%}
+  .area{padding:6px}.dica-envio{display:none}
 }
 @media (prefers-reduced-motion:reduce){
   .cursor,.placar.pulou b,.aba[data-novo]::after{animation:none}
@@ -523,7 +529,7 @@ html[data-lado="fecha"]::view-transition-new(lado),html[data-lado="abre"]::view-
     <header class="top">
       <span class="resumo" id="resumo"></span>
       <span class="vazio-flex"></span>
-      <div class="placar" id="placar" aria-label="Placar de hoje" hidden></div><button class="ico-btn" id="retro-btn" aria-label="Retrospectiva do dia" title="Retrospectiva do dia"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.8l1.8 3.9 4.2.5-3.1 2.9.8 4.2L8 11.2l-3.7 2.1.8-4.2L2 6.2l4.2-.5z"/></svg></button><button class="ico-btn" id="lt-btn" aria-label="Linha do tempo de hoje" title="Linha do tempo de hoje"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 4h7M5 8h9M2 12h5"/></svg></button><button class="ico-btn" id="tema-btn" aria-label="Mudar para o tema escuro"><svg class="lua" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 9.6A5.8 5.8 0 016.4 2.5a5.8 5.8 0 107.1 7.1z"/></svg><svg class="sol" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg></button><button class="ico-btn" id="tv-btn" aria-label="Modo TV" title="Modo TV: o time em tela cheia, para um segundo monitor"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="9" rx="1.5"/><path d="M5.5 14h5"/></svg></button>
+      <div class="placar" id="placar" aria-label="Placar de hoje" hidden></div><button class="ico-btn" id="retro-btn" aria-label="Retrospectiva do dia" title="Retrospectiva do dia"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.8l1.8 3.9 4.2.5-3.1 2.9.8 4.2L8 11.2l-3.7 2.1.8-4.2L2 6.2l4.2-.5z"/></svg></button><button class="ico-btn" id="lt-btn" aria-label="Linha do tempo de hoje" title="Linha do tempo de hoje"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 4h7M5 8h9M2 12h5"/></svg></button><button class="ico-btn" id="tema-btn" aria-label="Mudar para o tema escuro"><svg class="lua" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 9.6A5.8 5.8 0 016.4 2.5a5.8 5.8 0 107.1 7.1z"/></svg><svg class="sol" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg></button><button class="ico-btn" id="cel-btn" aria-label="Abrir no celular" title="Abrir no celular" hidden><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="4.5" y="1.5" width="7" height="13" rx="1.8"/><path d="M7 12.2h2"/></svg></button><button class="ico-btn" id="tv-btn" aria-label="Modo TV" title="Modo TV: o time em tela cheia, para um segundo monitor"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="9" rx="1.5"/><path d="M5.5 14h5"/></svg></button>
           </header>
     <div class="area">
       <section class="painel" aria-label="Agente aberto" data-vista="conversa">
@@ -547,6 +553,7 @@ html[data-lado="fecha"]::view-transition-new(lado),html[data-lado="abre"]::view-
 
 <dialog class="rx" id="raiox" aria-labelledby="rx-titulo"></dialog>
 <dialog class="tv" id="tv" aria-label="Modo TV"></dialog>
+<dialog class="rx cel" id="cel" aria-labelledby="cel-titulo"></dialog>
 <dialog class="rx retro" id="retro" aria-labelledby="retro-titulo"></dialog>
 <dialog class="rx lt" id="linha" aria-labelledby="lt-titulo"></dialog>
 <dialog class="rx rp" id="replay" aria-labelledby="rp-titulo"></dialog>
@@ -1135,6 +1142,18 @@ async function abreRetro(){ const dlg=$('retro'); if(dlg.open) return; let d=nul
   $('retro-copia')?.addEventListener('click',(e)=>{ navigator.clipboard?.writeText(texto).then(()=>{ e.target.textContent='Copiado'; setTimeout(()=>e.target.textContent='Copiar resumo',1500); }).catch(()=>{}); }); }
 $('retro-btn').onclick=abreRetro;
 
+// ===== abrir no celular: no mesmo Wi-Fi, pelo navegador, com a chave do link =====
+async function abreCel(){ const dlg=$('cel'); if(dlg.open) return; let d=null; try{ d=await (await fetch('/api/celular',{cache:'no-store'})).json(); }catch{}
+  const fecha='<form method="dialog"><button class="ico-btn" aria-label="Fechar"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></form>';
+  let h=`<header><div><h2 id="cel-titulo">Abrir no celular</h2><p>Pelo navegador do celular, no mesmo Wi-Fi deste computador</p></div>${fecha}</header><section>`;
+  if(!d) h+='<p class="nota">Reinicie o servidor do Doorman: ele é de antes desta versão.</p>';
+  else if(!d.ativo) h+=`<p>O acesso pelo celular está desligado. Para ligar, acrescente esta linha no atalho que abre o Doorman, antes da linha <code>call</code>, e abra o Doorman de novo:</p><pre class="cel-link">set DOORMAN_CELULAR=1</pre><p class="nota">Na primeira vez, o Windows pergunta se o Node pode usar a rede: permita só em redes privadas.</p>`;
+  else if(!d.links.length) h+='<p class="nota">Este computador não está em nenhuma rede agora.</p>';
+  else h+=`<p>Digite este endereço no navegador do celular. Depois da primeira vez, o celular fica lembrado.</p>${d.links.map(l=>`<pre class="cel-link">${esc(l)}</pre>`).join('')}<div class="acoes"><button class="btn" id="cel-copia">Copiar link</button></div><p class="nota">O código no fim é a chave: quem tiver este link e estiver no seu Wi-Fi consegue mandar pedidos aos agentes. Não compartilhe. Se o celular não abrir, a rede do Windows precisa estar como privada.</p>`;
+  dlg.innerHTML=h+'</section>'; dlg.showModal();
+  $('cel-copia')?.addEventListener('click',(e)=>navigator.clipboard?.writeText(d.links[0]).then(()=>{ e.target.textContent='Copiado'; setTimeout(()=>e.target.textContent='Copiar link',1500); })); }
+$('cel-btn').onclick=abreCel;
+
 // ===== linha do tempo de hoje: quando cada agente trabalhou, quando esperou você e quando você pediu =====
 const hm=(m)=>`${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
 const dur=(m)=>m<60?`${m} min`:`${Math.floor(m/60)} h${m%60?` ${m%60} min`:''}`;
@@ -1299,7 +1318,7 @@ $('q').addEventListener('keydown',(e)=>{
 async function liga(){
   if(!location.protocol.startsWith('http')) return false;
   try{ const r=await fetch('/api/estado',{cache:'no-store'}); if(!r.ok) return false; }catch{ return false; }
-  REAL=true; $('novo').hidden=true; await atualiza(); setInterval(atualiza,1500); return true;
+  REAL=true; $('novo').hidden=true; $('cel-btn').hidden=false; await atualiza(); setInterval(atualiza,1500); return true;
 }
 liga().then((real)=>{ if(real) return; desenha(); AGENTES.forEach(vida); setInterval(desenhaTorre,5000);
   plano({demo:true, cinco:{pct:42, volta:Date.now()+2.5*36e5}, semana:{pct:18}}); });

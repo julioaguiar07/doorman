@@ -9,7 +9,7 @@ Doorman puts the whole team on one screen. Every open terminal becomes an agent 
 ![Doorman for Claude Code: agents working in parallel, live code edits, and a comment on a code line sent straight to the agent](docs/demo.gif)
 
 - **Zero setup on the agent side.** Doorman reads the files Claude Code already writes. There's nothing to wrap, no SDK, no special launcher: open terminals as usual and they appear.
-- **Local and dependency-free.** One HTML file and one Node server (`node server.mjs`), no `npm install`. It listens on `127.0.0.1` only and never sends anything off your machine.
+- **Local and dependency-free.** One HTML file and one Node server (`node server.mjs`), no `npm install`. It listens on `127.0.0.1` only (unless you turn on phone access) and never sends anything off your machine.
 - **Demo included.** Open `index.html` as a plain file and it runs a simulated team, so you can try it without any sessions.
 
 > The interface is currently in Brazilian Portuguese (state labels, buttons and hints). An English interface is on the roadmap, and i18n contributions are welcome.
@@ -189,6 +189,18 @@ Press **Ctrl+K** (**⌘K** on macOS) or the search button. It searches all agent
 - **Attach files and images:** click the paperclip, drag files onto the panel, or **paste a copied image with Ctrl+V** (a screenshot, a photo from a chat). Attachments show as thumbnails above the box; × removes one. On send, the server saves each file to a temp folder (`doorman-anexos`, up to 20 MB each) and appends the paths to your prompt, so the agent opens them with its Read tool, which handles images and PDFs.
 - If the agent is busy, the prompt is queued and runs when it finishes the current task.
 
+### On your phone (same Wi-Fi)
+
+Start the server with `DOORMAN_CELULAR=1` and Doorman also listens on your local network. The phone icon at the top right shows the address to open in the phone's browser, ending in a random key (for example `http://192.168.1.28:4747/?c=K7Q2M9XAPD`). The phone keeps the key in a cookie, so you only type it once. No app to install.
+
+- Without the key, the network gets a "use the link from the computer" page and nothing else. After 20 wrong keys in an hour, nobody from outside gets in until the hour is up.
+- The plugin endpoints (messages and permission hooks) and the endpoint that reveals the key only answer the computer itself.
+- The key lives in `.chave-celular` next to `server.mjs` (not in git). Delete the file and restart to issue a new one, which logs every phone out.
+- On first start, Windows asks whether Node may use the network: allow private networks only. The Wi-Fi must be set as a private network in Windows.
+- Anyone with the link on the same Wi-Fi can send prompts and approve permissions, so treat it like a password. Traffic on the local network is plain HTTP.
+
+Below 600 px the agent header stacks the name above the meters and the keyboard hints are hidden.
+
 ### Narrow windows
 
 Below 1100 px wide (a split screen, a laptop with the window side by side) the roster becomes the slim rail automatically, and the conversation and the code turn into two tabs, **Conversa** and **Código**, so each gets the full width. A blue dot on **Código** means the code changed while you were reading the conversation. The roster icon opens the full list on top of the page; picking an agent closes it.
@@ -210,7 +222,7 @@ Below 1100 px wide (a split screen, a laptop with the window side by side) the r
 
 ## Privacy and security
 
-- **Nothing leaves your machine.** The server listens on `127.0.0.1` only, rejects requests with any other `Host` header (DNS-rebinding protection) and only accepts JSON `POST`s, so another website open in your browser can't send prompts to your agents.
+- **Nothing leaves your machine.** The server listens on `127.0.0.1` only (with `DOORMAN_CELULAR=1`, also on your local network, behind a secret key), rejects requests with any other `Host` header (DNS-rebinding protection) and only accepts JSON `POST`s, so another website open in your browser can't send prompts to your agents.
 - It only **reads** Claude Code's files and never writes there. The one thing it writes is attachments, into the OS temp folder, with sanitized file names.
 - Using a different config folder? Set `CLAUDE_CONFIG_DIR` before `node server.mjs`.
 
@@ -222,6 +234,7 @@ The page is a single file, `index.html`; the server is `server.mjs`.
 | --- | --- |
 | Port | `DOORMAN_PORT=5000 node server.mjs`. Habblaud's plugins look for 4747; with another port, also set `HABBLAUD_PORT` in Claude Code's `settings.json`. |
 | Context window | `DOORMAN_CONTEXTO=1000000` (see above). |
+| Phone on the same Wi-Fi | `DOORMAN_CELULAR=1` (see *On your phone*). Off by default. |
 | Claude config folder | `CLAUDE_CONFIG_DIR=/path/to/.claude` |
 | Agent names and order | `agentes.json` (see above). |
 | Colors | CSS variables at the top of `index.html` (`:root`). |

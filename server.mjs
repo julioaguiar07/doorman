@@ -16,9 +16,9 @@
 import { createServer } from 'node:http';
 import { readFileSync, readdirSync, statSync, openSync, readSync, closeSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, extname, basename, dirname, resolve, sep } from 'node:path';
-import { homedir, tmpdir } from 'node:os';
+import { homedir, tmpdir, networkInterfaces } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { randomUUID } from 'node:crypto';
+import { randomUUID, randomBytes, timingSafeEqual } from 'node:crypto';
 
 const RAIZ = dirname(fileURLToPath(import.meta.url));
 const PORTA = Number(process.env.DOORMAN_PORT || 4747); // 4747 é a porta que os plugins do Habblaud procuram
@@ -29,6 +29,21 @@ const ANEXOS = join(tmpdir(), 'doorman-anexos'), ANEXO_MAX = 20 * 1024 * 1024; /
 // sem ela, 1 milhão se o modelo pede [1m], 400 mil se a sessão já passou de 200 mil, e 200 mil no resto
 const JANELA_CTX = Number(process.env.DOORMAN_CONTEXTO) || 0;
 const janela = (s) => JANELA_CTX || (/\[1m\]/i.test(s.modelo || '') ? 1_000_000 : (s.ctxMax || 0) > 200_000 ? 400_000 : 200_000);
+// celular no mesmo Wi-Fi (opcional, DOORMAN_CELULAR=1): escuta na rede local e exige a chave do link mostrado no PC
+const CELULAR = process.env.DOORMAN_CELULAR === '1';
+function chaveCelular() { // fica num arquivo fora do git: o celular continua entrando depois de reiniciar
+  const arq = join(RAIZ, '.chave-celular');
+  try { const k = readFileSync(arq, 'utf8').trim(); if (/^[A-Z2-9]{10}$/.test(k)) return k; } catch {}
+  const k = [...randomBytes(10)].map((b) => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b & 31]).join(''); writeFileSync(arq, k); return k;
+}
+const CHAVE = CELULAR ? chaveCelular() : '';
+const igual = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && timingSafeEqual(x, y); };
+let erros = { n: 0, desde: 0 }; // chave errada: depois de 20 em uma hora, ninguém de fora entra até a hora passar
+function ipsLocais() { // os da rede de casa (Wi-Fi/cabo) primeiro; VPNs só se não houver nenhum
+  const ips = Object.values(networkInterfaces()).flat().filter((i) => i && i.family === 'IPv4' && !i.internal && !i.address.startsWith('169.254.')).map((i) => i.address);
+  const casa = ips.filter((ip) => /^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(ip));
+  return casa.length ? casa : ips;
+}
 const FIO_MAX = 120, ABAS_MAX = 6, ARQ_MAX = 1_000_000, JANELA = 60, TERM_MAX = 1500, SAIDA_MAX = 120;
 
 // agentes.json (opcional, fica fora do git): [{"nome":"Financeiro","pasta":"C:\\...\\dre-gerencial"}]
@@ -492,7 +507,20 @@ const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export const servidor = createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x'), p = url.pathname;
-  if (!/^(127\.0\.0\.1|localhost)(:\d+)?$/.test(req.headers.host || '')) return json(res, 403, { erro: 'host' });
+  const doPc = /^(::1|127\.0\.0\.1|::ffff:127\.0\.0\.1)$/.test(req.socket.remoteAddress || '') && /^(127\.0\.0\.1|localhost)(:\d+)?$/.test(req.headers.host || '');
+  if (!doPc) { // de fora do PC: só com o modo celular ligado e a chave certa; plugins e o link da chave nunca
+    if (!CELULAR || /^\/api\/(mod|permissions|celular)/.test(p)) return json(res, 403, { erro: 'host' });
+    const cookie = /(?:^|;\s*)doorman=([A-Z2-9]+)/.exec(req.headers.cookie || '')?.[1] || '', dada = url.searchParams.get('c') || '';
+    if (Date.now() - erros.desde > 3_600_000) erros = { n: 0, desde: Date.now() };
+    if (!igual(cookie, CHAVE)) {
+      if (erros.n < 20 && dada && igual(dada.toUpperCase(), CHAVE)) { // link certo: guarda a chave no celular e volta para a página
+        res.writeHead(302, { 'set-cookie': `doorman=${CHAVE}; Path=/; HttpOnly; SameSite=Strict; Max-Age=31536000`, location: '/' }); return res.end();
+      }
+      if (dada || cookie) erros.n++;
+      res.writeHead(401, { 'content-type': 'text/html; charset=utf-8' });
+      return res.end('<!doctype html><meta name="viewport" content="width=device-width"><p style="font:18px system-ui;padding:24px">Para abrir o Doorman aqui, use o link do botão "Abrir no celular" no Doorman do computador.</p>');
+    }
+  }
   if (req.method === 'POST' && !String(req.headers['content-type']).startsWith('application/json')) return json(res, 415, { erro: 'json' });
 
   if (p === '/api/comandos') { // ?pasta=<cwd do agente>: junta as skills e comandos do projeto
@@ -505,6 +533,7 @@ export const servidor = createServer(async (req, res) => {
     return sess ? json(res, 200, raiox(sess)) : json(res, 404, {});
   }
   if (p === '/api/linha') return json(res, 200, linhaDoTempo());
+  if (p === '/api/celular') return json(res, 200, CELULAR ? { ativo: true, links: ipsLocais().map((ip) => `http://${ip}:${PORTA}/?c=${CHAVE}`) } : { ativo: false });
   if (p === '/api/replay') { // ?id=<sessão que o servidor já acompanhou>
     const s = sessoes.get(url.searchParams.get('id')), r = s?.arq && replay(s);
     return r ? json(res, 200, r) : json(res, 404, {});
@@ -576,5 +605,5 @@ export const servidor = createServer(async (req, res) => {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   servidor.on('error', (e) => { console.error(e.code === 'EADDRINUSE' ? `A porta ${PORTA} já está em uso (o Doorman já está aberto?).` : e.message); process.exit(1); });
-  servidor.listen(PORTA, '127.0.0.1', () => console.log(`Doorman em http://127.0.0.1:${PORTA} (lendo ${CLAUDE})`));
+  servidor.listen(PORTA, CELULAR ? '0.0.0.0' : '127.0.0.1', () => console.log(`Doorman em http://127.0.0.1:${PORTA} (lendo ${CLAUDE})${CELULAR ? `; no celular: ${ipsLocais().map((ip) => `http://${ip}:${PORTA}`).join(' ')}` : ''}`));
 }
