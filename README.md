@@ -199,7 +199,15 @@ Start the server with `DOORMAN_CELULAR=1` and Doorman also listens on your local
 - On first start, Windows asks whether Node may use the network: allow private networks only. The Wi-Fi must be set as a private network in Windows.
 - Anyone with the link on the same Wi-Fi can send prompts and approve permissions, so treat it like a password. Traffic on the local network is plain HTTP.
 
-Below 600 px the agent header stacks the name above the meters and the keyboard hints are hidden.
+On a phone (below 600 px) the layout is made for one thumb:
+
+- The roster strip is gone, so the conversation and the code use the full width. A button at the top shows the open agent and an amber "N esperando" badge when agents need you; tap it to open the team list over the page, then pick an agent.
+- The X-ray, timeline, retrospective and replay open full screen, and the timeline labels every other hour so they fit.
+- The message box uses 16 px text, so the iPhone doesn't zoom in when you tap it.
+- The comment **+** on code lines stays visible on touch screens, since there's no mouse to hover.
+- TV mode and the phone button are hidden, since they're meant for the computer.
+
+<img src="docs/phone.png" alt="Doorman on a phone: the team button with the waiting badge at the top, the agent header and a permission request" width="300">
 
 ### Narrow windows
 
