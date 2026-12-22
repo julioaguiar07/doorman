@@ -116,7 +116,9 @@ Working time comes from the conversation files, so it covers the whole day even 
 
 ### TV mode
 
-The screen icon at the top right puts the team on full screen, made for a second monitor or a TV across the room: one large card per agent with its mark, state, current action, its last three messages (yours and the agent's, updating as they arrive), activity of the last hour and context, agents that need you first (with an amber frame) and a big clock. The title says how many agents are waiting for you. It updates live; **Esc** leaves.
+The screen icon at the top right puts the team on full screen, made for a second monitor or a TV across the room: one large card per agent with its mark, state, current action, its latest messages (yours and the agent's, newest at the bottom, updating as they arrive), activity of the last hour and context, agents that need you first (with an amber frame) and a big clock. The title says how many agents are waiting for you. It updates live; **Esc** leaves.
+
+**Arrange it your way:** press **Unlock to arrange** and drag cards to reorder them, or pull a card's bottom-right corner to make it wider, taller or smaller (it snaps to a 12-column grid). A bigger card shows more messages, up to the last 20. With a card focused, the arrow keys move it and Shift+arrows resize it. **Lock** keeps the layout; it is saved in the browser, and **Reset** goes back to the default (agents waiting for you first).
 
 ### Light and dark theme
 

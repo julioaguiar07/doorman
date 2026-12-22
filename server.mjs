@@ -95,7 +95,7 @@ export function linhasEdicao(texto, antes, depois) {
 // ---------- uma sessão: lê a conversa aos poucos e mantém o andar ----------
 const sessoes = new Map(); // sessionId -> estado
 export function novaSessao(id) {
-  return { id, arq: null, pos: 0, resto: '', fio: [], abas: new Map(), aba: null, versao: 0, mais: 0, menos: 0, subs: new Map(), ferr: new Map(), term: [], rodando: new Map(), contexto: 0, ctxMax: 0, modelo: '', vistas: new Set(), gasto: null, ultima: 0, ttl: 0 };
+  return { id, arq: null, pos: 0, resto: '', fio: [], abas: new Map(), aba: null, versao: 0, mais: 0, menos: 0, subs: new Map(), ferr: new Map(), term: [], rodando: new Map(), contexto: 0, ctxMax: 0, modelo: '', vistas: new Set(), gasto: null, ultima: 0, ttl: 0, ultimas: [] };
 }
 function abre(s, caminho, linhas) {
   s.abas.delete(caminho); s.abas.set(caminho, linhas);
@@ -104,7 +104,9 @@ function abre(s, caminho, linhas) {
 }
 const nomeArq = (p) => String(p || '').split(/[\\/]/).pop();
 const curto = (s, n = 90) => { s = String(s || '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
-function poe(s, m) { s.fio.push(m); if (s.fio.length > FIO_MAX) s.fio.splice(0, s.fio.length - FIO_MAX); return m; }
+// as últimas mensagens (suas e do agente) à parte dos passos, para o modo TV mostrar quantas couberem
+function poe(s, m) { if (m.t === 'voce' || m.t === 'texto') { s.ultimas.push({ t: m.t, v: String(m.v).slice(0, 1200) }); if (s.ultimas.length > 20) s.ultimas.shift(); }
+  s.fio.push(m); if (s.fio.length > FIO_MAX) s.fio.splice(0, s.fio.length - FIO_MAX); return m; }
 
 function ferramenta(s, b) {
   const i = b.input || {}, n = b.name;
@@ -329,7 +331,7 @@ function estado() {
       id: sess.sessionId, nome: cfg?.nome || sess.name || basename(sess.cwd), pasta: sess.cwd, sessao: sess.name || '',
       estado: meus.length ? 'esperando' : ESTADO[sess.status] || 'trabalhando',
       linhas: Object.fromEntries(s.abas), aba: s.aba, versao: s.versao, mais: s.mais, menos: s.menos,
-      subs: [...s.subs.values()], fio, plugin: temPlugin(sess.sessionId),
+      subs: [...s.subs.values()], fio, ultimas: s.ultimas, plugin: temPlugin(sess.sessionId),
       contexto: s.contexto ? { usado: s.contexto, janela: janela(s) } : null,
       atividade: Array.from({ length: 60 }, (_, k) => dia.min.get(agoraMin - 59 + k) || 0), ultimo: s.ultima || 0,
       gasto: s.gasto?.dia === hojeDia() ? s.gasto : null, cache: s.ultima ? { ate: s.ultima + s.ttl, ttl: s.ttl } : null,

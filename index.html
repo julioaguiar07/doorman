@@ -419,8 +419,8 @@ html[data-lado="fecha"]::view-transition-new(lado),html[data-lado="abre"]::view-
 .tv-topo>div{flex:1;min-width:0}
 .tv-hora{font:300 54px/1 var(--display);font-variant-numeric:tabular-nums;color:var(--alu-1)}
 .tv .ico-btn{width:40px;height:40px;color:var(--side-ink-2)}.tv .ico-btn:hover{background:var(--side-veu-2);color:var(--alu-1)}
-.tv-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:20px}
-.tv-card{display:grid;grid-template-columns:72px minmax(0,1fr);column-gap:20px;row-gap:6px;align-items:center;padding:24px;border-radius:20px;background:var(--side-veu);box-shadow:inset 0 0 0 1px var(--side-line)}
+.tv-grade{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:64px;grid-auto-flow:dense;gap:20px}
+.tv-card{position:relative;min-height:0;overflow:hidden;display:grid;grid-template-columns:72px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;column-gap:20px;row-gap:6px;align-items:center;padding:24px;border-radius:20px;background:var(--side-veu);box-shadow:inset 0 0 0 1px var(--side-line)}
 .tv-card[data-estado="esperando"]{background:var(--side-esp);box-shadow:inset 0 0 0 2px var(--luz-warn)}
 .tv-card .av{grid-row:1/3;width:72px;height:72px;border-radius:20px}.tv-card .av svg{width:34px;height:34px}
 .tv-card .av::after{content:"";position:absolute;inset:-6px;border-radius:25px;box-shadow:0 0 0 3px var(--c);opacity:0}
@@ -431,12 +431,25 @@ html[data-lado="fecha"]::view-transition-new(lado),html[data-lado="abre"]::view-
 .tv-card .pilula{font:600 14px/26px var(--sans);padding:0 12px;border-radius:13px}
 .tv-card .faz{font-size:17px;color:var(--side-ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tv-card[data-estado="esperando"] .faz{color:var(--luz-warn);font-weight:600}
-.tv-msgs{grid-column:1/3;display:grid;gap:8px;margin:14px 0 0;padding:14px 0 0;list-style:none;border-top:1px solid var(--side-line)}
+.tv-msgs{grid-column:1/3;align-self:stretch;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;margin:14px 0 0;padding:14px 0 0;list-style:none;border-top:1px solid var(--side-line);mask-image:linear-gradient(transparent,var(--side) 44px)}
+.tv-msgs li{flex:none}
 .tv-msgs li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;font-size:15px;line-height:1.45;color:var(--side-ink-2)}
 .tv-msgs li>span:first-child{font-size:13px;font-weight:600;color:var(--side-ink-3);padding-top:1px}
 .tv-msgs li>span:last-child{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .tv-msgs .eu>span:last-child{color:var(--alu-1)}
 .tv-msgs .vazio{display:block;font-size:14px;color:var(--side-ink-3)}
+.tv-trava{display:flex;align-items:center;gap:10px}
+.tv-trava p{margin:0;font-size:14px;color:var(--side-ink-2)}
+.tv-trava .btn{height:38px;background:var(--side-veu);box-shadow:inset 0 0 0 1px var(--side-line);color:var(--alu-1)}
+.tv-trava .btn:hover{background:var(--side-veu-2)}
+.tv-trava .btn[aria-pressed="true"]{background:var(--alu-1);color:var(--side)}
+.tv.editando .tv-card{cursor:grab;box-shadow:inset 0 0 0 2px var(--side-ink-3)}
+.tv.editando .tv-card:focus-visible{outline:3px solid var(--luz-1);outline-offset:2px}
+.tv.editando .tv-card.arrastando{opacity:.35}
+.tv.editando .tv-card.alvo{box-shadow:inset 0 0 0 3px var(--luz-1)}
+.tv-alca{display:none;position:absolute;right:6px;bottom:6px;width:26px;height:26px;border-radius:8px;cursor:nwse-resize;background:var(--side-veu-2);color:var(--side-ink-2);place-items:center;touch-action:none}
+.tv.editando .tv-alca{display:grid}
+.tv-alca:hover{background:var(--alu-1);color:var(--side)}
 .tv-card .base{grid-column:1/3;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end;margin-top:14px}
 .tv-card .pulso{height:44px}
 .tv-card .pc{font-size:14px;color:var(--side-ink-3);font-variant-numeric:tabular-nums}
@@ -997,21 +1010,52 @@ $('rx-btn').onclick=abreRaiox;
 const ORDEM_TV={esperando:0,pronto:1,trabalhando:2,livre:3};
 function fazDe(a,v){ return v==='trabalhando'?agora(a)||'Pensando':v==='esperando'?'Precisa da sua resposta':v==='pronto'?'Terminou, confira a resposta':a.ultimo?`Parado ${ha(Date.now()-a.ultimo)}`:'Sem atividade ainda'; }
 // as últimas mensagens da conversa (suas e do agente), para acompanhar de longe
-function msgsTV(a){ const ms=(a.fio||[]).filter(m=>m.t==='voce'||m.t==='texto').slice(-3);
+function msgsTV(a){ const ms=(a.ultimas||(a.fio||[]).filter(m=>m.t==='voce'||m.t==='texto')).slice(-14); // o cartão mostra as que couberem, as mais novas embaixo
   if(!ms.length) return '<ul class="tv-msgs"><li class="vazio">Nenhuma mensagem ainda</li></ul>';
   return `<ul class="tv-msgs">${ms.map(m=>`<li${m.t==='voce'?' class="eu"':''}><span>${m.t==='voce'?'Você':'Agente'}</span><span>${esc((m.t==='voce'?m.v:puro(m.v)).replace(/\s+/g,' ').trim().slice(0,240))}</span></li>`).join('')}</ul>`; }
-function desenhaTV(){ const dlg=$('tv'), n=(e)=>AGENTES.filter(a=>a.vista===e).length, w=n('esperando');
-  const cards=[...AGENTES].sort((p,q)=>ORDEM_TV[p.vista||p.estado]-ORDEM_TV[q.vista||q.estado]).map(a=>{ const v=a.vista||a.estado, c=ctxInfo(a);
-    return `<div class="tv-card" data-estado="${v}" style="--c:${marca(a.nome).cor}">${avatar(a.nome)}<b><span>${esc(a.nome)}</span><span class="pilula">${v==='esperando'?'Esperando':SELO_TXT[v]}</span></b><span class="faz">${esc(fazDe(a,v))}</span>${msgsTV(a)}<div class="base">${pulso(a.atividade)||'<span></span>'}<span class="pc">${c?`contexto ${c.pct}%`:''}</span></div></div>`; }).join('');
-  const html=`<div class="tv-topo"><div><h2>${w?`${w} ${w>1?'agentes esperando':'agente esperando'} você`:'Time'}</h2><p>${n('trabalhando')} trabalhando, ${n('pronto')} prontos, ${n('livre')} livres</p></div><span class="tv-hora" id="tv-hora"></span><form method="dialog"><button class="ico-btn" aria-label="Sair do modo TV" title="Sair (Esc)"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></form></div><div class="tv-grade">${cards}</div>`;
-  if(dlg.dataset.html!==html){ dlg.dataset.html=html; dlg.innerHTML=html; } relogioTV(); }
+// arrumação do modo TV: ordem e tamanho de cada cartão (colunas de 12 e linhas de 64 px), guardados por nome
+const TV_KEY='doorman.tv', TVP={w:4,h:5};
+let tvArr=(()=>{ try{ return Object.assign({ordem:[],tam:{}},JSON.parse(localStorage.getItem(TV_KEY)||'{}')); }catch{ return {ordem:[],tam:{}}; } })(), tvEditando=false, tvMexendo=false;
+const salvaTV=()=>{ try{ localStorage.setItem(TV_KEY,JSON.stringify(tvArr)); }catch{} };
+const tamTV=(nome)=>({...TVP,...(tvArr.tam[nome]||{})});
+function ordemTV(){ const st=(a)=>ORDEM_TV[a.vista||a.estado];
+  if(!tvArr.ordem.length) return [...AGENTES].sort((p,q)=>st(p)-st(q)); // sem arrumação: quem precisa de você primeiro
+  const pos=(a)=>{ const i=tvArr.ordem.indexOf(a.nome); return i<0?999+st(a):i; }; return [...AGENTES].sort((p,q)=>pos(p)-pos(q)); }
+function desenhaTV(forca){ const dlg=$('tv'), n=(e)=>AGENTES.filter(a=>a.vista===e).length, w=n('esperando');
+  if(tvMexendo && !forca) return; // não redesenha no meio de um arrasto
+  const cards=ordemTV().map(a=>{ const v=a.vista||a.estado, c=ctxInfo(a), tm=tamTV(a.nome);
+    return `<div class="tv-card" data-estado="${v}" data-nome="${escA(a.nome)}" ${tvEditando?`draggable="true" tabindex="0" aria-label="${escA(a.nome)}: setas movem, Shift e setas mudam o tamanho"`:''} style="--c:${marca(a.nome).cor};grid-column:span ${tm.w};grid-row:span ${tm.h}">${avatar(a.nome)}<b><span>${esc(a.nome)}</span><span class="pilula">${v==='esperando'?'Esperando':SELO_TXT[v]}</span></b><span class="faz">${esc(fazDe(a,v))}</span>${msgsTV(a)}<div class="base">${pulso(a.atividade)||'<span></span>'}<span class="pc">${c?`contexto ${c.pct}%`:''}</span></div><span class="tv-alca" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M10.5 4.5l-6 6M10.5 8.5l-2 2"/></svg></span></div>`; }).join('');
+  const html=`<div class="tv-topo"><div><h2>${w?`${w} ${w>1?'agentes esperando':'agente esperando'} você`:'Time'}</h2><p>${n('trabalhando')} trabalhando, ${n('pronto')} prontos, ${n('livre')} livres</p></div><div class="tv-trava">${tvEditando?'<p>Arraste para mover, puxe o canto para mudar o tamanho</p><button class="btn" id="tv-restaura">Restaurar</button>':''}<button class="btn" id="tv-trava" aria-pressed="${tvEditando}">${tvEditando?'Bloquear':'Desbloquear para arrumar'}</button></div><span class="tv-hora" id="tv-hora"></span><form method="dialog"><button class="ico-btn" aria-label="Sair do modo TV" title="Sair (Esc)"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></form></div><div class="tv-grade">${cards}</div>`;
+  dlg.classList.toggle('editando',tvEditando);
+  if(dlg.dataset.html!==html){ const foco=document.activeElement?.closest?.('.tv-card')?.dataset.nome; dlg.dataset.html=html; dlg.innerHTML=html; if(foco) dlg.querySelector(`.tv-card[data-nome="${CSS.escape(foco)}"]`)?.focus(); } relogioTV(); }
+// arrumar: arrastar troca de lugar, o canto muda o tamanho, e o teclado faz o mesmo
+const tvOrdemAtual=()=>[...$('tv').querySelectorAll('.tv-card')].map(c=>c.dataset.nome);
+function moveTV(nome,para){ const o=tvOrdemAtual(), i=o.indexOf(nome); if(i<0) return; o.splice(i,1); o.splice(Math.max(0,Math.min(o.length,para)),0,nome); tvArr.ordem=o; salvaTV(); desenhaTV(true); }
+function mudaTamTV(nome,dw,dh){ const t=tamTV(nome); tvArr.tam[nome]={w:Math.max(2,Math.min(12,t.w+dw)),h:Math.max(3,Math.min(14,t.h+dh))}; salvaTV(); desenhaTV(true); }
+$('tv').addEventListener('click',(e)=>{
+  if(e.target.closest('#tv-trava')){ tvEditando=!tvEditando; desenhaTV(true); }
+  else if(e.target.closest('#tv-restaura')){ tvArr={ordem:[],tam:{}}; salvaTV(); desenhaTV(true); } });
+$('tv').addEventListener('dragstart',(e)=>{ const c=e.target.closest?.('.tv-card'); if(!tvEditando||!c) return; tvMexendo=true; c.classList.add('arrastando'); e.dataTransfer.effectAllowed='move'; e.dataTransfer.setData('text/plain',c.dataset.nome); });
+$('tv').addEventListener('dragover',(e)=>{ const c=e.target.closest('.tv-card'); if(!tvEditando||!c) return; e.preventDefault(); $('tv').querySelectorAll('.alvo').forEach(x=>x!==c&&x.classList.remove('alvo')); c.classList.add('alvo'); });
+$('tv').addEventListener('drop',(e)=>{ const c=e.target.closest('.tv-card'), nome=e.dataTransfer.getData('text/plain'); if(!tvEditando||!c||!nome) return; e.preventDefault(); tvMexendo=false; if(c.dataset.nome!==nome) moveTV(nome,tvOrdemAtual().indexOf(c.dataset.nome)); else desenhaTV(true); });
+$('tv').addEventListener('dragend',()=>{ if(!tvMexendo) return; tvMexendo=false; desenhaTV(true); });
+$('tv').addEventListener('keydown',(e)=>{ const c=e.target.closest?.('.tv-card'); if(!tvEditando||!c||!/^Arrow/.test(e.key)) return; e.preventDefault();
+  const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+  if(e.shiftKey) mudaTamTV(c.dataset.nome,d[0],d[1]); else moveTV(c.dataset.nome,tvOrdemAtual().indexOf(c.dataset.nome)+(d[0]||d[1])); });
+$('tv').addEventListener('pointerdown',(e)=>{ const al=e.target.closest('.tv-alca'); if(!tvEditando||!al) return; e.preventDefault();
+  const card=al.closest('.tv-card'), grade=card.parentElement, cs=getComputedStyle(grade), gap=parseFloat(cs.columnGap)||20;
+  const col=(grade.clientWidth-gap*11)/12+gap, lin=64+(parseFloat(cs.rowGap)||20), ini=tamTV(card.dataset.nome), x0=e.clientX, y0=e.clientY;
+  let tm={...ini}; tvMexendo=true; card.draggable=false; al.setPointerCapture(e.pointerId);
+  const mexe=(ev)=>{ tm={w:Math.max(2,Math.min(12,Math.round(ini.w+(ev.clientX-x0)/col))),h:Math.max(3,Math.min(14,Math.round(ini.h+(ev.clientY-y0)/lin)))}; card.style.gridColumn=`span ${tm.w}`; card.style.gridRow=`span ${tm.h}`; };
+  const solta=()=>{ al.removeEventListener('pointermove',mexe); al.removeEventListener('pointerup',solta); al.removeEventListener('pointercancel',solta); tvMexendo=false; tvArr.tam[card.dataset.nome]=tm; salvaTV(); desenhaTV(true); };
+  al.addEventListener('pointermove',mexe); al.addEventListener('pointerup',solta); al.addEventListener('pointercancel',solta); });
 function relogioTV(){ const h=$('tv-hora'); if(h) h.textContent=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }
 setInterval(()=>{ if($('tv').open) relogioTV(); },1000);
 // tema claro ou escuro: a escolha fica salva; sem escolha, segue o sistema
 function rotuloTema(){ const e=document.documentElement.dataset.theme==='escuro', b=$('tema-btn'); b.setAttribute('aria-label',e?'Mudar para o tema claro':'Mudar para o tema escuro'); b.title=e?'Tema claro':'Tema escuro'; }
 $('tema-btn').onclick=()=>{ const novo=document.documentElement.dataset.theme==='escuro'?'claro':'escuro'; document.documentElement.dataset.theme=novo; try{ localStorage.setItem('doorman.tema',novo); }catch{} rotuloTema(); };
 rotuloTema();
-$('tv-btn').onclick=()=>{ const dlg=$('tv'); dlg.dataset.html=''; desenhaTV(); dlg.showModal(); dlg.requestFullscreen?.().catch(()=>{}); };
+$('tv-btn').onclick=()=>{ const dlg=$('tv'); dlg.dataset.html=''; tvEditando=false; desenhaTV(true); dlg.showModal(); dlg.requestFullscreen?.().catch(()=>{}); };
 $('tv').addEventListener('close',()=>{ if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); });
 document.addEventListener('fullscreenchange',()=>{ if(!document.fullscreenElement && $('tv').open) $('tv').close(); });
 
