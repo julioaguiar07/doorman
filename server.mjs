@@ -6,15 +6,16 @@
 //   ~/.claude/projects/<pasta>/<sessão>.jsonl  a conversa: texto, ferramentas, edições, subagentes
 // e fala o mesmo protocolo dos plugins do Habblaud (MIT), para mandar mensagens e responder permissões:
 //   POST /api/mod/inbox, /api/mod/inbox/ack   plugin habblaud-mensagens busca o que você digitou e entrega à sessão
+//   POST /api/anexo                           grava um anexo do chat numa pasta temporária (a sessão lê pelo caminho)
 //   POST /api/permissions, GET .../:id/wait   hook habblaud-permissoes espera você aprovar ou recusar pelo prédio
 // Sem esses plugins a torre funciona igual, só que para ver: mandar e aprovar continuam no terminal.
 //
 // Segurança: escuta só em 127.0.0.1, recusa Host que não seja local (DNS rebinding) e POST sem JSON (formulário
 // de outro site). Nada sai desta máquina.
 import { createServer } from 'node:http';
-import { readFileSync, readdirSync, statSync, openSync, readSync, closeSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync, openSync, readSync, closeSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, extname, basename, dirname, resolve, sep } from 'node:path';
-import { homedir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
 
@@ -22,6 +23,7 @@ const RAIZ = dirname(fileURLToPath(import.meta.url));
 const PORTA = Number(process.env.DOORMAN_PORT || 4747); // 4747 é a porta que os plugins do Habblaud procuram
 const CLAUDE = (process.env.CLAUDE_CONFIG_DIR || '').split(',')[0].trim() || join(homedir(), '.claude');
 const INICIO_MAX = 1_500_000; // na primeira leitura de uma conversa grande, só o fim
+const ANEXOS = join(tmpdir(), 'doorman-anexos'), ANEXO_MAX = 20 * 1024 * 1024; // anexos do chat: a sessão lê pelo caminho
 const FIO_MAX = 120, ABAS_MAX = 6, ARQ_MAX = 1_000_000, JANELA = 60, TERM_MAX = 1500, SAIDA_MAX = 120;
 
 // agentes.json (opcional, fica fora do git): [{"nome":"Financeiro","pasta":"C:\\...\\dre-gerencial"}]
@@ -66,7 +68,12 @@ export function md(texto) {
 
 // ---------- código: o arquivo inteiro em volta do trecho, com o que saiu e o que entrou marcados ----------
 function lerArquivo(p) {
-  try { if (statSync(p).size > ARQ_MAX) return null; return readFileSync(p, 'utf8').replace(/\r/g, ''); } catch { return null; }
+  try {
+    if (statSync(p).size > ARQ_MAX) return null;
+    const buf = readFileSync(p);
+    if (buf.subarray(0, 8000).includes(0) || /\.(png|jpe?g|gif|webp|bmp|ico|pdf|zip|xlsx?|docx?|exe|dll)$/i.test(p)) return null; // binário (foto, PDF...): não vira aba de código
+    return buf.toString('utf8').replace(/\r/g, '');
+  } catch { return null; }
 }
 const ctx = (ls, de = 0) => ls.map((txt, k) => ({ txt, tipo: 'ctx', n: de + k + 1 })); // n: número da linha no arquivo
 export function linhasEdicao(texto, antes, depois) {
@@ -274,8 +281,8 @@ function estado() {
 // ---------- HTTP ----------
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.css': 'text/css', '.js': 'text/javascript', '.md': 'text/markdown; charset=utf-8' };
 const json = (res, cod, obj) => { res.writeHead(cod, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(obj)); };
-function corpo(req) {
-  return new Promise((ok) => { let t = ''; req.on('data', (c) => { t += c; if (t.length > 300_000) req.destroy(); }); req.on('end', () => { try { ok(JSON.parse(t || '{}')); } catch { ok({}); } }); });
+function corpo(req, max = 300_000) {
+  return new Promise((ok) => { let t = ''; req.on('data', (c) => { t += c; if (t.length > max) req.destroy(); }); req.on('end', () => { try { ok(JSON.parse(t || '{}')); } catch { ok({}); } }); });
 }
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -292,6 +299,17 @@ export const servidor = createServer(async (req, res) => {
     // entra sempre na fila: o plugin entrega quando perguntar de novo (a página mostra como pendente)
     const fila = caixa.get(id) || caixa.set(id, []).get(id); fila.push({ id: randomUUID(), text: String(texto) });
     return json(res, 201, { ok: true, plugin: temPlugin(id) });
+  }
+  // anexo (arquivo, foto ou imagem colada): grava numa pasta temporária e devolve o caminho para ir junto da mensagem
+  if (p === '/api/anexo' && req.method === 'POST') {
+    const { nome, dados } = await corpo(req, Math.ceil(ANEXO_MAX * 1.4));
+    const buf = Buffer.from(String(dados || ''), 'base64');
+    if (!buf.length || buf.length > ANEXO_MAX) return json(res, 400, { erro: 'tamanho' });
+    const limpo = basename(String(nome || 'anexo')).replace(/[^\w.\-]+/g, '_').slice(-80) || 'anexo';
+    mkdirSync(ANEXOS, { recursive: true });
+    const caminho = join(ANEXOS, `${randomUUID().slice(0, 8)}-${limpo}`);
+    writeFileSync(caminho, buf);
+    return json(res, 201, { caminho });
   }
   if (p === '/api/permissao' && req.method === 'POST') {
     const { id, r } = await corpo(req), ped = pedidos.get(id);

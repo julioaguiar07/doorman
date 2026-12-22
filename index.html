@@ -10,13 +10,13 @@
 /* critique: ferramenta de trabalho sóbria; o time fica sempre à esquerda e o trabalho acontece na conversa com o código ao lado */
 /* Hallmark · waive 24b · espaçamentos de 2, 6, 10 e 14px · editor e conversa são desenho denso de app */
 :root{
-  --bg:#f5f5f4; --side:#efefed; --surface:#fdfdfc; --surface-2:#f4f4f3; --ink:#1d1d1f; --ink-2:#3a3a3c; --ink-3:#6b6b70; --line:#e4e4e1; --line-2:#d4d4d0; --campo:#8a8a8f;
+  --bg:#f5f5f4; --side:#f1f1ef; --side-2:#eaeae7; --surface:#fdfdfc; --surface-2:#f4f4f3; --ink:#1d1d1f; --ink-2:#3a3a3c; --ink-3:#6b6b70; --line:#e4e4e1; --line-2:#d4d4d0; --campo:#8a8a8f;
   --accent:#0a64d6; --accent-ink:#fcfdff; --accent-soft:#e9f1fc; --accent-line:#b6cff3;
   --primary:#1d1d1f; --primary-ink:#fdfdfc;
   --warn:#f2a516; --warn-soft:#fdf4e2; --warn-line:#efd7a3; --warn-text:#7d4b00;
   --ok:#1f9d55; --ok-soft:#e6f5ec; --ok-line:#b3e0c5; --ok-text:#146c3b;
   --sub:#0f8f86; --sub-soft:#ddf3f1; --sub-text:#0b625c; --red:#d1293d;
-  --code-bg:#1e1e1f; --code-ink:#d6d6d6; --code-no:#8a8a8a; --code-line:#2c2c2e; --code-hover:#2a2a2c;
+  --code-bg:#1e1e1f; --code-bar:#252527; --code-ink:#d6d6d6; --code-no:#6e6e73; --code-no-2:#a1a1a6; --code-line:#323235; --code-hover:#2a2a2c; --code-btn:#323235; --code-btn-2:#3d3d41;
   --add-bg:#1d3a2a; --add-ink:#86e1ad; --del-bg:#3d1f25; --del-ink:#ff9da8;
   --k:#c586c0; --s:#ce9178; --f:#dcdcaa; --t:#4ec9b0; --n:#b5cea8; --c:#7ca668;
 
@@ -39,34 +39,69 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
 .so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 /* casca: time à esquerda, área de trabalho à direita */
-.app{--fonte-h:46%;--codigo-w:48%;display:grid;height:100vh;min-height:0;grid-template-columns:256px minmax(0,1fr)}
-.side{display:flex;flex-direction:column;min-height:0;background:var(--side);border-right:1px solid var(--line);padding:14px 10px 12px}
-.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 14px;font:600 15px var(--display);letter-spacing:-.01em}
-.brand i{width:26px;height:26px;border-radius:7px;background:var(--primary);display:grid;place-items:center;color:var(--primary-ink)}
-.busca-btn{display:flex;white-space:nowrap;align-items:center;gap:8px;width:100%;height:34px;padding:0 10px;border:0;border-radius:8px;background:var(--surface);box-shadow:var(--elev);color:var(--ink-3);font-size:13px;transition:box-shadow var(--dur)}
-.busca-btn:hover{box-shadow:0 0 0 1px var(--line-2)}
-.busca-btn kbd{margin-left:auto;font:inherit;font-size:12px;color:var(--ink-3)}
-.side h2{margin:18px 8px 6px;font-size:12px;font-weight:600;color:var(--ink-3)}
-.lista{flex:1;min-height:0;display:flex;flex-direction:column;gap:1px;overflow-y:auto;scrollbar-width:none}
-.lista button{display:grid;grid-template-columns:28px minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;align-items:center;padding:7px 8px;border:0;border-radius:8px;background:none;text-align:left;transition:background-color var(--dur)}
-.lista button:hover{background:var(--veu-1)}
-.lista button[aria-current="true"]{background:var(--surface);box-shadow:var(--elev)}
-.lista .av{grid-row:1/3;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--alu-1),var(--alu-2) 55%,var(--alu-3));box-shadow:inset 0 0 0 1px var(--veu-3);display:grid;place-items:center}
-.lista .av::after{content:"";width:12px;height:12px;border-radius:50%;background:var(--vidro-2)}
-.lista [data-estado="trabalhando"] .av::after{background:var(--luz-1)}
-.lista [data-estado="esperando"] .av::after{background:var(--luz-warn)}
+.app{--fonte-h:46%;--codigo-w:48%;--lado-w:256px;display:grid;height:100vh;min-height:0;grid-template-columns:var(--lado-w) minmax(0,1fr)}
+/* abrir e fechar a lateral: só a lateral desliza (view transition); o resto troca direto, sem misturar a tela velha com a nova */
+.side{view-transition-name:lado}
+::view-transition-old(root){display:none}::view-transition-new(root){animation:none}
+::view-transition-group(lado){animation-duration:.3s;animation-timing-function:cubic-bezier(.2,.8,.2,1);overflow:clip;z-index:2}
+::view-transition-old(lado),::view-transition-new(lado){animation:none;height:100%;width:auto;object-fit:none;object-position:left top}
+html[data-lado="fecha"]::view-transition-new(lado),html[data-lado="abre"]::view-transition-old(lado){display:none}
+.app.recolhida{--lado-w:68px}
+/* lateral: o time; recolhe para uma faixa só com as iniciais, e o texto some devagar */
+.side{display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden;background:linear-gradient(var(--side),var(--side-2));border-right:1px solid var(--line);padding:14px 10px 10px}
+.side .txt{transition:opacity .2s;white-space:nowrap}
+.recolhida .side .txt,.recolhida .lista b,.recolhida .lista span{opacity:0;pointer-events:none}
+.brand{display:flex;align-items:center;gap:11px;padding:2px 9px 14px;font:600 15px var(--display);letter-spacing:-.01em}
+.brand i{flex:none;width:30px;height:30px;border-radius:9px;background:linear-gradient(160deg,var(--ink-2),var(--primary));display:grid;place-items:center;color:var(--primary-ink);box-shadow:0 1px 2px var(--veu-5)}
+.busca-btn{display:flex;white-space:nowrap;align-items:center;gap:10px;width:100%;height:36px;padding:0 10px 0 17px;border:0;border-radius:9px;background:var(--surface);box-shadow:var(--elev);color:var(--ink-3);font-size:13px;overflow:hidden;transition:box-shadow var(--dur)}
+.busca-btn svg{flex:none}
+.busca-btn:hover{box-shadow:0 0 0 1px var(--line-2),0 2px 6px var(--veu-2)}
+.busca-btn kbd{margin-left:auto;font:inherit;font-size:11px;color:var(--ink-3);padding:1px 6px;border-radius:5px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line)}
+.side .titulo{display:flex;align-items:center;gap:8px;margin:20px 9px 8px;font-size:12px;color:var(--ink-3)}
+.side h2{margin:0;font-size:12px;font-weight:600}
+.side .conta{padding:0 7px;border-radius:9px;background:var(--veu-2);font-weight:600;font-variant-numeric:tabular-nums}
+.lista{flex:1;min-height:0;display:flex;flex-direction:column;gap:2px;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.lista button{display:grid;grid-template-columns:32px minmax(0,1fr);grid-template-rows:auto auto;column-gap:12px;align-items:center;padding:8px;border:0;border-radius:10px;background:none;text-align:left;transition:background-color var(--dur),box-shadow var(--dur)}
+.lista button:hover{background:var(--veu-2)}
+.lista button[data-estado="esperando"]{background:var(--warn-soft)}
+.lista button[aria-current="true"]{background:var(--surface);box-shadow:0 1px 3px var(--veu-3),0 0 0 1px var(--line)}
+.lista .av{position:relative;grid-row:1/3;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:var(--surface);color:var(--ink-3);font:600 12px var(--display);font-style:normal;letter-spacing:.01em;box-shadow:inset 0 0 0 1px var(--line-2)}
+.lista [data-estado="trabalhando"] .av{background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent-line)}
+.lista [data-estado="esperando"] .av{background:var(--surface);color:var(--warn-text);box-shadow:inset 0 0 0 1px var(--warn-line)}
+.lista [data-estado="pronto"] .av{background:var(--ok-soft);color:var(--ok-text);box-shadow:inset 0 0 0 1px var(--ok-line)}
+.lista .av::before,.lista .av::after{content:"";position:absolute;right:-3px;bottom:-3px;width:10px;height:10px;border-radius:50%}
+.lista .av::after{background:var(--alu-4);box-shadow:0 0 0 2px var(--side)}
+.lista [data-estado="trabalhando"] .av::after,.lista [data-estado="trabalhando"] .av::before{background:var(--luz-1)}
+.lista [data-estado="esperando"] .av::after{background:var(--luz-warn);box-shadow:0 0 0 2px var(--warn-soft)}
 .lista [data-estado="pronto"] .av::after{background:var(--luz-ok)}
-.lista b{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lista span{font-size:12px;color:var(--ink-3)}
+.lista [aria-current="true"] .av::after{box-shadow:0 0 0 2px var(--surface)}
+.lista [data-estado="trabalhando"] .av::before{animation:onda 1.8s ease-out infinite}
+@keyframes onda{from{transform:scale(1);opacity:.7}to{transform:scale(2.4);opacity:0}}
+.lista b{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:opacity .2s}
+.lista span{font-size:12px;color:var(--ink-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:opacity .2s}
+.lista [data-estado="trabalhando"] span{color:var(--accent)}
 .lista [data-estado="esperando"] span{color:var(--warn-text);font-weight:600}
 .lista [data-estado="pronto"] span{color:var(--ok-text)}
-.pe{display:flex;flex-direction:column;gap:10px;padding-top:12px;border-top:1px solid var(--line)}
-.plano{display:flex;flex-direction:column;gap:8px;padding:2px 8px;font-size:12px;color:var(--ink-3)}
+.pe{display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px solid var(--line)}
+.dobra{display:grid;grid-template-rows:1fr;transition:opacity .2s}
+.recolhida .dobra{grid-template-rows:0fr;opacity:0}
+.plano{min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:8px;padding:2px 9px 4px;font-size:12px;color:var(--ink-3)}
 .plano>span{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center}
 .plano .barra{grid-column:1/3;grid-row:2;height:4px;border-radius:2px;background:var(--line);overflow:hidden}
 .plano .barra i{display:block;height:100%;width:100%;transform-origin:left;background:var(--ink-2)}
 .plano .alto i{background:var(--warn)}.plano .estouro i{background:var(--red)}
 .plano b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.side .btn{width:100%;justify-content:flex-start;height:36px;padding:0 10px 0 17px;gap:10px;overflow:hidden}
+.side .btn svg{flex:none}
+.brand{position:relative}
+.brand i{transition:opacity .2s}
+.recolher{margin-left:auto;flex:none;width:30px;height:30px;padding:0;display:grid;place-items:center;border:0;border-radius:8px;background:none;color:var(--ink-3);transition:background-color var(--dur),color var(--dur),opacity .2s}
+.recolher:hover{background:var(--veu-2);color:var(--ink)}
+/* recolhida: o botão fica em cima do logo e aparece ao passar o mouse */
+.recolhida .recolher{position:absolute;left:9px;top:2px;opacity:0;background:var(--surface);box-shadow:var(--elev)}
+.recolhida .brand:hover .recolher,.recolhida .recolher:focus-visible{opacity:1}
+.recolhida .brand:hover i,.recolhida .brand:focus-within i{opacity:0}
+
 
 .main{display:flex;flex-direction:column;min-width:0;min-height:0}
 .top{height:52px;flex:none;display:flex;align-items:center;gap:14px;padding:0 20px;border-bottom:1px solid var(--line);background:var(--bg)}
@@ -111,16 +146,32 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
 .selo[data-estado="esperando"]{background:var(--warn-soft);color:var(--warn-text)}
 .selo[data-estado="pronto"]{background:var(--ok-soft);color:var(--ok-text)}
 .selo[data-estado="livre"]{background:var(--surface-2);color:var(--ink-3)}
-.abas{display:flex;align-items:center;gap:4px;padding:10px 18px 8px;overflow-x:auto;scrollbar-width:none}
-.aba{flex:none;height:26px;padding:0 10px;border-radius:6px;border:0;background:none;font:500 12px var(--mono);color:var(--ink-3);transition:background-color var(--dur)}
+.abas{display:flex;align-items:center;gap:2px;padding:10px 18px 8px;overflow-x:auto;scrollbar-width:none}
+.aba{position:relative;flex:none;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:6px;border:0;background:none;font:500 12px var(--mono);color:var(--ink-3);transition:background-color var(--dur)}
 .aba:hover{background:var(--surface-2);color:var(--ink)}
 .aba[aria-selected="true"]{background:var(--surface-2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.aba .lg{font:600 9px/1 var(--sans);padding:3px 4px;border-radius:4px;background:var(--veu-2);color:var(--ink-3)}
+.aba[data-novo]::after{content:"";position:absolute;top:4px;right:3px;width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px var(--surface);animation:acende 1.6s ease-in-out infinite}
+@keyframes acende{50%{opacity:.35}}
+.codbar{display:flex;align-items:center;gap:12px;min-width:0;height:38px;padding:0 8px 0 14px;margin:0 18px;border-radius:10px 10px 0 0;background:var(--code-bar);border-bottom:1px solid var(--code-line);color:var(--code-no-2);font:400 12px var(--mono)}
+.codbar .caminho{flex:1;min-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:rtl;text-align:left}
+.codbar .caminho b{color:var(--code-ink);font-weight:600}
+.codbar .meta{flex:none;white-space:nowrap;display:flex;gap:10px;color:var(--code-no);font-family:var(--sans)}
+.codbar .acoes{margin-left:auto;flex:none;display:flex;gap:4px}
+.cb{display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:6px;background:none;color:var(--code-no-2);font:500 12px var(--sans);white-space:nowrap;transition:background-color var(--dur),color var(--dur)}
+.cb:hover{background:var(--code-btn);color:var(--code-ink)}
+.cb[aria-pressed="true"]{background:var(--code-btn-2);color:var(--code-ink)}
+.novidade{position:relative;z-index:2;align-self:end;justify-self:center;margin-bottom:28px;height:32px;padding:0 14px;border:0;border-radius:16px;background:var(--surface);color:var(--accent);font:600 12px var(--sans);box-shadow:0 6px 20px var(--veu-5),0 0 0 1px var(--accent-line)}
+.novidade:hover{background:var(--accent-soft)}
 .delta{margin-left:auto;flex:none;font:500 12px var(--mono)}
 .delta .a{color:var(--ok)}.delta .d{color:var(--red);margin-left:8px}
-.fonte{flex:0 1 var(--fonte-h);min-height:80px;margin:0 18px;border-radius:8px;background:var(--code-bg);overflow:auto;padding:10px 0;font:400 12.5px/1.7 var(--mono);color:var(--code-ink);scrollbar-width:thin;scrollbar-color:var(--code-line) transparent}
+.fonte{flex:0 1 var(--fonte-h);min-height:80px;margin:0 18px;border-radius:0 0 10px 10px;background:var(--code-bg);overflow:auto;padding:10px 0 14px;font:400 13px/1.65 var(--mono);color:var(--code-ink);scrollbar-width:thin;scrollbar-color:var(--code-line) transparent}
 .fonte .vazio{margin:auto;max-width:320px;text-align:center;color:var(--code-no);font:400 13px/1.6 var(--sans);padding:24px}
-.ln{display:flex;white-space:pre;padding-right:16px;position:relative}
-.ln .no{width:52px;flex:none;text-align:right;padding-right:14px;color:var(--code-no);user-select:none}
+.ln{display:flex;white-space:pre;padding-right:16px;position:relative;background:var(--code-bg)}
+.ln>span:last-child{flex:1;min-width:0}
+.fonte.quebra .ln{white-space:pre-wrap;overflow-wrap:anywhere}
+.ln.cmd{margin-top:12px;font-weight:600}.ln.cmd:first-child{margin-top:0}
+.ln .no{position:sticky;left:0;z-index:1;width:58px;flex:none;text-align:right;padding-right:14px;margin-right:14px;color:var(--code-no);background:inherit;box-shadow:inset -1px 0 0 var(--code-line);user-select:none}
 .ln.add{background:var(--add-bg)} .ln.add .no{color:var(--add-ink)}
 .ln.del{background:var(--del-bg)} .ln.del .no{color:var(--del-ink)}
 .ln.cmd,.ln.cmd2{color:var(--code-ink)} .ln.cmd .no{color:var(--f)}
@@ -172,14 +223,24 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
 .fio .achou{animation:achou 2.4s ease-out}
 @keyframes achou{from{background:var(--accent-soft)}to{background:transparent}}
 .envio{padding:4px 18px 16px}
-.envio form{display:flex;align-items:flex-end;gap:8px;padding:6px 6px 6px 14px;border-radius:14px;background:var(--surface);box-shadow:0 0 0 1px var(--line-2),0 2px 8px var(--veu-1);transition:box-shadow var(--dur)}
+.envio form{display:flex;flex-direction:column;gap:6px;padding:6px;border-radius:14px;background:var(--surface);box-shadow:0 0 0 1px var(--line-2),0 2px 8px var(--veu-1);transition:box-shadow var(--dur)}
 .envio form:focus-within{box-shadow:0 0 0 1px var(--campo),0 2px 12px var(--veu-3)}
-.envio input{flex:1;min-width:0;height:36px;padding:0;border:0;background:none;color:var(--ink);font:inherit;font-size:14px}
+.envio .linha{display:flex;align-items:flex-end;gap:6px}
+.clipe{flex:none;width:36px;height:36px;padding:0;display:grid;place-items:center;border:0;border-radius:10px;background:none;color:var(--ink-3);transition:background-color var(--dur),color var(--dur)}
+.clipe:hover{background:var(--surface-2);color:var(--ink)}
+.anexos{display:flex;flex-wrap:wrap;gap:6px;padding:4px 4px 0}
+.anexo{display:flex;align-items:center;gap:8px;max-width:240px;height:44px;padding:4px 4px 4px 4px;border-radius:10px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line);font-size:12px}
+.anexo img,.anexo .ic{flex:none;width:36px;height:36px;border-radius:7px;object-fit:cover;background:var(--surface);display:grid;place-items:center;color:var(--ink-3);font:600 10px var(--sans)}
+.anexo span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.anexo button{flex:none;width:24px;height:24px;padding:0;border:0;border-radius:6px;background:none;color:var(--ink-3);font-size:15px;line-height:1}
+.anexo button:hover{background:var(--veu-2);color:var(--ink)}
+.painel.soltando .envio form{box-shadow:0 0 0 2px var(--accent),0 2px 12px var(--veu-3)}
+.envio input{flex:1;min-width:0;height:36px;padding:0 4px;border:0;background:none;color:var(--ink);font:inherit;font-size:14px}
 .envio input:focus-visible{outline:none}
 .envio .enviar{width:36px;height:36px;padding:0;border-radius:10px}
-.painel{display:grid;grid-template-columns:minmax(0,1fr) 9px var(--codigo-w);grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"cab cab cab" "fio div abas" "fio div fonte" "envio div fonte"}
+.painel{display:grid;grid-template-columns:minmax(0,1fr) 9px var(--codigo-w);grid-template-rows:auto auto auto minmax(0,1fr) auto;grid-template-areas:"cab cab cab" "fio div abas" "fio div barra" "fio div fonte" "envio div fonte"}
 .cab{grid-area:cab}.abas{grid-area:abas;padding-left:0}.fio{grid-area:fio;padding-inline:max(18px,calc((100% - 740px)/2))}.envio{grid-area:envio;padding-inline:max(18px,calc((100% - 740px)/2))}
-.fonte{grid-area:fonte;margin:0 18px 16px 0}
+.fonte{grid-area:fonte;margin:0 18px 16px 0}.codbar{grid-area:barra;margin:0 18px 0 0}.novidade{grid-area:fonte}
 .painel>.divisor{grid-area:div;cursor:col-resize;height:auto;margin:12px 0 16px}
 .painel>.divisor::after{inset:44% 3px}
 
@@ -196,9 +257,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
 .busca .dica{margin:0;padding:10px 18px;font-size:12px;color:var(--ink-3);border-top:1px solid var(--line)}
 
 @media (max-width:760px){.top{flex-wrap:wrap;height:auto;padding:10px 16px;gap:10px}.top .resumo,.top .vazio-flex{display:none}}
-@media (max-width:1100px){.app{grid-template-columns:minmax(0,1fr);height:auto}.side{border-right:0;border-bottom:1px solid var(--line)}.lista{max-height:220px}.area{padding:12px}.painel{display:flex;min-height:90vh}.painel>.divisor{display:none}}
+@media (max-width:1100px){.app{grid-template-columns:minmax(0,1fr);height:auto}.side{border-right:0;border-bottom:1px solid var(--line)}.lista{max-height:220px}.recolher{display:none}.app.recolhida{--lado-w:auto}.recolhida .side .txt,.recolhida .lista b,.recolhida .lista span{opacity:1}.recolhida .dobra{grid-template-rows:1fr;opacity:1}.area{padding:12px}.painel{display:flex;min-height:90vh}.painel>.divisor{display:none}}
 @media (prefers-reduced-motion:reduce){
-  .cursor,.placar.pulou b{animation:none}
+  .cursor,.placar.pulou b,.lista .av::before,.aba[data-novo]::after{animation:none}
+  .app,.dobra,.recolher,.brand i,.side .txt,.lista b,.lista span{transition:none}
   .fio .achou{animation:none;outline:2px solid var(--accent)}
   .btn,.subag .seta,.ln .comenta{transition:none}
 }
@@ -208,13 +270,13 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
 <noscript><p style="padding:24px">O Doorman precisa de JavaScript ligado para mostrar os agentes.</p></noscript>
 <div class="app" id="app">
   <aside class="side" aria-label="Time">
-    <span class="brand"><i><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M8 1.5l6 3.5v6l-6 3.5-6-3.5V5z"/><path d="M2 5l6 3.5L14 5M8 8.5v6"/></svg></i>Doorman</span>
-    <button class="busca-btn" id="buscar" aria-keyshortcuts="Control+K"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>Buscar nas conversas<kbd>Ctrl K</kbd></button>
-    <h2 id="time-titulo">Time</h2>
+    <div class="brand"><i><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M8 1.5l6 3.5v6l-6 3.5-6-3.5V5z"/><path d="M2 5l6 3.5L14 5M8 8.5v6"/></svg></i><span class="txt">Doorman</span><button class="recolher" id="recolher" aria-keyshortcuts="Control+B" aria-expanded="true" aria-label="Recolher a lista do time"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="2"/><path d="M6 2.5v11"/></svg></button></div>
+    <button class="busca-btn" id="buscar" aria-keyshortcuts="Control+K"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><span class="txt">Buscar nas conversas</span><kbd class="txt">Ctrl K</kbd></button>
+    <div class="titulo txt"><h2 id="time-titulo">Time</h2><span class="conta" id="conta"></span></div>
     <nav class="lista" id="lista" aria-labelledby="time-titulo"></nav>
     <div class="pe">
-      <div class="plano" id="plano" hidden></div>
-      <button class="btn" id="novo"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>Novo agente</button>
+      <div class="dobra"><div class="plano" id="plano" hidden></div></div>
+      <button class="btn" id="novo"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg><span class="txt">Novo agente</span></button>
     </div>
   </aside>
   <div class="main">
@@ -227,13 +289,15 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
       <section class="painel" aria-label="Agente aberto">
         <div class="cab"><div><h1 id="nome"></h1><div class="sub" id="sub"></div></div><span class="selo" id="selo"></span></div>
         <div class="abas" role="tablist" id="abas"></div>
+        <div class="codbar" id="codbar" hidden></div>
         <div class="fonte" id="fonte"></div>
         <div class="divisor" id="div-fonte" role="separator" aria-orientation="vertical" aria-label="Largura do código" tabindex="0"></div>
         <div class="fio" id="fio" aria-live="polite"></div>
         <div class="envio">
           <label for="msg" id="rotulo" class="so-leitor">Mensagem</label>
-          <form id="form"><input id="msg" autocomplete="off" placeholder="Escreva o pedido"><button class="btn cheio enviar" id="enviar" aria-label="Enviar"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg></button></form>
+          <form id="form"><div class="anexos" id="anexos" hidden></div><div class="linha"><button type="button" class="clipe" id="clipe" aria-label="Anexar arquivo ou foto" title="Anexar arquivo ou foto (ou cole uma imagem com Ctrl+V)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M13.5 7.5l-5.6 5.6a3.4 3.4 0 01-4.8-4.8l5.9-5.9a2.3 2.3 0 013.2 3.2L6.4 11.4a1.1 1.1 0 01-1.6-1.6L10 4.6"/></svg></button><input id="msg" autocomplete="off" placeholder="Escreva o pedido"><button class="btn cheio enviar" id="enviar" aria-label="Enviar"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg></button></div><input type="file" id="arquivo" multiple hidden></form>
         </div>
+        <button class="novidade" id="novidade" hidden></button>
       </section>
     </div>
   </div>
@@ -355,12 +419,17 @@ function vista(a){
   if(a.estado!=='livre') prontoAte.delete(a.id);
   return a.vista = prontoAte.get(a.id)>Date.now() ? 'pronto' : a.estado;
 }
+const iniciais=(n)=>{ const p=n.trim().split(/[\s_-]+/); return (p.length>1?p[0][0]+p[1][0]:n.slice(0,2)).toUpperCase(); };
+const GERUNDIO={Leu:'Lendo',Editou:'Editando',Rodou:'Rodando',Consultou:'Consultando',Buscou:'Buscando'};
+// o passo em andamento, em poucas palavras ("Editando fila.ts")
+function agora(a){ const p=[...(a.fio||[])].reverse().find(m=>m.t==='passo'&&m.agora); return p ? `${GERUNDIO[p.verbo]||p.verbo} ${String(p.alvo||'').split(/[\\/]/).pop()}` : ''; }
 function desenhaTorre(){ // lista do time, resumo e placar
   const lista=$('lista');
   const itens=lista.querySelectorAll(':scope>button');
   if(itens.length!==AGENTES.length){ itens.forEach(b=>b.remove()); AGENTES.forEach((a,k)=>{ const b=document.createElement('button'); b.innerHTML='<i class="av" aria-hidden="true"></i><b></b><span></span>'; b.onclick=()=>escolhe(AGENTES[k]); lista.appendChild(b); }); }
   const botoes=lista.querySelectorAll(':scope>button');
-  AGENTES.forEach((a,k)=>{ const b=botoes[k], v=vista(a); b.dataset.estado=v; b.setAttribute('aria-current',a===sel); b.children[1].textContent=a.nome; b.children[2].textContent=ESTADO_TXT[v][0].toUpperCase()+ESTADO_TXT[v].slice(1); });
+  AGENTES.forEach((a,k)=>{ const b=botoes[k], v=vista(a); b.dataset.estado=v; b.setAttribute('aria-current',a===sel); const est=ESTADO_TXT[v][0].toUpperCase()+ESTADO_TXT[v].slice(1), faz=v==='trabalhando'?agora(a):''; b.children[0].textContent=iniciais(a.nome); b.children[1].textContent=a.nome; b.children[2].textContent=faz||est; b.title=`${a.nome}: ${faz||est}`; });
+  $('conta').textContent=AGENTES.length||'';
   const n=(e)=>AGENTES.filter(a=>a.vista===e).length, w=n('esperando'), p=n('pronto');
   mostraPlacar(PLACAR || placarDemo());
   $('resumo').innerHTML=`${n('trabalhando')} trabalhando${p?`, ${p} pronto${p>1?'s':''}`:''}${w?`, <b>${w} esperando você</b>`:''}, ${n('livre')} livres`;
@@ -370,33 +439,71 @@ function desenhaTorre(){ // lista do time, resumo e placar
 // ===== código, com comentário na linha que vai direto para o agente =====
 let comentando=null; // {id, aba, j}
 const TERM=/^(cmd2?|out|err|nota)$/;
+// a aba que você abriu fica; o que mudar em outra aba ganha uma luzinha
+const assina=(ls)=>{ let h=ls.length; for(const l of ls){ const t=l.tipo+l.txt; for(let i=0;i<t.length;i++) h=(h*31+t.charCodeAt(i))|0; } return h; };
+const rolagens=new Map(); // onde você parou em cada aba
+const LING={ts:'TS',tsx:'TSX',js:'JS',mjs:'JS',cjs:'JS',jsx:'JSX',py:'PY',sql:'SQL',md:'MD',json:'JSON',css:'CSS',html:'HTML',sh:'SH',ps1:'PS',bat:'BAT',yml:'YAML',yaml:'YAML',go:'GO',rs:'RS',java:'JAVA',cs:'C#',rb:'RB',php:'PHP'};
+const lingua=(k)=>k==='Terminal'?'':LING[(k.split('.').pop()||'').toLowerCase()]||'';
 function desenhaCodigo(digitando){
-  const a=sel, i=AGENTES.indexOf(a)+1;
+  const a=sel;
   $('nome').textContent=a.nome; $('sub').textContent=`Pasta ${a.pasta}${a.sessao&&a.sessao!==a.nome?`, conversa "${a.sessao}"`:''}`;
   const s=$('selo'); s.dataset.estado=a.vista||a.estado; s.textContent=SELO_TXT[s.dataset.estado];
   const abas=$('abas'); abas.innerHTML='';
-  Object.keys(a.linhas).forEach((k)=>{ const b=document.createElement('button'); b.className='aba'; b.role='tab'; b.textContent=k.split(/[\\/]/).pop(); b.title=k; b.setAttribute('aria-selected',k===a.aba); b.onclick=()=>{a.aba=k;comentando=null;desenhaCodigo();}; abas.appendChild(b); });
+  Object.keys(a.linhas).forEach((k)=>{ const b=document.createElement('button'); b.className='aba'; b.role='tab'; const lg=lingua(k), novo=a.novas?.has(k);
+    b.innerHTML=(lg?`<span class="lg">${lg}</span>`:'')+esc(k.split(/[\\/]/).pop()); b.title=novo?`${k} (mudou desde a última vez que você viu)`:k; if(novo) b.dataset.novo='';
+    b.setAttribute('aria-selected',k===a.aba); b.onclick=()=>{ a.aba=k; a.escolheu=true; a.novas?.delete(k); comentando=null; desenhaCodigo(); }; abas.appendChild(b); });
   if (a.mais||a.menos) abas.insertAdjacentHTML('beforeend',`<span class="delta"><span class="a">+${a.mais}</span><span class="d">−${a.menos}</span></span>`);
-  const f=$('fonte'), ls=a.linhas[a.aba];
+  const f=$('fonte'), bar=$('codbar'), ls=a.linhas[a.aba];
   if(document.activeElement?.closest?.('.coment')) return; // escrevendo um comentário: não redesenha embaixo de você
-  if(!ls){ f.dataset.chave=''; f.innerHTML=`<div class="vazio">Nenhum arquivo aberto ainda. Quando o agente ler, editar ou rodar algo, aparece aqui.</div>`; f.style.display='flex'; return; }
+  if(!ls){ f.dataset.chave=''; f.dataset.lugar=''; bar.hidden=true; $('novidade').hidden=true; f.innerHTML=`<div class="vazio">Nenhum arquivo aberto ainda. Quando o agente ler, editar ou rodar algo, aparece aqui.</div>`; f.style.display='flex'; return; }
   f.style.display='block'; let n=0;
-  const podeComentar=a.aba!=='Terminal', com=comentando&&comentando.id===a.id&&comentando.aba===a.aba?comentando.j:-1;
+  const term=a.aba==='Terminal', podeComentar=!term, com=comentando&&comentando.id===a.id&&comentando.aba===a.aba?comentando.j:-1;
+  const lugar=a.id+'|'+a.aba, sig=assina(ls), chave=lugar+'|'+sig+'|'+com+'|'+(digitando??'');
+  if(f.dataset.chave===chave) return; // nada mudou nesta aba: mantém tudo como está
   const html=ls.map((l,j)=>{ const termo=TERM.test(l.tipo); if(l.tipo!=='del'&&!termo)n++; const num=l.n??n;
     const no=l.tipo==='cmd'?'$':termo?'':l.tipo==='del'?'−':l.tipo==='add'?num+' +':num;
     const botao=podeComentar&&l.tipo!=='del'?`<button class="comenta" data-j="${j}" data-no="${num}" aria-label="Comentar a linha ${num}">+</button>`:'';
     let h=`<div class="ln ${l.tipo}">${botao}<span class="no">${no}</span><span>${/^cmd/.test(l.tipo)||!termo?realca(l.txt):esc(l.txt)}${digitando===j?'<span class="cursor"></span>':''}</span></div>`;
     if(j===com) h+=`<form class="coment" data-j="${j}"><b>Comentário para ${esc(a.nome)} na linha ${num}</b><textarea aria-label="Comentário" placeholder="Ex.: isso não, usa a função que já existe"></textarea><div class="botoes"><button type="button" class="btn" data-cancela>Cancelar</button><button class="btn cheio">Mandar ao agente</button></div></form>`;
     return h; }).join('');
-  const chave=a.id+'|'+a.aba+'|'+a.versao+'|'+com;
-  if(REAL && f.dataset.chave===chave) return; // mesmo arquivo: mantém a rolagem
-  const rolagem=f.scrollTop, mesmoArquivo=f.dataset.chave&&f.dataset.chave.split('|').slice(0,3).join('|')===chave.split('|').slice(0,3).join('|');
-  f.innerHTML=html; f.dataset.chave=chave;
-  if(!REAL) return;
-  if(mesmoArquivo){ f.scrollTop=rolagem; return; } // abriu ou fechou um comentário: fica onde estava
-  const mexeu=f.querySelector('.ln.del,.ln.add');
-  f.scrollTop = a.aba==='Terminal' ? f.scrollHeight : mexeu?mexeu.offsetTop-f.offsetTop-80:0; // terminal: o mais novo; arquivo: o trecho editado
+  const mesmoLugar=f.dataset.lugar===lugar, noFim=f.scrollHeight-f.scrollTop-f.clientHeight<40, mudou=mesmoLugar&&f.dataset.sig!==String(sig), rolagem=f.scrollTop;
+  f.innerHTML=html; f.dataset.chave=chave; f.dataset.lugar=lugar; f.dataset.sig=sig;
+  f.classList.toggle('quebra',!!layout.quebra);
+  // barra do código: caminho, linguagem, tamanho e ações
+  const partes=a.aba.split(/[\\/]/), base=partes.pop(), muda=ls.filter(l=>l.tipo==='add'||l.tipo==='del').length;
+  bar.hidden=false;
+  bar.innerHTML=`<span class="caminho" title="${esc(a.aba)}"><bdi>${partes.length?esc(partes.join('/'))+'/':''}<b>${esc(base)}</b></bdi></span>`
+    +`<span class="meta">${term?`<span>${ls.filter(l=>l.tipo==='cmd').length} comandos</span>`:`<span>${n} linhas</span>${muda?`<span>${muda} alteradas</span>`:''}`}</span>`
+    +`<span class="acoes">${muda&&!term?`<button class="cb" data-acao="mudanca" title="Ir à próxima alteração" aria-label="Ir à próxima alteração">${ICO.muda}</button>`:''}<button class="cb" data-acao="quebra" aria-pressed="${!!layout.quebra}" title="Quebrar linhas longas" aria-label="Quebrar linhas longas">${ICO.quebra}</button>`
+    +(term?`<button class="cb" data-acao="fim" title="Ir ao fim" aria-label="Ir ao fim">${ICO.fim}</button>`:`<button class="cb" data-acao="copia" title="Copiar caminho" aria-label="Copiar caminho">${ICO.copia}</button>`)+'</span>';
+  const mexeu=f.querySelector('.ln.add,.ln.del'), alvo=(el)=>el.offsetTop-f.offsetTop-80;
+  if(mesmoLugar){ // a aba que você está lendo mudou: fica onde está e avisa
+    if(term&&noFim){ f.scrollTop=f.scrollHeight; return; }
+    f.scrollTop=rolagem;
+    const foraDaVista=mexeu&&(alvo(mexeu)+80<f.scrollTop||alvo(mexeu)+80>f.scrollTop+f.clientHeight);
+    if(mudou&&digitando===undefined&&(term||foraDaVista)) novidade(term?'Linhas novas no Terminal':'Este arquivo mudou, ver a alteração');
+    return;
+  }
+  $('novidade').hidden=true;
+  const salvo=rolagens.get(lugar);
+  f.scrollTop = salvo!=null ? salvo : term ? f.scrollHeight : mexeu?alvo(mexeu):0; // primeira vez: terminal no fim, arquivo no trecho editado
 }
+const ICO={muda:'<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 2v8M4.5 6.5L8 10l3.5-3.5M3 13.5h10"/></svg>',quebra:'<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2.5 4h11M2.5 8h9a2 2 0 010 4H8M9.5 10.5L8 12l1.5 1.5M2.5 12h3"/></svg>',fim:'<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 2.5v9M4.5 8L8 11.5 11.5 8M3 13.5h10"/></svg>',copia:'<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="5" width="8.5" height="8.5" rx="1.5"/><path d="M10.5 5V3.5A1 1 0 009.5 2.5h-6a1 1 0 00-1 1v6a1 1 0 001 1H5"/></svg>',ok:'<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg>'};
+function novidade(txt){ const b=$('novidade'); b.textContent=txt; b.hidden=false; }
+function vaiParaMudanca(proxima){ // pula para o próximo trecho alterado
+  const f=$('fonte'), blocos=[...f.querySelectorAll('.ln.add,.ln.del')].filter(el=>!/\b(add|del)\b/.test(el.previousElementSibling?.className||''));
+  if(!blocos.length) return;
+  const topo=f.scrollTop+90, el=(proxima&&blocos.find(b=>b.offsetTop-f.offsetTop>topo))||blocos[0];
+  f.scrollTo({top:el.offsetTop-f.offsetTop-80,behavior:QUIETO.matches?'auto':'smooth'});
+}
+$('codbar').addEventListener('click',(e)=>{ const b=e.target.closest('[data-acao]'); if(!b) return; const f=$('fonte');
+  if(b.dataset.acao==='mudanca') vaiParaMudanca(true);
+  if(b.dataset.acao==='fim') f.scrollTo({top:f.scrollHeight,behavior:QUIETO.matches?'auto':'smooth'});
+  if(b.dataset.acao==='quebra'){ layout.quebra=!layout.quebra; aplicaLayout(); f.classList.toggle('quebra',layout.quebra); b.setAttribute('aria-pressed',layout.quebra); }
+  if(b.dataset.acao==='copia') navigator.clipboard?.writeText(sel.aba).then(()=>{ b.innerHTML=ICO.ok; b.title='Copiado'; setTimeout(()=>{ b.innerHTML=ICO.copia; b.title='Copiar caminho'; },1500); });
+});
+$('novidade').addEventListener('click',()=>{ const f=$('fonte'); $('novidade').hidden=true; if(sel.aba==='Terminal') f.scrollTo({top:f.scrollHeight,behavior:QUIETO.matches?'auto':'smooth'}); else vaiParaMudanca(false); });
+$('fonte').addEventListener('scroll',()=>{ const f=$('fonte'); if(f.dataset.lugar) rolagens.set(f.dataset.lugar,f.scrollTop); if(sel?.aba==='Terminal'&&f.scrollHeight-f.scrollTop-f.clientHeight<40) $('novidade').hidden=true; },{passive:true});
 $('fonte').addEventListener('click',(e)=>{
   const b=e.target.closest('.comenta');
   if(b){ comentando={id:sel.id,aba:sel.aba,j:+b.dataset.j}; desenhaCodigo(); $('fonte').querySelector('.coment textarea')?.focus(); return; }
@@ -446,14 +553,14 @@ async function roda(a, passos){
   for(const p of passos){
     if(p.t==='subs'){ await Promise.all(p.lista.map((d,k)=>subagente(a,d,k*900))); continue; }
     if(p.t==='edit'){
-      a.fio.push({t:'passo',verbo:'Editou',alvo:p.arq,agora:true}); a.aba=p.arq; if(a===sel)desenhaFio();
+      a.fio.push({t:'passo',verbo:'Editou',alvo:p.arq,agora:true}); if(a!==sel&&!a.escolheu||!a.aba) a.aba=p.arq; else if(a.aba!==p.arq) (a.novas ||= new Set()).add(p.arq); if(a===sel)desenhaFio();
       const ls=a.linhas[p.arq] ||= []; desenhaCodigo();
       for(let k=0;k<p.tira;k++){ ls[p.em+k].tipo='del'; a.menos++; }
       let pos=p.em+p.tira;
       for(const nova of p.poe){
         const l={txt:'',tipo:'add'}; ls.splice(pos,0,l); a.mais++;
         if(QUIETO.matches){ l.txt=nova; }
-        else for(let c=1;c<=nova.length;c+=2){ l.txt=nova.slice(0,c); if(a===sel)desenhaCodigo(pos); desenhaTorre(); await dorme(35+Math.random()*50); }
+        else for(let c=1;c<=nova.length;c+=2){ l.txt=nova.slice(0,c); if(a===sel)desenhaCodigo(a.aba===p.arq?pos:undefined); desenhaTorre(); await dorme(35+Math.random()*50); }
         l.txt=nova; pos++; await dorme(220);
       }
       a.fio[a.fio.length-1].agora=false;
@@ -489,9 +596,37 @@ function envia(v, devolve){
   const a=sel; a.fio.push({t:'voce',v}); a.estado='trabalhando'; desenha();
   roda(a,[{t:'passo',verbo:'Leu',alvo:a.pasta},{t:'texto',v:'Entendido. (simulação: aqui entra a resposta real do agente)'}]);
 }
-$('form').addEventListener('submit',(e)=>{
-  e.preventDefault(); const v=$('msg').value.trim(); if(!v)return; $('msg').value='';
-  envia(v, ()=>{ $('msg').value=v; });
+// ===== anexos: clipe, Ctrl+V de imagem copiada ou arrastar para o painel =====
+let anexos=[]; // {arquivo, url}
+const ANEXO_MAX=20*1024*1024;
+function anexa(lista){ for(const arq of lista){ if(arq.size>ANEXO_MAX){ aviso(`${arq.name||'O arquivo'} passa de 20 MB.`,'Anexo grande demais'); continue; }
+  anexos.push({arquivo:arq, url:arq.type.startsWith('image/')?URL.createObjectURL(arq):''}); } mostraAnexos(); $('msg').focus(); }
+function mostraAnexos(){ const c=$('anexos'); c.hidden=!anexos.length;
+  c.innerHTML=anexos.map((x,k)=>`<span class="anexo">${x.url?`<img src="${x.url}" alt="">`:`<i class="ic">${esc((x.arquivo.name.split('.').pop()||'').slice(0,4).toUpperCase())}</i>`}<span title="${esc(x.arquivo.name)}">${esc(x.arquivo.name)}</span><button type="button" data-k="${k}" aria-label="Tirar ${esc(x.arquivo.name)}">×</button></span>`).join(''); }
+$('anexos').addEventListener('click',(e)=>{ const b=e.target.closest('[data-k]'); if(!b) return; const [x]=anexos.splice(+b.dataset.k,1); if(x.url) URL.revokeObjectURL(x.url); mostraAnexos(); });
+$('clipe').addEventListener('click',()=>$('arquivo').click());
+$('arquivo').addEventListener('change',(e)=>{ anexa([...e.target.files]); e.target.value=''; });
+$('msg').addEventListener('paste',(e)=>{ const fs=[...(e.clipboardData?.files||[])]; if(!fs.length) return; e.preventDefault();
+  anexa(fs.map((arq,k)=>arq.name&&arq.name!=='image.png'?arq:new File([arq],`imagem-colada-${new Date().toTimeString().slice(0,8).replace(/:/g,'')}${k?'-'+k:''}.${(arq.type.split('/')[1]||'png').replace('jpeg','jpg')}`,{type:arq.type}))); });
+const painel=document.querySelector('.painel');
+painel.addEventListener('dragover',(e)=>{ if(![...e.dataTransfer.types].includes('Files')) return; e.preventDefault(); painel.classList.add('soltando'); });
+painel.addEventListener('dragleave',(e)=>{ if(!painel.contains(e.relatedTarget)) painel.classList.remove('soltando'); });
+painel.addEventListener('drop',(e)=>{ if(!e.dataTransfer.files.length) return; e.preventDefault(); painel.classList.remove('soltando'); anexa([...e.dataTransfer.files]); });
+const base64=(arq)=>new Promise((ok,erro)=>{ const r=new FileReader(); r.onload=()=>ok(String(r.result).split(',')[1]); r.onerror=erro; r.readAsDataURL(arq); });
+$('form').addEventListener('submit',async (e)=>{
+  e.preventDefault(); const v=$('msg').value.trim(), lista=anexos; if(!v&&!lista.length)return;
+  let texto=v||'Veja os anexos.';
+  if(lista.length){
+    if(REAL){ // grava cada anexo no servidor e manda os caminhos junto do pedido; o agente abre com a ferramenta Read
+      $('enviar').disabled=true;
+      try{ const caminhos=[]; for(const x of lista){ const r=await api('/api/anexo',{nome:x.arquivo.name,dados:await base64(x.arquivo)}); if(!r.ok) throw 0; caminhos.push((await r.json()).caminho); }
+        texto+=`\n\nAnexos (abra com a ferramenta Read):\n${caminhos.map(c=>'- '+c).join('\n')}`; }
+      catch{ $('enviar').disabled=false; aviso('Não deu para mandar os anexos. O servidor do Doorman está aberto?'); return; }
+      $('enviar').disabled=false;
+    } else texto+=`\n\nAnexos: ${lista.map(x=>x.arquivo.name).join(', ')}`;
+  }
+  lista.forEach(x=>x.url&&URL.revokeObjectURL(x.url)); anexos=[]; mostraAnexos(); $('msg').value='';
+  envia(texto, ()=>{ $('msg').value=v; });
 });
 
 // ===== modo real: a página veio do server.mjs e lê as sessões abertas =====
@@ -504,8 +639,13 @@ async function atualiza(){
   const velhos=new Map(AGENTES.map(a=>[a.id,a]));
   AGENTES.length=0;
   for(const n of d.agentes){ const v=velhos.get(n.id);
-    // segue o arquivo que o agente acabou de mexer; senão fica na aba que você escolheu
-    n.aba = v && v.versao===n.versao && n.linhas[v.aba] ? v.aba : n.aba; AGENTES.push(n); }
+    // a aba que você está vendo (ou escolheu) fica; as outras que mudaram ganham a luzinha
+    n.sigs=Object.fromEntries(Object.entries(n.linhas).map(([k,ls])=>[k,assina(ls)]));
+    if(v){ n.escolheu=v.escolheu; n.novas=v.novas||new Set();
+      if(v.aba && n.linhas[v.aba] && (v.id===sel?.id || v.escolheu)) n.aba=v.aba;
+      for(const k in n.sigs) if(k!==n.aba && v.sigs?.[k]!==n.sigs[k]) n.novas.add(k);
+      n.novas.delete(n.aba); for(const k of n.novas) if(!n.linhas[k]) n.novas.delete(k); }
+    AGENTES.push(n); }
   const novos=AGENTES.map(a=>a.id).join('|');
   sel=AGENTES.find(a=>a.id===sel?.id) || AGENTES[0];
   if(!sel){ ids=''; desenhaTorre(); $('resumo').textContent='Nenhum terminal do Claude Code aberto'; $('nome').textContent='Nenhum terminal aberto'; $('sub').textContent='Abra um terminal do Claude Code e ele aparece na lista.'; plano(d.uso); return; }
@@ -560,14 +700,20 @@ function abreAchado(j){
 function abreBusca(){ const d=$('busca'); if(d.open) return; $('q').value=''; busca(); d.showModal(); $('q').focus(); }
 $('buscar').onclick=abreBusca;
 addEventListener('keydown',(e)=>{ if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k'){ e.preventDefault(); abreBusca(); } });
+const alternaLado=()=>{ const muda=()=>{ layout.recolhida=!layout.recolhida; aplicaLayout(); }; if(!document.startViewTransition||QUIETO.matches) return muda();
+  document.documentElement.dataset.lado=layout.recolhida?'abre':'fecha'; // fechando: a lateral velha encolhe por cima; abrindo: a nova cresce
+  document.startViewTransition(muda).finished.finally(()=>delete document.documentElement.dataset.lado); };
+addEventListener('keydown',(e)=>{ if((e.ctrlKey||e.metaKey) && !e.shiftKey && e.key.toLowerCase()==='b'){ e.preventDefault(); alternaLado(); } });
 
 // ===== divisória entre a conversa e o código; a largura fica salva =====
-const LAYOUT_KEY='doorman.layout', layout=Object.assign({codigo:48}, JSON.parse(localStorage.getItem(LAYOUT_KEY)||'{}'));
+const LAYOUT_KEY='doorman.layout', layout=Object.assign({codigo:48,recolhida:false,quebra:false}, JSON.parse(localStorage.getItem(LAYOUT_KEY)||'{}'));
 const limita=(v,a,b)=>Math.max(a,Math.min(b,v));
 function aplicaLayout(){
   $('app').style.setProperty('--codigo-w',layout.codigo+'%');
   $('div-fonte').setAttribute('aria-valuenow',Math.round(layout.codigo));
-  localStorage.setItem(LAYOUT_KEY,JSON.stringify({codigo:layout.codigo}));
+  $('app').classList.toggle('recolhida',!!layout.recolhida);
+  const r=$('recolher'); r.setAttribute('aria-expanded',!layout.recolhida); r.setAttribute('aria-label',layout.recolhida?'Abrir a lista do time':'Recolher a lista do time'); r.title=layout.recolhida?'Abrir a lista (Ctrl B)':'Recolher a lista (Ctrl B)';
+  localStorage.setItem(LAYOUT_KEY,JSON.stringify({codigo:layout.codigo,recolhida:!!layout.recolhida,quebra:!!layout.quebra}));
 }
 // arrastar (ou setas do teclado) muda o tamanho; duplo clique volta ao padrão
 function divisoria(el, mede, padrao){
@@ -583,6 +729,7 @@ divisoria($('div-fonte'),(e,d)=>{
   layout.codigo = e ? (r.right-e.clientX)/r.width*100 : layout.codigo-d*3;
   layout.codigo=limita(layout.codigo,25,70);
 },()=>{ layout.codigo=48; });
+$('recolher').addEventListener('click',alternaLado);
 aplicaLayout();
 $('q').addEventListener('input',busca);
 $('q').addEventListener('keydown',(e)=>{

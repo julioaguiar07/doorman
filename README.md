@@ -67,7 +67,8 @@ O `agentes.json` fica fora do git. Pastas da lista que não têm terminal aberto
 
 ### A tela
 
-- **À esquerda, o time:** cada terminal aberto é um agente, com o estado embaixo do nome: trabalhando (luz azul), pronto (verde, por 1 minuto ou até você entrar), esperando você (âmbar) ou livre. Abriu um terminal, ele aparece; fechou, some. Clique para abrir. No pé ficam o uso do plano (5 horas e semana) e o botão de novo agente.
+- **À esquerda, o time:** cada terminal aberto é um agente, com o estado embaixo do nome: trabalhando (luz azul), pronto (verde, por 1 minuto ou até você entrar), esperando você (âmbar) ou livre. Abriu um terminal, ele aparece; fechou, some. Embaixo do nome aparece o que ele está fazendo agora ("Editando fila.ts"). Clique para abrir. No pé ficam o uso do plano (5 horas e semana) e o botão de novo agente.
+- **Recolher a lista:** o ícone ao lado do nome Doorman (ou **Ctrl+B**) recolhe a lista para uma faixa só com as iniciais e o estado de cada agente; passe o mouse no logo para abrir de novo. A escolha fica salva.
 - **No topo:** o resumo do time e o **placar de hoje**: pedidos que você mandou, comandos rodados e arquivos editados hoje, somando todos os terminais. Conta o que o servidor viu desde que subiu, inclusive terminais já fechados.
 - **No meio, a conversa; à direita, o código e o Terminal**, atualizando ao vivo.
 - **A divisória entre a conversa e o código se arrasta.** Duplo clique volta ao tamanho padrão; com o foco nela, as setas do teclado também ajustam. A largura fica salva.
@@ -80,7 +81,8 @@ Aperte **Ctrl+K** (ou **⌘K** no Mac, ou o botão **Buscar nas conversas** na l
 
 - Uma aba por arquivo que o agente leu ou mexeu (as 6 últimas), com os números de linha reais do arquivo. Ao editar, a aba abre no trecho alterado, com o arquivo em volta; linhas removidas em vermelho, adicionadas em verde. O contador **+N −N** soma o que entrou e saiu.
 - **Aba Terminal:** cada comando que o agente roda, inteiro (com a descrição em cima), e a saída dele logo abaixo; enquanto roda, aparece "rodando…". Mostra também as buscas (`grep`, `glob`). Assim dá para ver até as edições que o agente faz por script.
-- **O painel segue o agente ao vivo:** comando novo abre o Terminal no fim; edição nova abre o arquivo no trecho alterado. Se você escolher outra aba, ela fica até o agente fazer algo novo.
+- **A aba fica onde você está.** O painel não troca de aba sozinho: se o agente editar outro arquivo ou rodar um comando, a aba dele ganha uma **luzinha azul**, e você abre quando quiser. Cada aba lembra até onde você rolou. Se a aba que você está lendo mudar fora da vista, aparece o aviso **"Linhas novas no Terminal"** ou **"Este arquivo mudou"**; clique para ir até lá.
+- **Barra do código:** o caminho do arquivo, quantas linhas e quantas alteradas, e os botões **ir à próxima alteração**, **quebrar linhas longas** e **copiar caminho** (no Terminal, **ir ao fim**). Cada aba mostra a linguagem do arquivo (TS, PY, SQL...). Arquivos binários (fotos, PDFs) não viram aba.
 - **Comentar numa linha:** passe o mouse sobre a linha e clique no **+** à esquerda. Escreva o comentário e clique em **Mandar ao agente** (ou Ctrl+Enter). O agente recebe o arquivo, o número e o texto da linha junto com o seu comentário. Esc cancela.
 
 ### A conversa (no meio)
@@ -90,11 +92,12 @@ Aperte **Ctrl+K** (ou **⌘K** no Mac, ou o botão **Buscar nas conversas** na l
 - **Respostas** saem formatadas: parágrafos, listas, negrito, código e **tabelas**.
 - **Subagentes** viram um bloco recolhível com o nome, a tarefa e "trabalhando" ou "pronto, N passos".
 - **Pedidos de aprovação** aparecem num cartão laranja com **Recusar** e **Permitir** (precisa do plugin de permissões). Perguntas com opções ficam no terminal.
+- **Anexar arquivos e fotos:** clique no clipe, arraste os arquivos para o painel ou **cole uma imagem copiada com Ctrl+V**. Os anexos aparecem em miniatura acima da caixa; o × tira. Ao enviar, o servidor grava cada um em uma pasta temporária (`doorman-anexos`, até 20 MB cada) e o pedido segue com os caminhos, para o agente abrir com a ferramenta Read, que lê imagens e PDFs.
 - Escreva na caixa de baixo e aperte **Enviar** (ou Enter). Se o agente estiver no meio de uma tarefa, o pedido entra na fila e roda quando ele terminar.
 
 ### Acessibilidade
 
-- Tudo funciona pelo teclado: Tab passa pelos agentes da lista, Enter abre; o **+** de comentário aparece ao focar a linha.
+- Tudo funciona pelo teclado: Tab passa pelos agentes da lista, Enter abre; Ctrl+B recolhe a lista; o **+** de comentário aparece ao focar a linha.
 - Com **reduzir movimento** ligado no sistema, nada pisca nem anima.
 
 ## Como funciona e privacidade
