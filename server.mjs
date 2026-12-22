@@ -518,7 +518,13 @@ export const servidor = createServer(async (req, res) => {
       }
       if (dada || cookie) erros.n++;
       res.writeHead(401, { 'content-type': 'text/html; charset=utf-8' });
-      return res.end('<!doctype html><meta name="viewport" content="width=device-width"><p style="font:18px system-ui;padding:24px">Para abrir o Doorman aqui, use o link do botão "Abrir no celular" no Doorman do computador.</p>');
+      return res.end(`<!doctype html><html lang="pt-BR"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Doorman</title>
+<body style="font:18px/1.4 system-ui;margin:0;padding:32px 24px;background:#121315;color:#f4f4f2"><h1 style="font-size:24px;margin:0 0 8px">Doorman</h1>
+<p style="margin:0 0 20px;color:#b8b8b4">Digite o código que aparece no botão do celular, no topo do Doorman do computador.</p>
+<form method="get"><input name="c" autofocus required autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="10" aria-label="Código" placeholder="Código"
+style="box-sizing:border-box;width:100%;font:600 26px ui-monospace,monospace;letter-spacing:.12em;padding:14px 16px;border-radius:12px;border:1px solid #45464a;background:#1d1d1f;color:#f4f4f2">
+<button style="margin-top:14px;width:100%;font:600 18px system-ui;padding:14px;border:0;border-radius:12px;background:#f4f4f2;color:#121315">Entrar</button></form>
+${erros.n >= 20 ? '<p style="color:#ffb547">Muitas tentativas erradas. Tente de novo daqui a uma hora.</p>' : dada ? '<p style="color:#ffb547">Código errado.</p>' : ''}</body></html>`);
     }
   }
   if (req.method === 'POST' && !String(req.headers['content-type']).startsWith('application/json')) return json(res, 415, { erro: 'json' });

@@ -485,6 +485,8 @@ html[data-lado="fecha"]::view-transition-new(lado),html[data-lado="abre"]::view-
 
 .cel-link{margin:12px 0;padding:14px 16px;border-radius:var(--raio);background:var(--bg);font:600 18px/1.4 var(--mono);overflow-wrap:anywhere;white-space:pre-wrap;user-select:all}
 .cel .acoes{display:flex;justify-content:flex-end}
+.cel-par{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:0 16px}.cel-par>span{color:var(--ink-3);font-size:14px}
+.cel-cod{font-size:32px;letter-spacing:.14em}
 @media (max-width:900px){.lt-grade{grid-template-columns:minmax(0,120px) minmax(0,1fr)}.lt-soma{display:none}.rp-corpo{grid-template-columns:minmax(0,1fr)}.rp-lista{display:none}}
 @media (max-width:760px){.top{flex-wrap:wrap;height:auto;padding:10px 16px;gap:10px}.top .resumo,.top .vazio-flex{display:none}}
 @media (max-width:1100px){
@@ -1149,7 +1151,7 @@ async function abreCel(){ const dlg=$('cel'); if(dlg.open) return; let d=null; t
   if(!d) h+='<p class="nota">Reinicie o servidor do Doorman: ele é de antes desta versão.</p>';
   else if(!d.ativo) h+=`<p>O acesso pelo celular está desligado. Para ligar, acrescente esta linha no atalho que abre o Doorman, antes da linha <code>call</code>, e abra o Doorman de novo:</p><pre class="cel-link">set DOORMAN_CELULAR=1</pre><p class="nota">Na primeira vez, o Windows pergunta se o Node pode usar a rede: permita só em redes privadas.</p>`;
   else if(!d.links.length) h+='<p class="nota">Este computador não está em nenhuma rede agora.</p>';
-  else h+=`<p>Digite este endereço no navegador do celular. Depois da primeira vez, o celular fica lembrado.</p>${d.links.map(l=>`<pre class="cel-link">${esc(l)}</pre>`).join('')}<div class="acoes"><button class="btn" id="cel-copia">Copiar link</button></div><p class="nota">O código no fim é a chave: quem tiver este link e estiver no seu Wi-Fi consegue mandar pedidos aos agentes. Não compartilhe. Se o celular não abrir, a rede do Windows precisa estar como privada.</p>`;
+  else { const [end,cod]=d.links[0].split('/?c='); h+=`<p>No navegador do celular, abra o endereço e digite o código. Depois da primeira vez, o celular fica lembrado.</p><div class="cel-par"><span>Endereço</span><pre class="cel-link">${esc(d.links.map(l=>l.split('/?c=')[0]).join('\n'))}</pre><span>Código</span><pre class="cel-link cel-cod">${esc(cod)}</pre></div><p class="nota">Ou abra o link completo, que já leva o código:</p>${d.links.map(l=>`<pre class="cel-link">${esc(l)}</pre>`).join('')}<div class="acoes"><button class="btn" id="cel-copia">Copiar link</button></div><p class="nota">O código no fim é a chave: quem tiver este link e estiver no seu Wi-Fi consegue mandar pedidos aos agentes. Não compartilhe. Se o celular não abrir, a rede do Windows precisa estar como privada.</p>`; }
   dlg.innerHTML=h+'</section>'; dlg.showModal();
   $('cel-copia')?.addEventListener('click',(e)=>navigator.clipboard?.writeText(d.links[0]).then(()=>{ e.target.textContent='Copiado'; setTimeout(()=>e.target.textContent='Copiar link',1500); })); }
 $('cel-btn').onclick=abreCel;

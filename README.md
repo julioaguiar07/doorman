@@ -191,7 +191,7 @@ Press **Ctrl+K** (**⌘K** on macOS) or the search button. It searches all agent
 
 ### On your phone (same Wi-Fi)
 
-Start the server with `DOORMAN_CELULAR=1` and Doorman also listens on your local network. The phone icon at the top right shows the address to open in the phone's browser, ending in a random key (for example `http://192.168.1.28:4747/?c=K7Q2M9XAPD`). The phone keeps the key in a cookie, so you only type it once. No app to install.
+Start the server with `DOORMAN_CELULAR=1` and Doorman also listens on your local network. The phone icon at the top right shows the address and a 10-character code. Open the address in the phone's browser and type the code (or open the full link, which already carries it). The phone keeps the key in a cookie, so you only type it once. No app to install.
 
 - Without the key, the network gets a "use the link from the computer" page and nothing else. After 20 wrong keys in an hour, nobody from outside gets in until the hour is up.
 - The plugin endpoints (messages and permission hooks) and the endpoint that reveals the key only answer the computer itself.
