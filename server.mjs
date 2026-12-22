@@ -200,25 +200,41 @@ function gastou(s, d, u) {
   g.entrada += u.input_tokens || 0; g.leu += u.cache_read_input_tokens || 0; g.saida += u.output_tokens || 0; g.chamadas++;
   g.gravou1h += h1; g.gravou5 += grav - h1;
 }
+// contagem do dia (placar e linha do tempo): a mesma regra na leitura normal e na varredura do começo das conversas longas
+export function contaDia(s, d) {
+  if (d.isSidechain || d.isMeta || d.isCompactSummary) return;
+  const c = d.message?.content;
+  if (d.type === 'user') {
+    const textos = typeof c === 'string' ? [c] : Array.isArray(c) ? c.filter((b) => b.type === 'text').map((b) => b.text) : [];
+    for (const x of textos) if (x?.trim() && !x.startsWith('<')) { conta(s, d, 'pedidos'); anota(s, d, true); }
+    if (Array.isArray(c) && c.some((b) => b.type === 'tool_result')) anota(s, d);
+  } else if (d.type === 'assistant' && Array.isArray(c)) {
+    anota(s, d);
+    for (const b of c) if (b.type === 'tool_use') {
+      if (/^(Bash|PowerShell)$/.test(b.name)) conta(s, d, 'comandos');
+      const arq = b.input?.file_path || b.input?.notebook_path;
+      if (/^(Edit|MultiEdit|Write|NotebookEdit)$/.test(b.name) && arq) conta(s, d, 'arquivo', arq);
+    }
+  }
+}
 export function linha(s, d) {
+  contaDia(s, d);
   if (d.isSidechain || d.isMeta || d.isCompactSummary) return;
   // depois do /compact o tamanho novo só viria na próxima resposta; o marcador já traz o valor
   if (d.subtype === 'compact_boundary') { if (d.compactMetadata?.postTokens) s.contexto = d.compactMetadata.postTokens; return; }
   const c = d.message?.content;
   if (d.type === 'user') {
-    if (typeof c === 'string') { if (!c.startsWith('<') && c.trim()) { poe(s, { t: 'voce', v: c }); conta(s, d, 'pedidos'); anota(s, d, true); } return; }
+    if (typeof c === 'string') { if (!c.startsWith('<') && c.trim()) { poe(s, { t: 'voce', v: c }); } return; }
     if (!Array.isArray(c)) return;
     for (const b of c) {
-      if (b.type === 'text' && b.text && !b.text.startsWith('<')) { poe(s, { t: 'voce', v: b.text }); conta(s, d, 'pedidos'); anota(s, d, true); }
+      if (b.type === 'text' && b.text?.trim() && !b.text.startsWith('<')) poe(s, { t: 'voce', v: b.text });
       if (b.type === 'tool_result') {
-        anota(s, d);
         terminou(s, b);
         const m = s.ferr.get(b.tool_use_id); s.ferr.delete(b.tool_use_id);
         if (m) { m.agora = false; if (m.t === 'sub') { m.ativo = false; s.subs.delete(b.tool_use_id); } }
       }
     }
   } else if (d.type === 'assistant' && Array.isArray(c)) {
-    anota(s, d);
     // contexto em uso = tudo o que entrou na última chamada ao modelo (entrada + cache lido + cache gravado)
     const u = d.message?.usage;
     if (u) { s.contexto = (u.input_tokens || 0) + (u.cache_read_input_tokens || 0) + (u.cache_creation_input_tokens || 0); s.modelo = d.message.model || s.modelo; s.ctxMax = Math.max(s.ctxMax || 0, s.contexto); }
@@ -227,21 +243,18 @@ export function linha(s, d) {
       if (b.type === 'text' && b.text?.trim()) poe(s, { t: 'texto', v: md(b.text) });
       else if (b.type === 'tool_use') {
         ferramenta(s, b);
-        if (/^(Bash|PowerShell)$/.test(b.name)) conta(s, d, 'comandos');
-        if (/^(Edit|MultiEdit|Write|NotebookEdit)$/.test(b.name) && (b.input?.file_path || b.input?.notebook_path)) conta(s, d, 'arquivo', b.input.file_path || b.input.notebook_path);
       }
     }
   }
 }
 
-// conversa grande: a leitura começa no fim, mas a linha do tempo quer o dia todo; aqui só os horários, sem montar nada
+// conversa grande: a leitura começa no fim, mas o placar e a linha do tempo querem o dia todo; aqui só conta, sem montar nada
 function diaDoInicio(s, caminho, ate) {
   const fd = openSync(caminho, 'r'), ini = Math.max(0, ate - 64_000_000), buf = Buffer.alloc(ate - ini);
   try { readSync(fd, buf, 0, buf.length, ini); } finally { closeSync(fd); }
-  for (const l of buf.toString('utf8').split('\n')) {
-    const m = /"timestamp":"([^"]+)"/.exec(l); if (!m || /"isSidechain":true|"isMeta":true/.test(l)) continue;
-    const pedido = l.includes('"type":"user"') && !l.includes('"tool_use_id"') && !/"content":"</.test(l) && !l.includes('"isCompactSummary":true');
-    anota(s, { timestamp: m[1] }, pedido);
+  for (const l of buf.toString('utf8').split('\n')) { // só as linhas de hoje passam pelo JSON.parse
+    const m = /"timestamp":"([^"]+)"/.exec(l); if (!m || new Date(m[1]).toLocaleDateString('sv') !== hojeDia()) continue;
+    try { contaDia(s, JSON.parse(l)); } catch { /* primeira linha cortada ao meio */ }
   }
 }
 function acompanha(s, caminho) {

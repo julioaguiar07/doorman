@@ -104,7 +104,7 @@ Without it, Doorman guesses: 1M when the model id asks for `[1m]`, 400k once a s
 ### The header
 
 - A one-line team summary ("4 working, 1 done, 2 waiting for you, 1 idle").
-- **Today's scoreboard:** prompts you sent, commands run and files edited today, across all terminals, counting everything the server has seen since it started, including terminals already closed.
+- **Today's scoreboard:** prompts you sent, commands run and files edited today, across all terminals, for the whole day: long conversations are counted from their first line of today, not just from the part Doorman displays. Terminals closed after Doorman saw them keep counting. The same numbers appear in the timeline and the day retrospective.
 - In the agent header, the **context meter** with the exact count on hover ("333k of 1M tokens"). It drops right after a `/compact`, without waiting for the next reply.
 - Next to it, the **cache timer** ("Cache 42 min", then "Cache frio"). Every model call refreshes the conversation's prompt cache for 5 minutes or 1 hour (Doorman reads which one from the usage data). While it is warm, each new message rereads the whole context at a tenth of the price; once it goes cold, the next message pays full price to write it again. It turns amber in the last 2 minutes, so you know when to batch your next request instead of sending it later.
 
@@ -178,7 +178,7 @@ Below 1100 px wide (a split screen, a laptop with the window side by side) the r
 - **Who's open:** while a terminal is open, Claude Code keeps `~/.claude/sessions/<pid>.json` with the folder and status (busy, idle, waiting). Each becomes an agent.
 - **What it's doing:** every 1.5 s the server reads only what was appended to the conversation in `~/.claude/projects/<folder>/<session>.jsonl` and turns it into steps, code and replies. Code comes from the file on disk, around the edited region.
 - **Context, spend and cache:** taken from the token usage Claude Code records on each model call (input plus cache read and cache write), the same number that decides when a session gets compacted. Spend adds up today's calls (each reply appears several times in the file, so it is counted once by message id); the cache timer is the last call plus the cache lifetime that call used.
-- **Timeline:** every line of the conversation with today's date marks its minute as active (the first read of a long conversation scans only the timestamps of the older part); minutes less than 3 apart merge into one block. Waiting minutes are sampled every time the page polls.
+- **Scoreboard and timeline:** one counting rule for both. A prompt is a text message you typed (not tool results or system notes), a command is a Bash or PowerShell call, a file counts once however many times it is edited. Every prompt, reply and tool result with today's date also marks its minute as active, and minutes less than 3 apart merge into one block. The first read of a long conversation starts near the end for display, so Doorman separately counts today's lines from the older part (up to 64 MB back). Waiting minutes are sampled every time the page polls.
 - **Replay:** read on demand from the last 6 MB of the conversation file, up to 800 steps.
 - **X-ray:** read on demand from the agent's folder, your `~/.claude` folder, enabled plugins and `~/.claude.json` (only MCP server names are taken from it). It only looks at folders of open sessions.
 - **Messages and approvals** follow the protocol of the [Habblaud](https://github.com/marmottajr/habblaud) plugins, which also inspired reading sessions this way.
