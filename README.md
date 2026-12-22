@@ -4,7 +4,7 @@
 
 ![Doorman: o escritório com as mesas à esquerda e, à direita, o código em cima e a conversa embaixo](docs/screenshot.png)
 
-> **English, in short:** Doorman is a minimal visual office for your Claude Code agents. Each open terminal is a robot on a desk; the light inside its glass top swirls blue while it works, turns green when it finishes and amber when it needs you, and smaller teal robots appear for subagents. Your team stays listed on the left. Switch between office plus chat, full-screen chat with live code on the right, or office only. Click a desk to watch files and commands live, comment on a line and chat with that agent. A small Node server (`node server.mjs`, no dependencies) reads your live Claude Code sessions from `~/.claude`, so every open terminal becomes a desk; with Habblaud's Claude Code plugins installed you can also send prompts and approve permissions from the page. Opened as a plain file, it runs a demo.
+> **English, in short:** Doorman is a minimal visual office for your Claude Code agents. Each open terminal is a small ceramic robot on a lit desk row; the light bar in its visor sweeps blue while it works, turns green when it finishes and amber when it needs you, and tiny teal robots appear for subagents. Your team stays listed on the left. Switch between office plus chat, full-screen chat with live code on the right, or office only. Click a desk to watch files and commands live, comment on a line and chat with that agent. A small Node server (`node server.mjs`, no dependencies) reads your live Claude Code sessions from `~/.claude`, so every open terminal becomes a desk; with Habblaud's Claude Code plugins installed you can also send prompts and approve permissions from the page. Opened as a plain file, it runs a demo.
 
 ## Status
 
@@ -82,8 +82,8 @@ Duplo clique numa divisória volta ao tamanho padrão; com o foco nela, as setas
 ### O escritório
 
 - **Cada mesa é um terminal aberto.** Abriu um terminal, ganhou uma mesa; fechou, a mesa some.
-- **Cada agente é um robô** de alumínio com tampo de vidro. A luz dentro do vidro mostra o estado: azul e lilás girando é trabalhando; verde é pronto (por 1 minuto ou até você entrar); âmbar pulsando é esperando você; apagada é livre. Um anel de luz na base e um brilho suave na mesa acompanham a cor.
-- **Subagentes** aparecem como robôs menores, de luz verde-água, ao lado da mesa, ligados a ela por um fio animado.
+- **Cada agente é um robô** de cerâmica branca sobre uma fileira de mesas, num desenho fixo e iluminado. A linha de luz no visor mostra o estado: um feixe azul indo e voltando é trabalhando; a linha inteira verde é pronto (por 1 minuto ou até você entrar); âmbar pulsando é esperando você; só um pontinho apagado é livre. A luz também tinge a parede atrás e a mesa. O número de mesas por fileira se ajusta ao espaço da tela.
+- **Subagentes** aparecem como robôs pequenos, de luz verde-água, ao lado do agente.
 - **Placar de hoje** (canto de cima do escritório; no modo Conversa, na barra do topo): pedidos que você mandou, comandos rodados e arquivos editados hoje, somando todos os terminais. Conta o que o servidor viu desde que subiu, inclusive terminais já fechados.
 - **Clique na mesa** (ou no rótulo) para abrir o agente.
 - **No topo:** o resumo do time e os três modos. O uso do plano (5 horas e semana) fica no pé da lista do time.
