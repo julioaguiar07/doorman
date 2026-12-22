@@ -94,10 +94,11 @@ Without it, Doorman guesses: 1M when the model id asks for `[1m]`, 400k once a s
 ### The roster (left)
 
 - **One entry per open terminal.** Open a terminal and it appears; close it and it's gone.
-- **State at a glance:** working (blue, pulsing), done (green, for one minute or until you open it), waiting for you (amber row) or idle. Under the name, the action in progress: "Editando fila.ts", "Rodando npm test".
-- **Context bar** under each agent, turning amber at 70% and red at 90%.
+- **Each agent has its own mark:** a colour and a simple shape derived from its name, the same in the roster, the timeline and the replay, so you recognise agents without reading.
+- **State at a glance:** a solid pill (blue working, amber waiting, green done for one minute or until you open it, grey idle), a ring that pulses around the mark while it works, and an amber row when it needs you. Under the name, the action in progress ("Editando fila.ts", "Rodando npm test") or how long it has been idle.
+- **Activity pulse:** tiny bars in the agent's colour for each minute of the last hour, next to its context percentage (amber at 70%, red at 90%).
 - **Switch agents from the keyboard:** **Ctrl+Tab** goes to the next agent, **Ctrl+Shift+Tab** to the previous one, wrapping around. **Alt+↓ / Alt+↑** do the same, for browsers that keep Ctrl+Tab for themselves.
-- **Collapse** with the icon next to the Doorman logo or **Ctrl+B**: the roster becomes a slim rail with each agent's initials and state dot. Hover the logo to expand it. The choice is saved.
+- **Collapse** with the icon next to the Doorman logo or **Ctrl+B**: the roster becomes a slim rail with each agent's mark and a state dot. Hover the logo to expand it. The choice is saved.
 - The footer shows your plan usage (5-hour and weekly windows) and the **New agent** button.
 
 ### The header
@@ -106,6 +107,16 @@ Without it, Doorman guesses: 1M when the model id asks for `[1m]`, 400k once a s
 - **Today's scoreboard:** prompts you sent, commands run and files edited today, across all terminals, counting everything the server has seen since it started, including terminals already closed.
 - In the agent header, the **context meter** with the exact count on hover ("333k of 1M tokens"). It drops right after a `/compact`, without waiting for the next reply.
 - Next to it, the **cache timer** ("Cache 42 min", then "Cache frio"). Every model call refreshes the conversation's prompt cache for 5 minutes or 1 hour (Doorman reads which one from the usage data). While it is warm, each new message rereads the whole context at a tenth of the price; once it goes cold, the next message pays full price to write it again. It turns amber in the last 2 minutes, so you know when to batch your next request instead of sending it later.
+
+### Today's timeline
+
+The lines icon at the top right opens one lane per agent across the day: when it was working (in its colour), when it was waiting for you (amber stripes) and every prompt you sent (tick marks), with a red line for now. Each lane totals working time, prompts and waiting time, and the header adds them up for the team ("2 h 53 min of agents working, 47 prompts, agents waited 20 min for you"). It shows where the day went and where you held the team up. Click any block to open the replay at that moment.
+
+Working time comes from the conversation files, so it covers the whole day even for conversations that started before Doorman. Waiting time is only recorded while Doorman is open.
+
+### Session replay
+
+The rewind icon in the agent header replays the conversation step by step: your prompts, the replies, every command and every edit as a diff with syntax highlighting. The list on the left jumps to any step, the slider scrubs through it (with marks for your prompts and edits), and **play** walks through it at 1×, 2×, 4× or 8×. Arrow keys move one step and space plays or pauses. It opens at your latest prompt, or at the moment you clicked in the timeline.
 
 ### Agent X-ray
 
@@ -159,6 +170,8 @@ Below 1100 px wide (a split screen, a laptop with the window side by side) the r
 - **Who's open:** while a terminal is open, Claude Code keeps `~/.claude/sessions/<pid>.json` with the folder and status (busy, idle, waiting). Each becomes an agent.
 - **What it's doing:** every 1.5 s the server reads only what was appended to the conversation in `~/.claude/projects/<folder>/<session>.jsonl` and turns it into steps, code and replies. Code comes from the file on disk, around the edited region.
 - **Context, spend and cache:** taken from the token usage Claude Code records on each model call (input plus cache read and cache write), the same number that decides when a session gets compacted. Spend adds up today's calls (each reply appears several times in the file, so it is counted once by message id); the cache timer is the last call plus the cache lifetime that call used.
+- **Timeline:** every line of the conversation with today's date marks its minute as active (the first read of a long conversation scans only the timestamps of the older part); minutes less than 3 apart merge into one block. Waiting minutes are sampled every time the page polls.
+- **Replay:** read on demand from the last 6 MB of the conversation file, up to 800 steps.
 - **X-ray:** read on demand from the agent's folder, your `~/.claude` folder, enabled plugins and `~/.claude.json` (only MCP server names are taken from it). It only looks at folders of open sessions.
 - **Messages and approvals** follow the protocol of the [Habblaud](https://github.com/marmottajr/habblaud) plugins, which also inspired reading sessions this way.
 
@@ -201,6 +214,7 @@ doorman/
 - [x] Attachments and pasted images.
 - [x] Context usage per agent.
 - [x] Cache timer, today's spend per agent and the agent X-ray.
+- [x] Today's timeline and session replay.
 - [ ] Desktop notification and a counter in the window title when an agent finishes or needs you.
 - [ ] Jump to the next agent waiting for you (Alt+↓) and approve with the keyboard.
 - [ ] Review everything an agent changed in its folder before letting it commit.

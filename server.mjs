@@ -175,6 +175,20 @@ function conta(s, d, tipo, valor) {
   if (s.hoje?.dia !== hojeDia()) s.hoje = { dia: hojeDia(), pedidos: 0, comandos: 0, arquivos: new Set() };
   if (tipo === 'arquivo') s.hoje.arquivos.add(valor); else s.hoje[tipo]++;
 }
+// diário de hoje por pasta (sobrevive ao /clear): minutos com atividade, minutos esperando você e seus pedidos
+const diario = new Map(); // pasta -> { dia, nome, min: Map(minuto -> linhas), esp: Set(minuto), ped: [minuto] }
+const minutoDe = (ts) => { const d = new Date(ts); return d.getHours() * 60 + d.getMinutes(); };
+function diaDe(cwd, nome) {
+  const k = chavePasta(cwd); let r = diario.get(k);
+  if (!r || r.dia !== hojeDia()) diario.set(k, r = { dia: hojeDia(), nome: nome || basename(cwd), pasta: cwd, min: new Map(), esp: new Set(), ped: [] });
+  return r;
+}
+function anota(s, d, pedido) { // pela pasta do terminal (s.pasta), não a de cada linha: o agente pode dar cd
+  if (!d.timestamp || !s.pasta || new Date(d.timestamp).toLocaleDateString('sv') !== hojeDia()) return;
+  const r = diaDe(s.pasta), m = minutoDe(d.timestamp);
+  if (pedido) r.ped.push(m); else r.min.set(m, (r.min.get(m) || 0) + 1);
+}
+
 // gasto do dia e cache: cada chamada ao modelo renova o cache da conversa por 5 min ou 1 h (o uso diz qual)
 function gastou(s, d, u) {
   s.vistas.add(d.message.id);
@@ -192,17 +206,19 @@ export function linha(s, d) {
   if (d.subtype === 'compact_boundary') { if (d.compactMetadata?.postTokens) s.contexto = d.compactMetadata.postTokens; return; }
   const c = d.message?.content;
   if (d.type === 'user') {
-    if (typeof c === 'string') { if (!c.startsWith('<') && c.trim()) { poe(s, { t: 'voce', v: c }); conta(s, d, 'pedidos'); } return; }
+    if (typeof c === 'string') { if (!c.startsWith('<') && c.trim()) { poe(s, { t: 'voce', v: c }); conta(s, d, 'pedidos'); anota(s, d, true); } return; }
     if (!Array.isArray(c)) return;
     for (const b of c) {
-      if (b.type === 'text' && b.text && !b.text.startsWith('<')) { poe(s, { t: 'voce', v: b.text }); conta(s, d, 'pedidos'); }
+      if (b.type === 'text' && b.text && !b.text.startsWith('<')) { poe(s, { t: 'voce', v: b.text }); conta(s, d, 'pedidos'); anota(s, d, true); }
       if (b.type === 'tool_result') {
+        anota(s, d);
         terminou(s, b);
         const m = s.ferr.get(b.tool_use_id); s.ferr.delete(b.tool_use_id);
         if (m) { m.agora = false; if (m.t === 'sub') { m.ativo = false; s.subs.delete(b.tool_use_id); } }
       }
     }
   } else if (d.type === 'assistant' && Array.isArray(c)) {
+    anota(s, d);
     // contexto em uso = tudo o que entrou na última chamada ao modelo (entrada + cache lido + cache gravado)
     const u = d.message?.usage;
     if (u) { s.contexto = (u.input_tokens || 0) + (u.cache_read_input_tokens || 0) + (u.cache_creation_input_tokens || 0); s.modelo = d.message.model || s.modelo; s.ctxMax = Math.max(s.ctxMax || 0, s.contexto); }
@@ -218,11 +234,22 @@ export function linha(s, d) {
   }
 }
 
+// conversa grande: a leitura começa no fim, mas a linha do tempo quer o dia todo; aqui só os horários, sem montar nada
+function diaDoInicio(s, caminho, ate) {
+  const fd = openSync(caminho, 'r'), ini = Math.max(0, ate - 64_000_000), buf = Buffer.alloc(ate - ini);
+  try { readSync(fd, buf, 0, buf.length, ini); } finally { closeSync(fd); }
+  for (const l of buf.toString('utf8').split('\n')) {
+    const m = /"timestamp":"([^"]+)"/.exec(l); if (!m || /"isSidechain":true|"isMeta":true/.test(l)) continue;
+    const pedido = l.includes('"type":"user"') && !l.includes('"tool_use_id"') && !/"content":"</.test(l) && !l.includes('"isCompactSummary":true');
+    anota(s, { timestamp: m[1] }, pedido);
+  }
+}
 function acompanha(s, caminho) {
   let st; try { st = statSync(caminho); } catch { return; }
   if (s.arq !== caminho || st.size < s.pos) { // conversa nova (ou /clear): recomeça o andar
     Object.assign(s, novaSessao(s.id), { arq: caminho, pos: Math.max(0, st.size - INICIO_MAX), hoje: null });
     s.pular = s.pos > 0; // começou no meio de uma linha
+    if (s.pos > 0) diaDoInicio(s, caminho, s.pos);
   }
   if (st.size === s.pos) return;
   const fd = openSync(caminho, 'r');
@@ -278,8 +305,11 @@ function estado() {
   for (const [id, e] of entregando) if (Date.now() - e.quando > 60_000) entregando.delete(id);
   const andar = (sess, cfg) => {
     const s = sessoes.get(sess.sessionId) || sessoes.set(sess.sessionId, novaSessao(sess.sessionId)).get(sess.sessionId);
-    acompanha(s, join(pastaProjeto(sess.cwd), sess.sessionId + '.jsonl'));
+    s.pasta = sess.cwd; acompanha(s, join(pastaProjeto(sess.cwd), sess.sessionId + '.jsonl'));
     const meus = [...pedidos].filter(([, p]) => p.session === sess.sessionId && !p.decisao);
+    const dia = diaDe(sess.cwd); dia.nome = cfg?.nome || sess.name || basename(sess.cwd); dia.id = sess.sessionId;
+    const agoraMin = minutoDe(Date.now());
+    if (meus.length || sess.status === 'waiting') dia.esp.add(agoraMin);
     const fio = s.fio.concat((caixa.get(sess.sessionId) || []).concat([...entregando.values()].filter((e) => e.session === sess.sessionId)).map((e) => ({ t: 'voce', v: e.text, pendente: true })),
       meus.map(([id, p]) => ({ t: 'pede', id, v: textoPedido(p.tool, p.input), sim: 'Permitir', nao: 'Recusar' })));
     return {
@@ -288,6 +318,7 @@ function estado() {
       linhas: Object.fromEntries(s.abas), aba: s.aba, versao: s.versao, mais: s.mais, menos: s.menos,
       subs: [...s.subs.values()], fio, plugin: temPlugin(sess.sessionId),
       contexto: s.contexto ? { usado: s.contexto, janela: janela(s) } : null,
+      atividade: Array.from({ length: 60 }, (_, k) => dia.min.get(agoraMin - 59 + k) || 0), ultimo: s.ultima || 0,
       gasto: s.gasto?.dia === hojeDia() ? s.gasto : null, cache: s.ultima ? { ate: s.ultima + s.ttl, ttl: s.ttl } : null,
     };
   };
@@ -329,6 +360,45 @@ function comandosGerais() { // usuário + plugins ativos; relido no máximo a ca
   for (const p of pluginsAtivos()) out.push(...comandosDe(p.pasta, 'plugin ' + p.nome, p.nome + ':'));
   cacheCmd = { quando: Date.now(), dados: out };
   return out;
+}
+
+// ---------- linha do tempo de hoje e replay de uma sessão ----------
+function linhaDoTempo() {
+  const agentes = [...diario.values()].filter((r) => r.dia === hojeDia() && (r.min.size || r.ped.length))
+    .map((r) => ({ nome: r.nome, pasta: r.pasta, id: r.id || '', min: [...r.min.keys()].sort((a, b) => a - b), esp: [...r.esp].sort((a, b) => a - b), ped: r.ped }));
+  return { agora: minutoDe(Date.now()), agentes };
+}
+const REPLAY_MAX = 6_000_000, EVENTOS_MAX = 800, TXT_MAX = 4000;
+export function eventos(texto) { // a conversa inteira em passos com horário, para rever
+  const out = [];
+  for (const l of texto.split('\n')) {
+    let d; try { d = JSON.parse(l); } catch { continue; }
+    if (d.isSidechain || d.isMeta || d.isCompactSummary || !d.timestamp) continue;
+    const t = Date.parse(d.timestamp), c = d.message?.content;
+    if (d.type === 'user') {
+      const txt = typeof c === 'string' ? c : Array.isArray(c) ? c.filter((b) => b.type === 'text').map((b) => b.text).join('\n') : '';
+      if (txt.trim() && !txt.startsWith('<')) out.push({ t, k: 'voce', txt: txt.slice(0, TXT_MAX) });
+    } else if (d.type === 'assistant' && Array.isArray(c)) {
+      for (const b of c) {
+        if (b.type === 'text' && b.text?.trim()) out.push({ t, k: 'texto', html: md(b.text.slice(0, TXT_MAX)) });
+        if (b.type !== 'tool_use') continue;
+        const i = b.input || {}, n = b.name, arq = i.file_path || i.notebook_path || '';
+        if (n === 'Edit') out.push({ t, k: 'edit', arq, antes: String(i.old_string || '').slice(0, 20000), depois: String(i.new_string || '').slice(0, 20000) });
+        else if (n === 'MultiEdit') for (const e of i.edits || []) out.push({ t, k: 'edit', arq, antes: String(e.old_string || '').slice(0, 20000), depois: String(e.new_string || '').slice(0, 20000) });
+        else if (n === 'Write') out.push({ t, k: 'write', arq, depois: String(i.content || '').split('\n').slice(0, 400).join('\n') });
+        else if (n === 'Bash' || n === 'PowerShell') out.push({ t, k: 'cmd', txt: String(i.command || '').slice(0, 2000), desc: i.description || '' });
+        else if (n === 'Read') out.push({ t, k: 'passo', txt: `Leu ${nomeArq(arq)}` });
+        else if (n !== 'TodoWrite' && n !== 'ToolSearch') out.push({ t, k: 'passo', txt: `${n === 'Agent' || n === 'Task' ? 'Chamou o subagente' : 'Usou'} ${curto(n === 'Agent' || n === 'Task' ? i.subagent_type || i.description : n.replace(/^mcp__/, '').replace(/__/g, ' '))}` });
+      }
+    }
+  }
+  return out.slice(-EVENTOS_MAX);
+}
+function replay(s) {
+  let st; try { st = statSync(s.arq); } catch { return null; }
+  const fd = openSync(s.arq, 'r'), ini = Math.max(0, st.size - REPLAY_MAX), buf = Buffer.alloc(st.size - ini);
+  try { readSync(fd, buf, 0, buf.length, ini); } finally { closeSync(fd); }
+  return { eventos: eventos(buf.toString('utf8')) };
 }
 
 // ---------- raio-X de um agente: o que o Claude Code carrega nele (só nomes e tamanhos; nada de segredo) ----------
@@ -418,6 +488,11 @@ export const servidor = createServer(async (req, res) => {
   if (p === '/api/raiox') { // ?id=<sessão aberta>: só olha pastas de sessões abertas
     const sess = abertas().find((v) => v.sessionId === url.searchParams.get('id'));
     return sess ? json(res, 200, raiox(sess)) : json(res, 404, {});
+  }
+  if (p === '/api/linha') return json(res, 200, linhaDoTempo());
+  if (p === '/api/replay') { // ?id=<sessão que o servidor já acompanhou>
+    const s = sessoes.get(url.searchParams.get('id')), r = s?.arq && replay(s);
+    return r ? json(res, 200, r) : json(res, 404, {});
   }
   if (p === '/api/estado') { paginaVista = Date.now(); return json(res, 200, estado()); }
 
