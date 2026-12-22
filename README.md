@@ -4,7 +4,7 @@
 
 ![Doorman: o escritório com as mesas à esquerda e, à direita, o código em cima e a conversa embaixo](docs/screenshot.png)
 
-> **English, in short:** Doorman is a minimal visual office for your Claude Code agents. Each desk is one open terminal; its monitor shows code while it works, turns green when it finishes and amber when it needs you, and small teal cubes appear for subagents. Switch between office plus chat, full-screen chat with live code on the right, or office only. Click a desk to watch files and commands live, comment on a line and chat with that agent. A small Node server (`node server.mjs`, no dependencies) reads your live Claude Code sessions from `~/.claude`, so every open terminal becomes a desk; with Habblaud's Claude Code plugins installed you can also send prompts and approve permissions from the page. Opened as a plain file, it runs a demo.
+> **English, in short:** Doorman is a minimal visual office for your Claude Code agents. Each open terminal is a robot on a desk; the light inside its glass top swirls blue while it works, turns green when it finishes and amber when it needs you, and smaller teal robots appear for subagents. Your team stays listed on the left. Switch between office plus chat, full-screen chat with live code on the right, or office only. Click a desk to watch files and commands live, comment on a line and chat with that agent. A small Node server (`node server.mjs`, no dependencies) reads your live Claude Code sessions from `~/.claude`, so every open terminal becomes a desk; with Habblaud's Claude Code plugins installed you can also send prompts and approve permissions from the page. Opened as a plain file, it runs a demo.
 
 ## Status
 
@@ -67,10 +67,10 @@ O `agentes.json` fica fora do git. Pastas da lista que não têm terminal aberto
 
 ### Três jeitos de ver (e larguras ajustáveis)
 
-No topo há três botões. A escolha fica salva.
+À esquerda fica sempre o **time**: cada agente com o estado dele, a busca, o uso do plano e o botão de novo agente. No topo da área de trabalho há três botões. A escolha fica salva.
 
 - **Os dois** (Alt+1): o escritório à esquerda e o agente à direita, com o código em cima e a conversa embaixo.
-- **Conversa** (Alt+2): tela cheia de conversa, como no ChatGPT. A lista de agentes fica à esquerda, com o estado de cada um. A conversa fica no meio e o código e o Terminal ficam à direita, atualizando ao vivo.
+- **Conversa** (Alt+2): tela cheia de conversa, como no ChatGPT. A conversa fica no meio e o código e o Terminal ficam à direita, atualizando ao vivo.
 - **Escritório** (Alt+3): só o escritório, na tela inteira.
 
 As **divisórias se arrastam**:
@@ -82,16 +82,15 @@ Duplo clique numa divisória volta ao tamanho padrão; com o foco nela, as setas
 ### O escritório
 
 - **Cada mesa é um terminal aberto.** Abriu um terminal, ganhou uma mesa; fechou, a mesa some.
-- **A tela do monitor mostra o estado:** com código passando é trabalhando; verde é pronto (por 1 minuto ou até você entrar); laranja pulsando é esperando você; apagada é livre.
-- **A mesa ganha vida enquanto trabalha:** a tela do monitor mostra as últimas linhas de verdade do arquivo ou do Terminal que o agente está mexendo (sobem a cada linha nova), e uma luz azul suave pulsa sob a mesa.
-- **Subagentes** aparecem como cubinhos verde-água ao lado da mesa, ligados a ela por um fio animado.
-- **Placar de hoje** (canto de cima do escritório; no modo Conversa, no topo da lista): pedidos que você mandou, comandos rodados e arquivos editados hoje, somando todos os terminais. Conta o que o servidor viu desde que subiu, inclusive terminais já fechados.
+- **Cada agente é um robô** de alumínio com tampo de vidro. A luz dentro do vidro mostra o estado: azul e lilás girando é trabalhando; verde é pronto (por 1 minuto ou até você entrar); âmbar pulsando é esperando você; apagada é livre. Um anel de luz na base e um brilho suave na mesa acompanham a cor.
+- **Subagentes** aparecem como robôs menores, de luz verde-água, ao lado da mesa, ligados a ela por um fio animado.
+- **Placar de hoje** (canto de cima do escritório; no modo Conversa, na barra do topo): pedidos que você mandou, comandos rodados e arquivos editados hoje, somando todos os terminais. Conta o que o servidor viu desde que subiu, inclusive terminais já fechados.
 - **Clique na mesa** (ou no rótulo) para abrir o agente.
-- **No topo:** o resumo, o uso do plano (5 horas e semana) e a busca.
+- **No topo:** o resumo do time e os três modos. O uso do plano (5 horas e semana) fica no pé da lista do time.
 
 ### Buscar em todas as conversas (Ctrl+K)
 
-Aperte **Ctrl+K** (ou **⌘K** no Mac, ou o botão **Buscar** no topo) e digite. A busca procura nas conversas de todas as mesas ao mesmo tempo, sem diferenciar acentos, e mostra o trecho com a palavra destacada. Use as setas para escolher e **Enter** para abrir a mesa já rolada até aquela mensagem. Vale para as últimas 120 mensagens e passos de cada terminal aberto.
+Aperte **Ctrl+K** (ou **⌘K** no Mac, ou o botão **Buscar nas conversas** na lista do time) e digite. A busca procura nas conversas de todas as mesas ao mesmo tempo, sem diferenciar acentos, e mostra o trecho com a palavra destacada. Use as setas para escolher e **Enter** para abrir a mesa já rolada até aquela mensagem. Vale para as últimas 120 mensagens e passos de cada terminal aberto.
 
 ### O código (painel, em cima)
 
@@ -149,7 +148,7 @@ doorman/
 - [x] Ligar cada mesa a uma sessão real do Claude Code, com mensagens e aprovações pela tela.
 - [x] Comentar numa linha do código e mandar ao agente.
 - [ ] Game do barista (rascunho no ramo `3d-cafeteria`).
-- [ ] Mostrar os passos de cada subagente (hoje o cubinho e o bloco na conversa mostram só a tarefa).
+- [ ] Mostrar os passos de cada subagente (hoje o robô menor e o bloco na conversa mostram só a tarefa).
 
 ## Licença
 
