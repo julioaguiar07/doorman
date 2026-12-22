@@ -86,9 +86,9 @@ html[data-lado="fecha"]::view-transition-new(lado),html[data-lado="abre"]::view-
 .lista .faz{grid-column:2/4;font-size:12px;color:var(--side-ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:opacity .2s}
 .lista [data-estado="esperando"] .faz{color:var(--luz-warn)}
 .pilula{font-size:11px;font-weight:600;line-height:18px;padding:0 8px;border-radius:9px;white-space:nowrap;transition:opacity .2s;background:var(--side-veu-2);color:var(--side-ink-2)}
-[data-estado="trabalhando"]>.pilula{background:var(--accent);color:var(--accent-ink)}
-[data-estado="esperando"]>.pilula{background:var(--luz-warn);color:var(--ink)}
-[data-estado="pronto"]>.pilula{background:var(--luz-ok);color:var(--ink)}
+[data-estado="trabalhando"] .pilula{background:var(--accent);color:var(--accent-ink)}
+[data-estado="esperando"] .pilula{background:var(--luz-warn);color:var(--ink)}
+[data-estado="pronto"] .pilula{background:var(--luz-ok);color:var(--ink)}
 .pulso-c{grid-column:2;min-width:0;display:block}
 .pulso{display:block;width:100%;height:14px;margin-top:4px;transition:opacity .2s}
 .pulso rect{fill:var(--c)}.pulso .zero{fill:var(--side-line)}
@@ -395,6 +395,46 @@ html[data-lado="fecha"]::view-transition-new(lado),html[data-lado="abre"]::view-
 .rp-pe select{height:30px;border-radius:7px;border:0;box-shadow:inset 0 0 0 1px var(--line-2);background:var(--surface);color:var(--ink);font:inherit;font-size:12px;padding:0 8px}
 .rp-pe select:focus-visible{outline:2px solid var(--accent)}
 .rp-pe .conta-rp{font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tv{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:36px 44px;border:0;border-radius:0;background:linear-gradient(var(--side),var(--side-2));color:var(--surface);overflow:auto;scrollbar-width:none}
+.tv::backdrop{background:var(--side-2)}
+.tv-topo{display:flex;align-items:center;gap:24px;margin-bottom:32px}
+.tv-topo h2{margin:0;font:600 30px/1.2 var(--display)}
+.tv-topo p{margin:4px 0 0;font-size:17px;color:var(--side-ink-2)}
+.tv-topo>div{flex:1;min-width:0}
+.tv-hora{font:300 54px/1 var(--display);font-variant-numeric:tabular-nums;color:var(--surface)}
+.tv .ico-btn{width:40px;height:40px;color:var(--side-ink-2)}.tv .ico-btn:hover{background:var(--side-veu-2);color:var(--surface)}
+.tv-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:20px}
+.tv-card{display:grid;grid-template-columns:72px minmax(0,1fr);column-gap:20px;row-gap:6px;align-items:center;padding:24px;border-radius:20px;background:var(--side-veu);box-shadow:inset 0 0 0 1px var(--side-line)}
+.tv-card[data-estado="esperando"]{background:var(--side-esp);box-shadow:inset 0 0 0 2px var(--luz-warn)}
+.tv-card .av{grid-row:1/3;width:72px;height:72px;border-radius:20px}.tv-card .av svg{width:34px;height:34px}
+.tv-card .av::after{content:"";position:absolute;inset:-6px;border-radius:25px;box-shadow:0 0 0 3px var(--c);opacity:0}
+.tv-card[data-estado="trabalhando"] .av::after{animation:onda 2s ease-out infinite}
+.tv-card[data-estado="livre"] .av{filter:saturate(.35) brightness(.8)}
+.tv-card b{display:flex;align-items:center;gap:12px;min-width:0;font:600 24px/1.25 var(--display)}
+.tv-card b span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tv-card .pilula{font:600 14px/26px var(--sans);padding:0 12px;border-radius:13px}
+.tv-card .faz{font-size:17px;color:var(--side-ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tv-card[data-estado="esperando"] .faz{color:var(--luz-warn);font-weight:600}
+.tv-card .base{grid-column:1/3;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end;margin-top:14px}
+.tv-card .pulso{height:44px}
+.tv-card .pc{font-size:14px;color:var(--side-ink-3);font-variant-numeric:tabular-nums}
+.retro{width:min(900px,95vw)}
+.retro-nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.retro-nums>div{padding:16px 18px;border-radius:12px;background:var(--surface-2)}
+.retro-nums b{display:block;font:600 32px/1.1 var(--display);font-variant-numeric:tabular-nums;color:var(--ink)}
+.retro-nums span{font-size:13px;color:var(--ink-3)}
+.destaques{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.destaques li{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:16px;align-items:center;font-size:14px;color:var(--ink-2)}
+.destaques li>span:first-child{font-size:13px;color:var(--ink-3)}
+.destaques .quem{display:flex;align-items:center;gap:10px;min-width:0}
+.destaques .av{width:28px;height:28px;border-radius:9px;flex:none}.destaques .av svg{width:14px;height:14px}
+.horas{display:flex;align-items:flex-end;gap:6px;height:150px;padding-top:6px}
+.horas>div{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;gap:0}
+.horas i{display:block;background:var(--c);min-height:1px}
+.horas i:first-child{border-radius:4px 4px 0 0}
+.horas-eixo{display:flex;gap:6px;margin-top:6px;font-size:11px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.horas-eixo span{flex:1;min-width:0;text-align:center}
+.retro .acoes{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
 .busca .dica{margin:0;padding:10px 18px;font-size:12px;color:var(--ink-3);border-top:1px solid var(--line)}
 
 @media (max-width:900px){.lt-grade{grid-template-columns:minmax(0,120px) minmax(0,1fr)}.lt-soma{display:none}.rp-corpo{grid-template-columns:minmax(0,1fr)}.rp-lista{display:none}}
@@ -413,7 +453,7 @@ html[data-lado="fecha"]::view-transition-new(lado),html[data-lado="abre"]::view-
 }
 @media (prefers-reduced-motion:reduce){
   .cursor,.placar.pulou b,.aba[data-novo]::after{animation:none}
-  .lista [data-estado="trabalhando"] .av::after{animation:none;opacity:1}
+  .lista [data-estado="trabalhando"] .av::after,.tv-card[data-estado="trabalhando"] .av::after{animation:none;opacity:1}
   .app,.dobra,.recolher,.brand i,.side .txt,.lista b,.lista .faz,.pilula,.pulso,.lista .pc{transition:none}
   .fio .achou{animation:none;outline:2px solid var(--accent)}
   .btn,.subag .seta,.ln .comenta{transition:none}
@@ -437,7 +477,7 @@ html[data-lado="fecha"]::view-transition-new(lado),html[data-lado="abre"]::view-
     <header class="top">
       <span class="resumo" id="resumo"></span>
       <span class="vazio-flex"></span>
-      <div class="placar" id="placar" aria-label="Placar de hoje" hidden></div><button class="ico-btn" id="lt-btn" aria-label="Linha do tempo de hoje" title="Linha do tempo de hoje"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 4h7M5 8h9M2 12h5"/></svg></button>
+      <div class="placar" id="placar" aria-label="Placar de hoje" hidden></div><button class="ico-btn" id="retro-btn" aria-label="Retrospectiva do dia" title="Retrospectiva do dia"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.8l1.8 3.9 4.2.5-3.1 2.9.8 4.2L8 11.2l-3.7 2.1.8-4.2L2 6.2l4.2-.5z"/></svg></button><button class="ico-btn" id="lt-btn" aria-label="Linha do tempo de hoje" title="Linha do tempo de hoje"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 4h7M5 8h9M2 12h5"/></svg></button><button class="ico-btn" id="tv-btn" aria-label="Modo TV" title="Modo TV: o time em tela cheia, para um segundo monitor"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="9" rx="1.5"/><path d="M5.5 14h5"/></svg></button>
           </header>
     <div class="area">
       <section class="painel" aria-label="Agente aberto" data-vista="conversa">
@@ -460,6 +500,8 @@ html[data-lado="fecha"]::view-transition-new(lado),html[data-lado="abre"]::view-
 <dialog class="busca" id="busca" aria-label="Buscar em todas as conversas"><input id="q" autocomplete="off" placeholder="Buscar em todas as conversas" aria-controls="achados"><div class="achados" id="achados" role="listbox"></div><p class="dica">Setas escolhem, Enter abre a mesa na mensagem, Esc fecha.</p></dialog>
 
 <dialog class="rx" id="raiox" aria-labelledby="rx-titulo"></dialog>
+<dialog class="tv" id="tv" aria-label="Modo TV"></dialog>
+<dialog class="rx retro" id="retro" aria-labelledby="retro-titulo"></dialog>
 <dialog class="rx lt" id="linha" aria-labelledby="lt-titulo"></dialog>
 <dialog class="rx rp" id="replay" aria-labelledby="rp-titulo"></dialog>
 
@@ -611,6 +653,7 @@ function desenhaTorre(){ // lista do time, resumo e placar
   mostraPlacar(PLACAR || placarDemo());
   $('resumo').innerHTML=`${n('trabalhando')} trabalhando${p?`, ${p} pronto${p>1?'s':''}`:''}${w?`, <b>${w} esperando você</b>`:''}, ${n('livre')} livres`;
   if(sel){ const s=$('selo'); s.dataset.estado=sel.vista||sel.estado; s.textContent=SELO_TXT[s.dataset.estado]; desenhaCtx(sel); desenhaCache(); }
+  if($('tv').open) desenhaTV();
 }
 
 // ===== código, com comentário na linha que vai direto para o agente =====
@@ -927,6 +970,49 @@ async function abreRaiox(){ const a=sel, dlg=$('raiox'); if(!a||dlg.open) return
   if(!r?.instrucoes){ aviso('Não consegui ler a configuração deste agente. Reinicie o servidor do Doorman se ele é de antes desta versão.','Raio-X indisponível'); return; }
   dlg.innerHTML=htmlRaiox(a,r); dlg.showModal(); dlg.scrollTop=0; }
 $('rx-btn').onclick=abreRaiox;
+
+// ===== modo TV: o time em tela cheia, quem precisa de você primeiro =====
+const ORDEM_TV={esperando:0,pronto:1,trabalhando:2,livre:3};
+function fazDe(a,v){ return v==='trabalhando'?agora(a)||'Pensando':v==='esperando'?'Precisa da sua resposta':v==='pronto'?'Terminou, confira a resposta':a.ultimo?`Parado ${ha(Date.now()-a.ultimo)}`:'Sem atividade ainda'; }
+function desenhaTV(){ const dlg=$('tv'), n=(e)=>AGENTES.filter(a=>a.vista===e).length, w=n('esperando');
+  const cards=[...AGENTES].sort((p,q)=>ORDEM_TV[p.vista||p.estado]-ORDEM_TV[q.vista||q.estado]).map(a=>{ const v=a.vista||a.estado, c=ctxInfo(a);
+    return `<div class="tv-card" data-estado="${v}" style="--c:${marca(a.nome).cor}">${avatar(a.nome)}<b><span>${esc(a.nome)}</span><span class="pilula">${v==='esperando'?'Esperando':SELO_TXT[v]}</span></b><span class="faz">${esc(fazDe(a,v))}</span><div class="base">${pulso(a.atividade)||'<span></span>'}<span class="pc">${c?`contexto ${c.pct}%`:''}</span></div></div>`; }).join('');
+  const html=`<div class="tv-topo"><div><h2>${w?`${w} ${w>1?'agentes esperando':'agente esperando'} você`:'Time'}</h2><p>${n('trabalhando')} trabalhando, ${n('pronto')} prontos, ${n('livre')} livres</p></div><span class="tv-hora" id="tv-hora"></span><form method="dialog"><button class="ico-btn" aria-label="Sair do modo TV" title="Sair (Esc)"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></form></div><div class="tv-grade">${cards}</div>`;
+  if(dlg.dataset.html!==html){ dlg.dataset.html=html; dlg.innerHTML=html; } relogioTV(); }
+function relogioTV(){ const h=$('tv-hora'); if(h) h.textContent=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }
+setInterval(()=>{ if($('tv').open) relogioTV(); },1000);
+$('tv-btn').onclick=()=>{ const dlg=$('tv'); dlg.dataset.html=''; desenhaTV(); dlg.showModal(); dlg.requestFullscreen?.().catch(()=>{}); };
+$('tv').addEventListener('close',()=>{ if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); });
+document.addEventListener('fullscreenchange',()=>{ if(!document.fullscreenElement && $('tv').open) $('tv').close(); });
+
+// ===== retrospectiva do dia: o resumo do que o time fez hoje =====
+async function abreRetro(){ const dlg=$('retro'); if(dlg.open) return; let d=null;
+  if(REAL){ try{ const r=await fetch('/api/linha',{cache:'no-store'}); if(r.ok) d=await r.json(); }catch{} } else d=linhaDemo();
+  if(!d){ aviso('Não consegui montar a retrospectiva. Reinicie o servidor do Doorman se ele é de antes desta versão.','Retrospectiva indisponível'); return; }
+  const ags=d.agentes.map(a=>{ const segs=trechos(a.min); return {...a,segs,trab:segs.reduce((t,[x,y])=>t+y-x,0),esperou:trechos(a.esp,1).reduce((t,[x,y])=>t+y-x,0)}; }).filter(a=>a.trab||a.ped.length).sort((p,q)=>q.trab-p.trab);
+  const p=PLACAR||placarDemo(), trab=ags.reduce((t,a)=>t+a.trab,0), peds=ags.flatMap(a=>a.ped).sort((x,y)=>x-y), esperou=ags.reduce((t,a)=>t+a.esperou,0);
+  const ocup=new Map(); for(const a of ags) for(const [x,y] of a.segs) for(let m=x;m<y;m++) ocup.set(m,(ocup.get(m)||0)+1);
+  let pico=null; for(const [m,c] of ocup) if(!pico||c>pico.c) pico={m,c};
+  let longo=null; for(const a of ags) for(const [x,y] of a.segs) if(!longo||y-x>longo.y-longo.x) longo={a,x,y};
+  const horas=[]; if(ocup.size){ const ms=[...ocup.keys()]; for(let h=Math.floor(Math.min(...ms)/60); h<=Math.floor(Math.max(...ms)/60); h++) horas.push(h); }
+  const porHora=horas.map(h=>ags.map(a=>({a,v:a.segs.reduce((t,[x,y])=>t+Math.max(0,Math.min(y,h*60+60)-Math.max(x,h*60)),0)})));
+  const maxH=Math.max(1,...porHora.map(l=>l.reduce((t,o)=>t+o.v,0)));
+  const quem=(a,extra)=>`<span class="quem">${avatar(a.nome)}<span>${esc(a.nome)}${extra?`, ${extra}`:''}</span></span>`;
+  const dia=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+  let h=`<header><div><h2 id="retro-titulo">Seu dia com o time</h2><p>${dia[0].toUpperCase()+dia.slice(1)}${p.demo?', com dados de exemplo':''}</p></div><form method="dialog"><button class="ico-btn" aria-label="Fechar"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></form></header>`;
+  if(!ags.length){ dlg.innerHTML=h+'<section><p class="nota">Nenhuma atividade hoje ainda.</p></section>'; return dlg.showModal(); }
+  h+=`<section><div class="retro-nums"><div><b>${dur(trab)}</b><span>de agentes trabalhando</span></div><div><b>${peds.length}</b><span>${peds.length===1?'pedido seu':'pedidos seus'}</span></div><div><b>${p.arquivos}</b><span>${p.arquivos===1?'arquivo editado':'arquivos editados'}</span></div><div><b>${p.comandos}</b><span>${p.comandos===1?'comando rodado':'comandos rodados'}</span></div></div></section>`;
+  h+=`<section><ul class="destaques"><li><span>Quem mais trabalhou</span>${quem(ags[0],dur(ags[0].trab))}</li>`
+    +(longo?`<li><span>Maior trecho sem parar</span>${quem(longo.a,`${dur(longo.y-longo.x)}, de ${hm(longo.x)} a ${hm(longo.y)}`)}</li>`:'')
+    +(pico&&pico.c>1?`<li><span>Mais gente ao mesmo tempo</span><span>${pico.c} agentes às ${hm(pico.m)}</span></li>`:'')
+    +(peds.length?`<li><span>Seus pedidos</span><span>o primeiro às ${hm(peds[0])}, o último às ${hm(peds.at(-1))}</span></li>`:'')
+    +(esperou?`<li><span>Esperaram você</span><span>${dur(esperou)} somando todos os agentes</span></li>`:'')+'</ul></section>';
+  if(horas.length) h+=`<section><div class="t"><h3>Hora a hora</h3><span>minutos de trabalho de cada agente, na cor dele</span></div><div class="horas" role="img" aria-label="Minutos de trabalho por hora">${porHora.map((l,k)=>`<div title="${horas[k]}h: ${l.filter(o=>o.v).map(o=>`${o.a.nome} ${o.v} min`).join(', ')||'sem atividade'}">${l.filter(o=>o.v).reverse().map(o=>`<i style="--c:${marca(o.a.nome).cor};height:${(o.v/maxH*100).toFixed(2)}%"></i>`).join('')}</div>`).join('')}</div><div class="horas-eixo" aria-hidden="true">${horas.map(x=>`<span>${x}h</span>`).join('')}</div>
+    <div class="acoes"><button class="btn" id="retro-copia">Copiar resumo</button></div></section>`;
+  dlg.innerHTML=h; dlg.showModal();
+  const texto=`Meu dia com o time (${dia}): ${dur(trab)} de agentes trabalhando, ${peds.length} pedidos, ${p.arquivos} arquivos editados e ${p.comandos} comandos. Quem mais trabalhou: ${ags[0].nome} (${dur(ags[0].trab)}).${longo?` Maior trecho sem parar: ${longo.a.nome}, ${dur(longo.y-longo.x)}.`:''}${esperou?` Agentes esperaram por mim ${dur(esperou)}.`:''}`;
+  $('retro-copia')?.addEventListener('click',(e)=>{ navigator.clipboard?.writeText(texto).then(()=>{ e.target.textContent='Copiado'; setTimeout(()=>e.target.textContent='Copiar resumo',1500); }).catch(()=>{}); }); }
+$('retro-btn').onclick=abreRetro;
 
 // ===== linha do tempo de hoje: quando cada agente trabalhou, quando esperou você e quando você pediu =====
 const hm=(m)=>`${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;

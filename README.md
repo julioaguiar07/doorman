@@ -114,6 +114,14 @@ The lines icon at the top right opens one lane per agent across the day: when it
 
 Working time comes from the conversation files, so it covers the whole day even for conversations that started before Doorman. Waiting time is only recorded while Doorman is open.
 
+### TV mode
+
+The screen icon at the top right puts the team on full screen, made for a second monitor or a TV across the room: one large card per agent with its mark, state, current action, activity of the last hour and context, agents that need you first (with an amber frame) and a big clock. The title says how many agents are waiting for you. It updates live; **Esc** leaves.
+
+### Day retrospective
+
+The star icon opens a summary of the day: hours of agent work, your prompts, files edited and commands run, who worked the most, the longest unbroken stretch, the moment with the most agents working at once, your first and last prompt, how long agents waited for you and an hour-by-hour chart stacked by agent colour. **Copy summary** puts it on the clipboard as one paragraph.
+
 ### Session replay
 
 The rewind icon in the agent header replays the conversation step by step: your prompts, the replies, every command and every edit as a diff with syntax highlighting. The list on the left jumps to any step, the slider scrubs through it (with marks for your prompts and edits), and **play** walks through it at 1×, 2×, 4× or 8×. Arrow keys move one step and space plays or pauses. It opens at your latest prompt, or at the moment you clicked in the timeline.
@@ -215,6 +223,7 @@ doorman/
 - [x] Context usage per agent.
 - [x] Cache timer, today's spend per agent and the agent X-ray.
 - [x] Today's timeline and session replay.
+- [x] TV mode and day retrospective.
 - [ ] Desktop notification and a counter in the window title when an agent finishes or needs you.
 - [ ] Jump to the next agent waiting for you (Alt+↓) and approve with the keyboard.
 - [ ] Review everything an agent changed in its folder before letting it commit.
