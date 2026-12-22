@@ -724,9 +724,11 @@ function desenhaCodigo(digitando){
   if(!ls){ f.dataset.chave=''; f.dataset.lugar=''; bar.hidden=true; $('novidade').hidden=true; f.innerHTML=`<div class="vazio">Nenhum arquivo aberto ainda. Quando o agente ler, editar ou rodar algo, aparece aqui.</div>`; f.style.display='flex'; return; }
   f.style.display='block'; let n=0;
   const term=a.aba==='Terminal', podeComentar=!term, com=comentando&&comentando.id===a.id&&comentando.aba===a.aba?comentando.j:-1;
-  const lugar=a.id+'|'+a.aba, sig=assina(ls), chave=lugar+'|'+sig+'|'+com+'|'+(digitando??'');
+  const an=DIGITA&&DIGITA.id===a.id&&DIGITA.aba===a.aba&&!term?DIGITA:null; if(an) digitando=an.ordem[an.k]; // edição chegando: as linhas novas aparecem sendo digitadas
+  const lugar=a.id+'|'+a.aba, sig=assina(ls), chave=lugar+'|'+sig+'|'+com+'|'+(digitando??'')+(an?`|${an.k}:${an.c}`:'');
   if(f.dataset.chave===chave) return; // nada mudou nesta aba: mantém tudo como está
-  const html=ls.map((l,j)=>{ const termo=TERM.test(l.tipo); if(l.tipo!=='del'&&!termo)n++; const num=l.n??n;
+  const html=ls.map((l,j)=>{ const pa=an?an.ordem.indexOf(j):-1; if(pa>an?.k) return ''; if(pa>=0&&pa===an.k) l={...l,txt:l.txt.slice(0,an.c)};
+    const termo=TERM.test(l.tipo); if(l.tipo!=='del'&&!termo)n++; const num=l.n??n;
     const no=l.tipo==='cmd'?'$':termo?'':l.tipo==='del'?'−':l.tipo==='add'?num+' +':num;
     const botao=podeComentar&&l.tipo!=='del'?`<button class="comenta" data-j="${j}" data-no="${num}" aria-label="Comentar a linha ${num}">+</button>`:'';
     let h=`<div class="ln ${l.tipo}">${botao}<span class="no">${no}</span><span>${/^cmd/.test(l.tipo)||!termo?realca(l.txt):esc(l.txt)}${digitando===j?'<span class="cursor"></span>':''}</span></div>`;
@@ -748,7 +750,7 @@ function desenhaCodigo(digitando){
     if(term&&noFim){ f.scrollTop=f.scrollHeight; return; }
     f.scrollTop=rolagem;
     const foraDaVista=mexeu&&(alvo(mexeu)+80<f.scrollTop||alvo(mexeu)+80>f.scrollTop+f.clientHeight);
-    if(mudou&&digitando===undefined&&(term||foraDaVista)) novidade(term?'Linhas novas no Terminal':'Este arquivo mudou, ver a alteração');
+    if(mudou&&(digitando===undefined||an)&&(term||foraDaVista)) novidade(term?'Linhas novas no Terminal':'Este arquivo mudou, ver a alteração');
     return;
   }
   $('novidade').hidden=true;
@@ -756,6 +758,16 @@ function desenhaCodigo(digitando){
   f.scrollTop = salvo!=null ? salvo : term ? f.scrollHeight : mexeu?alvo(mexeu):0; // primeira vez: terminal no fim, arquivo no trecho editado
 }
 const ICO={muda:'<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 2v8M4.5 6.5L8 10l3.5-3.5M3 13.5h10"/></svg>',quebra:'<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2.5 4h11M2.5 8h9a2 2 0 010 4H8M9.5 10.5L8 12l1.5 1.5M2.5 12h3"/></svg>',fim:'<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 2.5v9M4.5 8L8 11.5 11.5 8M3 13.5h10"/></svg>',copia:'<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="5" width="8.5" height="8.5" rx="1.5"/><path d="M10.5 5V3.5A1 1 0 009.5 2.5h-6a1 1 0 00-1 1v6a1 1 0 001 1H5"/></svg>',ok:'<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg>'};
+// no modo real a edição chega pronta; quem está vendo o arquivo assiste às linhas novas sendo digitadas (no máximo ~1,5 s)
+let DIGITA=null; // {id, aba, ordem:[índices das linhas novas], k, c}
+async function digita(id,aba,ordem){ if(QUIETO.matches) return;
+  const me={id,aba,ordem,k:0,c:0}, linha=()=>AGENTES.find(x=>x.id===id)?.linhas[aba]?.[ordem[me.k]]?.txt;
+  const total=ordem.reduce((t,j)=>t+(AGENTES.find(x=>x.id===id)?.linhas[aba]?.[j]?.txt.length||0),0), passo=Math.max(2,Math.ceil(total/55));
+  DIGITA=me;
+  while(DIGITA===me && me.k<ordem.length){ const txt=linha(); if(txt==null) break;
+    me.c+=passo; if(me.c>txt.length){ me.k++; me.c=0; }
+    if(sel?.id===id) desenhaCodigo(); await dorme(26); }
+  if(DIGITA===me){ DIGITA=null; if(sel?.id===id) desenhaCodigo(); } }
 function novidade(txt){ const b=$('novidade'); b.textContent=txt; b.hidden=false; }
 function vaiParaMudanca(proxima){ // pula para o próximo trecho alterado
   const f=$('fonte'), blocos=[...f.querySelectorAll('.ln.add,.ln.del')].filter(el=>!/\b(add|del)\b/.test(el.previousElementSibling?.className||''));
@@ -947,7 +959,11 @@ async function atualiza(){
     if(v){ n.escolheu=v.escolheu; n.novas=v.novas||new Set();
       if(v.aba && n.linhas[v.aba] && (v.id===sel?.id || v.escolheu)) n.aba=v.aba;
       for(const k in n.sigs) if(k!==n.aba && v.sigs?.[k]!==n.sigs[k]) n.novas.add(k);
-      n.novas.delete(n.aba); for(const k of n.novas) if(!n.linhas[k]) n.novas.delete(k); }
+      n.novas.delete(n.aba); for(const k of n.novas) if(!n.linhas[k]) n.novas.delete(k);
+      if(n.id===sel?.id && n.aba===v.aba && n.aba!=='Terminal' && v.sigs?.[n.aba]!==n.sigs[n.aba]){ // linhas acrescentadas que não estavam lá
+        const tinha=new Map(); for(const l of v.linhas[n.aba]||[]) if(l.tipo==='add') tinha.set(l.txt,(tinha.get(l.txt)||0)+1);
+        const ordem=[]; n.linhas[n.aba].forEach((l,j)=>{ if(l.tipo!=='add') return; const q=tinha.get(l.txt); if(q) tinha.set(l.txt,q-1); else ordem.push(j); });
+        if(ordem.length) queueMicrotask(()=>digita(n.id,n.aba,ordem)); } }
     AGENTES.push(n); }
   const novos=AGENTES.map(a=>a.id).join('|');
   sel=AGENTES.find(a=>a.id===sel?.id) || AGENTES[0];
