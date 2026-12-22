@@ -104,7 +104,17 @@ Without it, Doorman guesses: 1M when the model id asks for `[1m]`, 400k once a s
 
 - A one-line team summary ("4 working, 1 done, 2 waiting for you, 1 idle").
 - **Today's scoreboard:** prompts you sent, commands run and files edited today, across all terminals, counting everything the server has seen since it started, including terminals already closed.
-- In the agent header, the **context meter** with the exact count on hover ("333k of 1M tokens").
+- In the agent header, the **context meter** with the exact count on hover ("333k of 1M tokens"). It drops right after a `/compact`, without waiting for the next reply.
+- Next to it, the **cache timer** ("Cache 42 min", then "Cache frio"). Every model call refreshes the conversation's prompt cache for 5 minutes or 1 hour (Doorman reads which one from the usage data). While it is warm, each new message rereads the whole context at a tenth of the price; once it goes cold, the next message pays full price to write it again. It turns amber in the last 2 minutes, so you know when to batch your next request instead of sending it later.
+
+### Agent X-ray
+
+The pulse icon in the agent header opens the **X-ray**: what Claude Code loads into that agent and what it cost today. These are things that are otherwise spread over a dozen files or only visible as text in `/context`.
+
+- **Context breakdown:** a stacked bar with instructions and memory, the skills list, and everything else (system prompt, tools and conversation), plus free space. Instructions and skills are estimated from file sizes (about 4 characters per token); `/context` in the terminal has the exact split.
+- **Today's spend:** tokens read from cache, written to cache, fresh input and output, number of calls, and the cache state. A ranking shows each agent's share of the team's spend today, weighted by API prices (output 5× input, cache write 1.25× to 2×, cache read 0.1×). Subagents are not counted.
+- **Instructions loaded:** every `CLAUDE.md` (yours, the project's and each folder above it, plus `CLAUDE.local.md`) and every file they pull in with `@imports`, largest first, with their size. The usual answer to "why is my context already full when I start?"
+- **Skills and commands** by origin, **MCP servers** (names only, never their settings) and **hooks**, with the moment each one runs in plain words ("after every tool", "on every prompt you send") and its command.
 
 ### Search every conversation (Ctrl+K)
 
@@ -148,7 +158,8 @@ Below 1100 px wide (a split screen, a laptop with the window side by side) the r
 
 - **Who's open:** while a terminal is open, Claude Code keeps `~/.claude/sessions/<pid>.json` with the folder and status (busy, idle, waiting). Each becomes an agent.
 - **What it's doing:** every 1.5 s the server reads only what was appended to the conversation in `~/.claude/projects/<folder>/<session>.jsonl` and turns it into steps, code and replies. Code comes from the file on disk, around the edited region.
-- **Context:** taken from the token usage Claude Code records on each model call (input plus cache read and cache write), the same number that decides when a session gets compacted.
+- **Context, spend and cache:** taken from the token usage Claude Code records on each model call (input plus cache read and cache write), the same number that decides when a session gets compacted. Spend adds up today's calls (each reply appears several times in the file, so it is counted once by message id); the cache timer is the last call plus the cache lifetime that call used.
+- **X-ray:** read on demand from the agent's folder, your `~/.claude` folder, enabled plugins and `~/.claude.json` (only MCP server names are taken from it). It only looks at folders of open sessions.
 - **Messages and approvals** follow the protocol of the [Habblaud](https://github.com/marmottajr/habblaud) plugins, which also inspired reading sessions this way.
 
 ## Privacy and security
@@ -189,6 +200,7 @@ doorman/
 - [x] Comment on a code line and send it to the agent.
 - [x] Attachments and pasted images.
 - [x] Context usage per agent.
+- [x] Cache timer, today's spend per agent and the agent X-ray.
 - [ ] Desktop notification and a counter in the window title when an agent finishes or needs you.
 - [ ] Jump to the next agent waiting for you (Alt+↓) and approve with the keyboard.
 - [ ] Review everything an agent changed in its folder before letting it commit.

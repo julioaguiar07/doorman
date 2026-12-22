@@ -95,7 +95,7 @@ export function linhasEdicao(texto, antes, depois) {
 // ---------- uma sessão: lê a conversa aos poucos e mantém o andar ----------
 const sessoes = new Map(); // sessionId -> estado
 export function novaSessao(id) {
-  return { id, arq: null, pos: 0, resto: '', fio: [], abas: new Map(), aba: null, versao: 0, mais: 0, menos: 0, subs: new Map(), ferr: new Map(), term: [], rodando: new Map(), contexto: 0, ctxMax: 0, modelo: '' };
+  return { id, arq: null, pos: 0, resto: '', fio: [], abas: new Map(), aba: null, versao: 0, mais: 0, menos: 0, subs: new Map(), ferr: new Map(), term: [], rodando: new Map(), contexto: 0, ctxMax: 0, modelo: '', vistas: new Set(), gasto: null, ultima: 0, ttl: 0 };
 }
 function abre(s, caminho, linhas) {
   s.abas.delete(caminho); s.abas.set(caminho, linhas);
@@ -175,6 +175,17 @@ function conta(s, d, tipo, valor) {
   if (s.hoje?.dia !== hojeDia()) s.hoje = { dia: hojeDia(), pedidos: 0, comandos: 0, arquivos: new Set() };
   if (tipo === 'arquivo') s.hoje.arquivos.add(valor); else s.hoje[tipo]++;
 }
+// gasto do dia e cache: cada chamada ao modelo renova o cache da conversa por 5 min ou 1 h (o uso diz qual)
+function gastou(s, d, u) {
+  s.vistas.add(d.message.id);
+  const quando = Date.parse(d.timestamp) || 0, cc = u.cache_creation || {};
+  if (quando > s.ultima) { s.ultima = quando; s.ttl = cc.ephemeral_1h_input_tokens ? 3_600_000 : cc.ephemeral_5m_input_tokens ? 300_000 : s.ttl || 300_000; }
+  if (!d.timestamp || new Date(d.timestamp).toLocaleDateString('sv') !== hojeDia()) return;
+  if (s.gasto?.dia !== hojeDia()) s.gasto = { dia: hojeDia(), entrada: 0, gravou5: 0, gravou1h: 0, leu: 0, saida: 0, chamadas: 0 };
+  const g = s.gasto, grav = u.cache_creation_input_tokens || 0, h1 = cc.ephemeral_1h_input_tokens || 0;
+  g.entrada += u.input_tokens || 0; g.leu += u.cache_read_input_tokens || 0; g.saida += u.output_tokens || 0; g.chamadas++;
+  g.gravou1h += h1; g.gravou5 += grav - h1;
+}
 export function linha(s, d) {
   if (d.isSidechain || d.isMeta || d.isCompactSummary) return;
   // depois do /compact o tamanho novo só viria na próxima resposta; o marcador já traz o valor
@@ -195,6 +206,7 @@ export function linha(s, d) {
     // contexto em uso = tudo o que entrou na última chamada ao modelo (entrada + cache lido + cache gravado)
     const u = d.message?.usage;
     if (u) { s.contexto = (u.input_tokens || 0) + (u.cache_read_input_tokens || 0) + (u.cache_creation_input_tokens || 0); s.modelo = d.message.model || s.modelo; s.ctxMax = Math.max(s.ctxMax || 0, s.contexto); }
+    if (u && !s.vistas.has(d.message.id)) gastou(s, d, u); // a mesma resposta vem em várias linhas, com o mesmo uso
     for (const b of c) {
       if (b.type === 'text' && b.text?.trim()) poe(s, { t: 'texto', v: md(b.text) });
       else if (b.type === 'tool_use') {
@@ -276,6 +288,7 @@ function estado() {
       linhas: Object.fromEntries(s.abas), aba: s.aba, versao: s.versao, mais: s.mais, menos: s.menos,
       subs: [...s.subs.values()], fio, plugin: temPlugin(sess.sessionId),
       contexto: s.contexto ? { usado: s.contexto, janela: janela(s) } : null,
+      gasto: s.gasto?.dia === hojeDia() ? s.gasto : null, cache: s.ultima ? { ate: s.ultima + s.ttl, ttl: s.ttl } : null,
     };
   };
   for (const cfg of config) {
@@ -313,15 +326,75 @@ let cacheCmd = { quando: 0, dados: [] };
 function comandosGerais() { // usuário + plugins ativos; relido no máximo a cada 30 s
   if (Date.now() - cacheCmd.quando < 30_000) return cacheCmd.dados;
   const out = comandosDe(CLAUDE, 'sua');
-  let ativos = {}; try { ativos = JSON.parse(ler(join(CLAUDE, 'settings.json')) || '{}').enabledPlugins || {}; } catch {}
-  for (const [chave, on] of Object.entries(ativos)) {
-    if (!on) continue; const [plugin, mercado] = chave.split('@');
-    const base = join(CLAUDE, 'plugins', 'cache', mercado || '', plugin);
-    const versoes = lista(base).filter((d) => d.isDirectory()).map((d) => d.name).sort((a, b) => statSync(join(base, b)).mtimeMs - statSync(join(base, a)).mtimeMs);
-    if (versoes[0]) out.push(...comandosDe(join(base, versoes[0]), 'plugin ' + plugin, plugin + ':'));
-  }
+  for (const p of pluginsAtivos()) out.push(...comandosDe(p.pasta, 'plugin ' + p.nome, p.nome + ':'));
   cacheCmd = { quando: Date.now(), dados: out };
   return out;
+}
+
+// ---------- raio-X de um agente: o que o Claude Code carrega nele (só nomes e tamanhos; nada de segredo) ----------
+const tokens = (txt) => Math.round(txt.length / 4); // shortcut: ~4 caracteres por token, basta para comparar
+function instrucoes(cwd) { // CLAUDE.md do usuário e de cada pasta acima, com os @imports (até 4 níveis)
+  const achados = [], vistos = new Set();
+  const segue = (arq, de, nivel) => {
+    const k = resolve(arq).toLowerCase(); if (vistos.has(k)) return; const txt = ler(arq); if (!txt) return;
+    vistos.add(k); achados.push({ caminho: arq, tokens: tokens(txt), de });
+    if (nivel >= 4) return;
+    for (const m of txt.replace(/```[\s\S]*?```/g, '').matchAll(/(?:^|\s)@((?:~[\\/]|[A-Za-z]:[\\/]|\.{0,2}[\\/]?)[^\s`]+\.\w+)/g)) {
+      const alvo = m[1].startsWith('~') ? join(homedir(), m[1].slice(2)) : resolve(dirname(arq), m[1]);
+      segue(alvo, basename(arq), nivel + 1);
+    }
+  };
+  segue(join(CLAUDE, 'CLAUDE.md'), 'sua pasta', 0);
+  const pastas = []; for (let d = resolve(cwd); ; d = dirname(d)) { pastas.unshift(d); if (dirname(d) === d) break; }
+  for (const d of pastas) for (const n of ['CLAUDE.md', join('.claude', 'CLAUDE.md'), 'CLAUDE.local.md']) segue(join(d, n), 'pasta do projeto', 0);
+  return achados;
+}
+function pluginsAtivos() { // [{nome, pasta}] da versão mais nova de cada plugin ligado
+  let ativos = {}; try { ativos = JSON.parse(ler(join(CLAUDE, 'settings.json')) || '{}').enabledPlugins || {}; } catch {}
+  return Object.entries(ativos).filter(([, on]) => on).map(([chave]) => {
+    const [plugin, mercado] = chave.split('@'), base = join(CLAUDE, 'plugins', 'cache', mercado || '', plugin);
+    const v = lista(base).filter((d) => d.isDirectory()).map((d) => d.name).sort((a, b) => statSync(join(base, b)).mtimeMs - statSync(join(base, a)).mtimeMs)[0];
+    return v && { nome: plugin, pasta: join(base, v) };
+  }).filter(Boolean);
+}
+const lerJson = (p) => { try { return JSON.parse(ler(p) || 'null'); } catch { return null; } };
+function mcps(cwd, plugins) {
+  const out = [], poe = (obj, origem) => { for (const nome of Object.keys(obj || {})) out.push({ nome, origem }); };
+  const conf = lerJson(join(homedir(), '.claude.json')) || {};
+  poe(conf.mcpServers, 'sua');
+  for (const [k, v] of Object.entries(conf.projects || {})) if (chavePasta(k) === chavePasta(cwd)) poe(v.mcpServers, 'deste projeto');
+  poe(lerJson(join(cwd, '.mcp.json'))?.mcpServers, 'projeto (.mcp.json)');
+  for (const p of plugins) { const m = lerJson(join(p.pasta, '.mcp.json')); poe(m?.mcpServers || m, 'plugin ' + p.nome); }
+  return out;
+}
+function hooks(cwd, plugins) {
+  const out = [], le = (obj, origem) => {
+    for (const [evento, regras] of Object.entries(obj?.hooks || {})) for (const r of [].concat(regras)) for (const h of r?.hooks || [])
+      out.push({ evento, quando: r.matcher || '', origem, comando: curto(String(h.command || h.prompt || h.type || ''), 120) });
+  };
+  le(lerJson(join(CLAUDE, 'settings.json')), 'sua');
+  le(lerJson(join(cwd, '.claude', 'settings.json')), 'projeto');
+  le(lerJson(join(cwd, '.claude', 'settings.local.json')), 'projeto (local)');
+  for (const p of plugins) { // hooks/hooks.json, ou o que o plugin.json apontar (arquivo, lista de arquivos ou os hooks direto)
+    const h = lerJson(join(p.pasta, '.claude-plugin', 'plugin.json'))?.hooks;
+    if (h && typeof h === 'object' && !Array.isArray(h)) le({ hooks: h.hooks || h }, 'plugin ' + p.nome);
+    else for (const a of h ? [].concat(h) : ['hooks/hooks.json']) le(lerJson(join(p.pasta, a)), 'plugin ' + p.nome);
+  }
+  return out;
+}
+function raiox(sess) {
+  const s = sessoes.get(sess.sessionId), plugins = pluginsAtivos();
+  const memoria = join(pastaProjeto(sess.cwd), 'memory');
+  const indice = ler(join(memoria, 'MEMORY.md')).split('\n').slice(0, 200).join('\n'); // o Claude Code carrega as 200 primeiras linhas
+  const skills = [...comandosDe(join(sess.cwd, '.claude'), 'projeto'), ...comandosGerais()];
+  const porOrigem = {}; for (const c of skills) porOrigem[c.origem] = (porOrigem[c.origem] || 0) + 1;
+  return {
+    instrucoes: instrucoes(sess.cwd),
+    memoria: { tokens: tokens(indice), arquivos: lista(memoria).filter((d) => d.isFile() && d.name.endsWith('.md')).length },
+    skills: { total: skills.length, tokens: tokens(skills.map((c) => c.nome + c.desc).join(' ')), porOrigem },
+    mcps: mcps(sess.cwd, plugins), hooks: hooks(sess.cwd, plugins),
+    contexto: s?.contexto ? { usado: s.contexto, janela: janela(s) } : null, modelo: s?.modelo || '',
+  };
 }
 
 // ---------- HTTP ----------
@@ -341,6 +414,10 @@ export const servidor = createServer(async (req, res) => {
     const pasta = url.searchParams.get('pasta') || '';
     const doProjeto = pasta && abertas().some((v) => chavePasta(v.cwd) === chavePasta(pasta)) ? comandosDe(join(pasta, '.claude'), 'projeto') : [];
     return json(res, 200, { comandos: [...doProjeto, ...comandosGerais()] });
+  }
+  if (p === '/api/raiox') { // ?id=<sessão aberta>: só olha pastas de sessões abertas
+    const sess = abertas().find((v) => v.sessionId === url.searchParams.get('id'));
+    return sess ? json(res, 200, raiox(sess)) : json(res, 404, {});
   }
   if (p === '/api/estado') { paginaVista = Date.now(); return json(res, 200, estado()); }
 

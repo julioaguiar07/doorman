@@ -152,6 +152,11 @@ html[data-lado="fecha"]::view-transition-new(lado),html[data-lado="abre"]::view-
 .lista .ctxbar{grid-column:2;height:3px;margin-top:5px;border-radius:2px;background:var(--veu-3);overflow:hidden;transition:opacity .2s}
 .lista .ctxbar i{display:block;height:100%;width:100%;transform-origin:left;background:var(--alu-4)}
 .recolhida .lista .ctxbar{opacity:0}
+.cache{flex:none;font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums;white-space:nowrap;cursor:help}
+.cache[data-nivel="fim"]{color:var(--warn-text);font-weight:600}
+.ico-btn{flex:none;width:30px;height:30px;padding:0;display:grid;place-items:center;border:0;border-radius:8px;background:none;color:var(--ink-3);transition:background-color var(--dur),color var(--dur)}
+.ico-btn:hover{background:var(--veu-2);color:var(--ink)}
+.ico-btn:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .selo{flex:none;font-size:12px;font-weight:600;padding:3px 10px;border-radius:12px;background:var(--accent-soft);color:var(--accent)}
 .selo[data-estado="esperando"]{background:var(--warn-soft);color:var(--warn-text)}
 .selo[data-estado="pronto"]{background:var(--ok-soft);color:var(--ok-text)}
@@ -280,6 +285,46 @@ html[data-lado="fecha"]::view-transition-new(lado),html[data-lado="abre"]::view-
 .achado mark{background:var(--warn-soft);color:var(--ink);border-radius:2px}
 .achado[aria-selected="true"],.achado:hover{background:var(--surface-2)}
 .achado:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.rx{width:min(760px,94vw);max-height:88vh;margin:6vh auto auto;padding:0;border:0;border-radius:14px;background:var(--surface);color:var(--ink);box-shadow:0 24px 64px var(--veu-5),0 0 0 1px var(--line);overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line-2) transparent}
+.rx::backdrop{background:var(--veu-5)}
+.rx>header{position:sticky;top:0;z-index:1;display:flex;align-items:flex-start;gap:12px;padding:18px 22px 14px;background:var(--surface);border-bottom:1px solid var(--line)}
+.rx>header>div{flex:1;min-width:0}
+.rx h2{margin:0;font:600 17px/1.3 var(--display);overflow-wrap:break-word}
+.rx header p{margin:3px 0 0;font-size:12px;color:var(--ink-3);overflow-wrap:anywhere}
+.rx section{padding:16px 22px;border-bottom:1px solid var(--line)}
+.rx section:last-child{border-bottom:0}
+.rx .t{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin:0 0 10px}
+.rx h3{margin:0;font:600 14px/1.3 var(--display)}
+.rx .t>span{font-size:12px;color:var(--ink-3)}
+.rx h4{margin:16px 0 8px;font-size:12px;font-weight:600;color:var(--ink-2)}
+.rx .nota{margin:8px 0 0;font-size:12px;line-height:1.5;color:var(--ink-3)}
+.pilha{display:flex;height:16px;border-radius:8px;overflow:hidden;background:var(--line)}
+.pilha i{display:block;height:100%;min-width:2px}
+.p-ins{--cor:var(--accent)}.p-sk{--cor:var(--sub)}.p-rs{--cor:var(--ink-3)}.p-livre{--cor:var(--line)}
+.pilha i{background:var(--cor)}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;margin:10px 0 0;font-size:12px;color:var(--ink-2)}
+.leg span{display:flex;align-items:center;gap:6px}
+.leg span::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--cor)}
+.leg b,.tipos b,.rx .n,.ranking .pc{font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink)}
+.tipos{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.tipos>span{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:9px;background:var(--surface-2);font-size:12px;color:var(--ink-3)}
+.tipos b{font-size:16px}
+.ranking,.arqs{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.ranking>span,.arqs li{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,2fr) 56px;gap:10px;align-items:center;font-size:12px;color:var(--ink-2)}
+.arqs li{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) 56px}
+.ranking b,.arqs b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.arqs li>span:not(.tr){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink-3)}
+.ranking .eu b{font-weight:700;color:var(--ink)}
+.tr{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.tr i{display:block;height:100%;width:100%;transform-origin:left;background:var(--ink-3)}
+.ranking .eu .tr i,.arqs .tr i{background:var(--accent)}
+.ranking .pc,.rx .n{text-align:right}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+.chips>span{padding:4px 10px;border-radius:12px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line);font-size:12px;color:var(--ink-2)}
+.ganchos{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.ganchos li{display:grid;gap:2px;font-size:12px;color:var(--ink-3)}
+.ganchos b{font-weight:600;color:var(--ink)}
+.ganchos code{font:12px var(--mono);color:var(--ink-2);overflow-wrap:anywhere}
 .busca .dica{margin:0;padding:10px 18px;font-size:12px;color:var(--ink-3);border-top:1px solid var(--line)}
 
 @media (max-width:760px){.top{flex-wrap:wrap;height:auto;padding:10px 16px;gap:10px}.top .resumo,.top .vazio-flex{display:none}}
@@ -324,7 +369,7 @@ html[data-lado="fecha"]::view-transition-new(lado),html[data-lado="abre"]::view-
           </header>
     <div class="area">
       <section class="painel" aria-label="Agente aberto" data-vista="conversa">
-        <div class="cab"><div><h1 id="nome"></h1><div class="sub" id="sub"></div></div><span class="uso-ctx" id="ctx" hidden></span><span class="selo" id="selo"></span></div>
+        <div class="cab"><div><h1 id="nome"></h1><div class="sub" id="sub"></div></div><span class="uso-ctx" id="ctx" hidden></span><span class="cache" id="cache" hidden></span><button class="ico-btn" id="rx-btn" aria-label="Raio-X do agente" title="Raio-X: o que este agente carrega e quanto gastou hoje"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="2.5"/><path d="M2 8h2.5l1.5-3 2 6 1.5-3H14"/></svg></button><span class="selo" id="selo"></span></div>
         <div class="vistas" role="tablist" aria-label="Mostrar"><button role="tab" data-vista="conversa" aria-selected="true">Conversa</button><button role="tab" data-vista="codigo" aria-selected="false">Código<i class="pt" hidden></i></button></div>
         <div class="abas" role="tablist" id="abas"></div>
         <div class="codbar" id="codbar" hidden></div>
@@ -341,6 +386,8 @@ html[data-lado="fecha"]::view-transition-new(lado),html[data-lado="abre"]::view-
   </div>
 </div>
 <dialog class="busca" id="busca" aria-label="Buscar em todas as conversas"><input id="q" autocomplete="off" placeholder="Buscar em todas as conversas" aria-controls="achados"><div class="achados" id="achados" role="listbox"></div><p class="dica">Setas escolhem, Enter abre a mesa na mensagem, Esc fecha.</p></dialog>
+
+<dialog class="rx" id="raiox" aria-labelledby="rx-titulo"></dialog>
 
 <script>
 // ===== dados simulados no formato de eventos do Claude Code (texto, tool_use, pergunta) =====
@@ -425,7 +472,7 @@ const dorme = (ms)=>new Promise((r)=>setTimeout(r, QUIETO.matches ? 0 : ms));
 const espera = (ms)=>new Promise((r)=>setTimeout(r, ms)); // pausa entre tarefas: não é animação, vale também com movimento reduzido
 
 // cada arquivo vira linhas {txt, tipo:'ctx'|'add'|'del'}
-AGENTES.forEach((a,k)=>{ a.contexto={usado:[38,412,121,264,742,96,18,920][k%8]*1000,janela:1e6}; a.linhas={}; for (const [k,v] of Object.entries(a.arquivos)) a.linhas[k]=v.map((txt)=>({txt,tipo:'ctx'})); a.aba=a.ativo; a.mais=0; a.menos=0; });
+AGENTES.forEach((a,k)=>{ a.contexto={usado:[38,412,121,264,742,96,18,920][k%8]*1000,janela:1e6}; const f=[3,9,2,6,12,1,.4,7][k%8]; a.gasto={entrada:Math.round(f*900),gravou5:0,gravou1h:Math.round(f*61e3),leu:Math.round(f*1.4e6),saida:Math.round(f*9e3),chamadas:Math.round(f*11)}; a.cache={ate:Date.now()+(a.estado==="trabalhando"?55:[50,3,28,-1,12,40,1.5,-10][k%8])*6e4,ttl:36e5}; a.linhas={}; for (const [k,v] of Object.entries(a.arquivos)) a.linhas[k]=v.map((txt)=>({txt,tipo:'ctx'})); a.aba=a.ativo; a.mais=0; a.menos=0; });
 
 // ===== realce de sintaxe =====
 const KW = /^(import|from|export|function|const|let|return|if|else|def|not|None|async|await|new|test|expect|SELECT|FROM|JOIN|USING|WHERE|GROUP|BY|ORDER|DESC|AS|AND|OR)$/;
@@ -462,7 +509,7 @@ const GERUNDIO={Leu:'Lendo',Editou:'Editando',Rodou:'Rodando',Consultou:'Consult
 // o passo em andamento, em poucas palavras ("Editando fila.ts")
 function agora(a){ const p=[...(a.fio||[])].reverse().find(m=>m.t==='passo'&&m.agora); return p ? `${GERUNDIO[p.verbo]||p.verbo} ${String(p.alvo||'').split(/[\\/]/).pop()}` : ''; }
 // contexto: quanto da janela do modelo a conversa já ocupa (perto do fim, o Claude Code compacta e resume)
-const mil=(n)=>n>=1e6?`${(n/1e6).toLocaleString('pt-BR',{maximumFractionDigits:1})} mi`:`${Math.round(n/1e3)} mil`;
+const mil=(n)=>n<1e3?String(n):n>=1e6?`${(n/1e6).toLocaleString('pt-BR',{maximumFractionDigits:1})} mi`:`${Math.round(n/1e3)} mil`;
 function ctxInfo(a){ const c=a.contexto; if(!c||!c.janela) return null; const frac=Math.min(1,c.usado/c.janela), pct=Math.round(frac*100);
   return {frac,pct,nivel:pct>=90?'cheio':pct>=70?'alto':'',txt:`${mil(c.usado)} de ${mil(c.janela)} tokens`}; }
 function desenhaCtx(a){ const el=$('ctx'), c=ctxInfo(a); el.hidden=!c; if(!c) return; el.dataset.nivel=c.nivel;
@@ -478,7 +525,7 @@ function desenhaTorre(){ // lista do time, resumo e placar
   const n=(e)=>AGENTES.filter(a=>a.vista===e).length, w=n('esperando'), p=n('pronto');
   mostraPlacar(PLACAR || placarDemo());
   $('resumo').innerHTML=`${n('trabalhando')} trabalhando${p?`, ${p} pronto${p>1?'s':''}`:''}${w?`, <b>${w} esperando você</b>`:''}, ${n('livre')} livres`;
-  if(sel){ const s=$('selo'); s.dataset.estado=sel.vista||sel.estado; s.textContent=SELO_TXT[s.dataset.estado]; desenhaCtx(sel); }
+  if(sel){ const s=$('selo'); s.dataset.estado=sel.vista||sel.estado; s.textContent=SELO_TXT[s.dataset.estado]; desenhaCtx(sel); desenhaCache(); }
 }
 
 // ===== código, com comentário na linha que vai direto para o agente =====
@@ -753,6 +800,49 @@ function plano(u){
   o.title=`Janela de 5 horas renova às ${new Date(u.cinco.volta).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}${u.demo?' (exemplo)':''}`;
   o.hidden=false;
 }
+// ===== cache e gasto: cada resposta renova o cache da conversa; frio, a próxima mensagem relê tudo sem desconto =====
+const PESO={entrada:1,gravou5:1.25,gravou1h:2,leu:.1,saida:5}; // preços relativos da API, entrada = 1
+const custo=(g)=>g?Object.keys(PESO).reduce((t,k)=>t+(g[k]||0)*PESO[k],0):0;
+function cacheInfo(a){ const c=a?.cache; if(!c) return null; const resta=c.ate-Date.now();
+  if(resta<=0) return {nivel:'frio',txt:'Cache frio'};
+  const m=Math.floor(resta/6e4), s=Math.floor(resta/1e3)%60;
+  return {nivel:resta<12e4?'fim':'',txt:`Cache ${m>=2?`${m} min`:`${m}:${String(s).padStart(2,'0')}`}`}; }
+function textoCache(a,c){ const tam=a.contexto?`${mil(a.contexto.usado)} tokens`:'a conversa toda';
+  return c.nivel==='frio'?`O cache desta conversa expirou. A próxima mensagem relê ${tam} sem desconto (lido do cache sai a um décimo do preço), então junte o que puder num pedido só.`
+    :`Enquanto o cache vale, cada mensagem relê ${tam} com desconto. Cada resposta renova o prazo de ${a.cache.ttl>=36e5?'1 hora':'5 minutos'}.`; }
+function desenhaCache(){ const el=$('cache'), c=cacheInfo(sel); el.hidden=!c; if(!c) return; el.dataset.nivel=c.nivel; el.textContent=c.txt; el.title=textoCache(sel,c); }
+setInterval(desenhaCache,1000);
+
+// ===== raio-X: instruções, skills, MCP e hooks que o agente carrega, e o gasto de hoje =====
+const escA=(s)=>esc(String(s)).replace(/"/g,'&quot;');
+const EVENTOS={PreToolUse:'Antes de cada ferramenta',PostToolUse:'Depois de cada ferramenta',SessionStart:'Ao abrir a conversa',SessionEnd:'Ao fechar a conversa',UserPromptSubmit:'A cada pedido seu',Stop:'Ao terminar cada resposta',SubagentStart:'Ao abrir um subagente',SubagentStop:'Ao terminar um subagente',PermissionRequest:'Nos pedidos de permissão',Notification:'Nas notificações',PreCompact:'Antes de compactar'};
+const raioxDemo=(a)=>({instrucoes:[{caminho:'~/.claude/CLAUDE.md',tokens:1240,de:'sua pasta'},{caminho:a.pasta+'/CLAUDE.md',tokens:2310,de:'pasta do projeto'},{caminho:'docs/arquitetura.md',tokens:5120,de:'CLAUDE.md'}],memoria:{tokens:1800,arquivos:12},skills:{total:58,tokens:3900,porOrigem:{sua:14,'plugin vercel':38,projeto:6}},mcps:[{nome:'github',origem:'sua'},{nome:'postgres',origem:'deste projeto'}],hooks:[{evento:'PostToolUse',quando:'Edit|Write',origem:'projeto',comando:'npx prettier --write "$FILE"'},{evento:'Stop',quando:'',origem:'sua',comando:'notify-send "Claude terminou"'}],contexto:a.contexto,modelo:'claude-opus-5-5'});
+function htmlRaiox(a,r){
+  const nomeArq=(p)=>esc(p.split(/[\\/]/).pop()), soma=r.instrucoes.reduce((t,f)=>t+f.tokens,0), ins=soma+r.memoria.tokens, sk=r.skills.tokens, c=r.contexto||a.contexto;
+  let h=`<header><div><h2 id="rx-titulo">Raio-X de ${esc(a.nome)}</h2><p>${r.modelo?esc(r.modelo)+', ':''}pasta ${esc(a.pasta)}</p></div><form method="dialog"><button class="ico-btn" aria-label="Fechar"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></form></header>`;
+  if(c){ const resto=Math.max(0,c.usado-ins-sk), pc=(n)=>`${(n/c.janela*100).toFixed(2)}%`;
+    h+=`<section><div class="t"><h3>Contexto</h3><span>${mil(c.usado)} de ${mil(c.janela)} tokens</span></div>
+      <div class="pilha" role="img" aria-label="Contexto: instruções ${mil(ins)}, skills ${mil(sk)}, resto ${mil(resto)}, livre ${mil(Math.max(0,c.janela-c.usado))}"><i class="p-ins" style="width:${pc(ins)}"></i><i class="p-sk" style="width:${pc(sk)}"></i><i class="p-rs" style="width:${pc(resto)}"></i></div>
+      <p class="leg"><span class="p-ins">Instruções e memória <b>${mil(ins)}</b></span><span class="p-sk">Lista de skills <b>${mil(sk)}</b></span><span class="p-rs">Sistema, ferramentas e conversa <b>${mil(resto)}</b></span><span class="p-livre">Livre <b>${mil(Math.max(0,c.janela-c.usado))}</b></span></p>
+      <p class="nota">Estimativa: instruções e skills contadas pelo tamanho dos arquivos, cerca de 4 caracteres por token. O detalhe exato sai no /context do terminal.</p></section>`; }
+  const g=a.gasto, ci=cacheInfo(a), time=AGENTES.map(x=>({x,v:custo(x.gasto)})).filter(o=>o.v).sort((p,q)=>q.v-p.v), max=time[0]?.v||1, tot=time.reduce((t,o)=>t+o.v,0);
+  h+=`<section><div class="t"><h3>Gasto de hoje</h3>${ci?`<span>${esc(ci.txt)}</span>`:''}</div>`+(g?`<div class="tipos"><span>Lido do cache<b>${mil(g.leu)}</b></span><span>Gravado no cache<b>${mil(g.gravou5+g.gravou1h)}</b></span><span>Entrada nova<b>${mil(g.entrada)}</b></span><span>Resposta<b>${mil(g.saida)}</b></span><span>Chamadas<b>${g.chamadas}</b></span></div>`:'<p class="nota">Nenhuma chamada ao modelo hoje.</p>')
+    +(ci?`<p class="nota">${esc(textoCache(a,ci))}</p>`:'')
+    +(time.length>1?`<h4>Peso de cada agente no gasto do time hoje</h4><div class="ranking">${time.map(o=>`<span${o.x===a?' class="eu"':''}><b>${esc(o.x.nome)}</b><span class="tr"><i style="transform:scaleX(${o.v/max})"></i></span><span class="pc">${Math.round(o.v/tot*100)}%</span></span>`).join('')}</div><p class="nota">Pesos pelos preços da API: a resposta vale 5 vezes a entrada, gravar no cache 1,25 a 2 vezes e ler do cache um décimo. Subagentes não entram na conta.</p>`:'')+'</section>';
+  const maxF=Math.max(1,...r.instrucoes.map(f=>f.tokens));
+  h+=`<section><div class="t"><h3>Instruções carregadas</h3><span>${r.instrucoes.length} ${r.instrucoes.length===1?'arquivo':'arquivos'}, ${mil(soma)} tokens</span></div>`+(r.instrucoes.length?`<ul class="arqs">${[...r.instrucoes].sort((p,q)=>q.tokens-p.tokens).map(f=>`<li title="${escA(f.caminho)}"><b>${nomeArq(f.caminho)}</b><span>${/pasta/.test(f.de)?esc(f.de):'importado por '+esc(f.de)}</span><span class="tr"><i style="transform:scaleX(${f.tokens/maxF})"></i></span><span class="n">${mil(f.tokens)}</span></li>`).join('')}</ul>`:'<p class="nota">Nenhum CLAUDE.md nesta pasta, nas de cima ou na sua pasta do Claude.</p>')
+    +(r.memoria.arquivos?`<p class="nota">Memória automática: ${r.memoria.arquivos} arquivos, índice de ${mil(r.memoria.tokens)} tokens carregado em toda conversa.</p>`:'')+'</section>';
+  h+=`<section><div class="t"><h3>Skills e comandos</h3><span>${r.skills.total}, cerca de ${mil(sk)} tokens só na lista</span></div><p class="chips">${Object.entries(r.skills.porOrigem).map(([o,n])=>`<span>${esc(o)}: <b>${n}</b></span>`).join('')}</p></section>`;
+  h+=`<section><div class="t"><h3>Servidores MCP</h3><span>${r.mcps.length}</span></div>`+(r.mcps.length?`<p class="chips">${r.mcps.map(m=>`<span title="${escA(m.origem)}">${esc(m.nome)}</span>`).join('')}</p>`:'<p class="nota">Nenhum servidor MCP configurado nesta máquina.</p>')+'<p class="nota">Conectores do claude.ai não aparecem aqui.</p></section>';
+  h+=`<section><div class="t"><h3>Hooks</h3><span>${r.hooks.length}, rodam sozinhos em momentos da conversa</span></div>`+(r.hooks.length?`<ul class="ganchos">${r.hooks.map(k=>`<li><span><b>${esc(EVENTOS[k.evento]||k.evento)}</b>${k.quando?`, quando ${esc(k.quando)}`:''}, ${esc(k.origem)}</span><code>${esc(k.comando)}</code></li>`).join('')}</ul>`:'<p class="nota">Nenhum hook configurado.</p>')+'</section>';
+  return h;
+}
+async function abreRaiox(){ const a=sel, dlg=$('raiox'); if(!a||dlg.open) return; let r=null;
+  if(REAL){ try{ const res=await fetch('/api/raiox?id='+encodeURIComponent(a.id),{cache:'no-store'}); if(res.ok) r=await res.json(); }catch{} } else r=raioxDemo(a);
+  if(!r?.instrucoes){ aviso('Não consegui ler a configuração deste agente. Reinicie o servidor do Doorman se ele é de antes desta versão.','Raio-X indisponível'); return; }
+  dlg.innerHTML=htmlRaiox(a,r); dlg.showModal(); dlg.scrollTop=0; }
+$('rx-btn').onclick=abreRaiox;
+
 // ===== Ctrl+K: buscar em todas as conversas =====
 const semAcento=(t)=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const puro=(h)=>{ const d=document.createElement('div'); d.innerHTML=h.replace(/<\/(p|li|pre)>/g,' $&'); return d.textContent; };
