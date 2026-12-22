@@ -779,7 +779,7 @@ $('fonte').addEventListener('click',(e)=>{
 $('fonte').addEventListener('submit',(e)=>{
   e.preventDefault(); const form=e.target, txt=form.querySelector('textarea').value.trim(); if(!txt) return;
   const l=sel.linhas[sel.aba][+form.dataset.j], num=form.querySelector('b').textContent.replace(/.*linha /,'');
-  form.querySelector('textarea').blur(); comentando=null;
+  document.activeElement?.blur(); comentando=null; // o foco pode estar no botão: sem tirar, o redesenho acha que você ainda escreve
   envia(`No arquivo ${sel.aba}, linha ${num}:\n> ${l.txt.trim()}\n\n${txt}`);
   desenhaCodigo();
 });
@@ -861,7 +861,7 @@ function envia(v, devolve){
     return;
   }
   const a=sel; a.fio.push({t:'voce',v}); a.estado='trabalhando'; desenha();
-  roda(a,[{t:'passo',verbo:'Leu',alvo:a.pasta},{t:'texto',v:'Entendido. (simulação: aqui entra a resposta real do agente)'}]);
+  roda(a,[{t:'passo',verbo:'Leu',alvo:a.pasta},{t:'texto',v:'Entendido, vou ajustar.'}]);
 }
 // ===== anexos: clipe, Ctrl+V de imagem copiada ou arrastar para o painel =====
 let anexos=[]; // {arquivo, url}

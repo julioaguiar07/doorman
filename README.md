@@ -1,12 +1,12 @@
-<h1><picture><source media="(prefers-color-scheme: dark)" srcset="brand/doorman-logo-dark.svg"><img src="brand/doorman-logo-light.svg" alt="Doorman" width="420"></picture></h1>
+<h1><picture><source media="(prefers-color-scheme: dark)" srcset="brand/doorman-logo-dark.svg"><img src="brand/doorman-logo-light.svg" alt="Doorman for Claude Code" width="420"></picture></h1>
 
-**One control room for all your Claude Code agents.**
+**Doorman for Claude Code: one control room for all your Claude Code agents.** Local, real-time, zero dependencies.
 
 Running several Claude Code sessions in parallel turns you into an orchestrator, but the terminal only shows one agent at a time. You end up switching windows to find out which agent finished, which one is stuck on a permission prompt, and which one is quietly about to run out of context.
 
 Doorman puts the whole team on one screen. Every open terminal becomes an agent in a live roster with its state, its current action and its context usage. Pick any agent to watch its files and commands update in real time, review its diffs, comment on a specific line, approve its permission requests and send it the next task, with attachments, without leaving the page.
 
-![Doorman: the agent roster on the left, the conversation in the middle and live code on the right](docs/screenshot.png)
+![Doorman for Claude Code: agents working in parallel, live code edits, and a comment on a code line sent straight to the agent](docs/demo.gif)
 
 - **Zero setup on the agent side.** Doorman reads the files Claude Code already writes. There's nothing to wrap, no SDK, no special launcher: open terminals as usual and they appear.
 - **Local and dependency-free.** One HTML file and one Node server (`node server.mjs`), no `npm install`. It listens on `127.0.0.1` only and never sends anything off your machine.
@@ -90,6 +90,8 @@ call "C:\path\to\doorman\abrir-doorman.bat"
 Without it, Doorman guesses: 1M when the model id asks for `[1m]`, 400k once a session has gone past 200k tokens, and 200k otherwise.
 
 ## Using it
+
+![Doorman: the agent roster on the left, the conversation in the middle and live code on the right](docs/screenshot.png)
 
 ### The roster (left)
 
