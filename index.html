@@ -660,7 +660,7 @@ painel.addEventListener('dragleave',(e)=>{ if(!painel.contains(e.relatedTarget))
 painel.addEventListener('drop',(e)=>{ if(!e.dataTransfer.files.length) return; e.preventDefault(); painel.classList.remove('soltando'); anexa([...e.dataTransfer.files]); });
 const base64=(arq)=>new Promise((ok,erro)=>{ const r=new FileReader(); r.onload=()=>ok(String(r.result).split(',')[1]); r.onerror=erro; r.readAsDataURL(arq); });
 // ===== comandos "/": digite / na caixa e escolha um comando do Claude Code ou uma skill =====
-const NATIVOS=[['compact','Resume a conversa para liberar contexto'],['context','Mostra o uso do contexto'],['clear','Começa uma conversa nova'],['model','Troca o modelo'],['memory','Abre os arquivos de memória'],['init','Cria o CLAUDE.md do projeto'],['review','Revisa um pull request'],['status','Versão, modelo e conta'],['agents','Gerencia os subagentes'],['mcp','Gerencia os servidores MCP'],['help','Ajuda do Claude Code']].map(([nome,desc])=>({nome,desc,origem:'claude code'}));
+const NATIVOS=[['compact','Resume a conversa para liberar contexto'],['context','Mostra o uso do contexto'],['clear','Começa uma conversa nova'],['model','Troca o modelo'],['memory','Abre os arquivos de memória'],['init','Cria o CLAUDE.md do projeto'],['review','Revisa um pull request'],['status','Versão, modelo e conta'],['agents','Gerencia os subagentes'],['mcp','Gerencia os servidores MCP'],['help','Ajuda do Claude Code']].map(([nome,desc])=>({nome,desc,origem:'só no terminal',nativo:true}));
 const DEMO_CMD=[{nome:'revisar',desc:'Revisa o diff antes do commit',origem:'sua'},{nome:'deploy',desc:'Sobe para produção',origem:'projeto'},{nome:'relatorio',desc:'Gera o relatório da semana',origem:'sua'}];
 const comandos=new Map(); // pasta -> lista
 let paleta={itens:[],i:0};
@@ -672,7 +672,7 @@ async function abrePaleta(){ const m=/^\/(\S*)$/.exec($('msg').value); const p=$
   const achou=todos.filter(c=>c.nome.toLowerCase().includes(q)).sort((a,b)=>(b.nome.toLowerCase().startsWith(q))-(a.nome.toLowerCase().startsWith(q))).slice(0,60);
   paleta={itens:achou,i:0}; p.hidden=false;
   p.innerHTML=(achou.length?achou.map((c,k)=>`<button type="button" class="cmd" role="option" data-k="${k}" aria-selected="${k===0}"><b>/${esc(c.nome)}</b><span class="desc">${esc(c.desc||'')}</span><span class="org">${esc(c.origem)}</span></button>`).join(''):'<p class="vazio-cmd">Nenhum comando com esse nome.</p>')
-    +'<p class="nota-cmd">Tab ou Enter completa. Skills rodam daqui; comandos do próprio Claude Code podem só funcionar no terminal.</p>'; }
+    +'<p class="nota-cmd">Tab ou Enter completa. Skills rodam daqui. Os marcados "só no terminal" são do próprio Claude Code: ao enviar, eu copio para você colar no terminal.</p>'; }
 function marcaPaleta(i){ const bs=$('paleta').querySelectorAll('.cmd'); if(!bs.length) return; paleta.i=(i+bs.length)%bs.length; bs.forEach((b,k)=>b.setAttribute('aria-selected',k===paleta.i)); bs[paleta.i].scrollIntoView({block:'nearest'}); }
 function completa(k){ const c=paleta.itens[k]; if(!c) return; $('msg').value='/'+c.nome+' '; $('paleta').hidden=true; ajustaCaixa(); $('msg').focus(); }
 $('paleta').addEventListener('pointerdown',(e)=>e.preventDefault()); // não tira o foco da caixa
@@ -693,6 +693,10 @@ $('msg').addEventListener('keydown',(e)=>{ const m=$('msg');
 $('form').addEventListener('submit',async (e)=>{
   e.preventDefault(); const v=$('msg').value.trim(), lista=anexos; if(!v&&!lista.length)return;
   let texto=v||'Veja os anexos.';
+  // "/algo": comando do Claude Code não roda por mensagem (o Claude Code descarta); skill vira pedido em texto, que o agente sempre executa
+  const cmd=/^\/([\w:.-]+)(?:\s+([\s\S]*))?$/.exec(v), conhecidos=comandos.get(sel.pasta)||NATIVOS, achado=cmd&&conhecidos.find(c=>c.nome===cmd[1]);
+  if(achado?.nativo){ navigator.clipboard?.writeText(v).catch(()=>{}); aviso(`O /${cmd[1]} é um comando do próprio Claude Code e só funciona digitado no terminal. Copiei para você: abra o terminal de ${sel.nome} e cole com Ctrl+V.`,'Só no terminal'); return; }
+  if(achado) texto=`Use a skill ${cmd[1]}${cmd[2]?.trim()?` com: ${cmd[2].trim()}`:'.'}`;
   if(lista.length){
     if(REAL){ // grava cada anexo no servidor e manda os caminhos junto do pedido; o agente abre com a ferramenta Read
       $('enviar').disabled=true;
