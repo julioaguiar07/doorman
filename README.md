@@ -131,8 +131,13 @@ Press **Ctrl+K** (**⌘K** on macOS) or the search button. It searches all agent
 
 - **Enter** sends, **Shift+Enter** adds a line, and the box grows with the text.
 - **↑** in the empty box brings back your last prompt to that agent, ready to tweak and resend.
+- **Slash commands:** type **/** to open a picker with Claude Code's own commands (`/compact`, `/context`, `/clear`, `/model`…) plus every skill and custom command available to that agent: yours (`~/.claude/skills`, `~/.claude/commands`), the project's (`.claude/skills`, `.claude/commands` in the agent's folder) and those from enabled plugins (`plugin:skill`). Arrow keys pick, Tab or Enter completes, Esc closes. Skills work from Doorman; Claude Code's built-in commands depend on the messages plugin passing them through as commands, so some may only run in the terminal.
 - **Attach files and images:** click the paperclip, drag files onto the panel, or **paste a copied image with Ctrl+V** (a screenshot, a photo from a chat). Attachments show as thumbnails above the box; × removes one. On send, the server saves each file to a temp folder (`doorman-anexos`, up to 20 MB each) and appends the paths to your prompt, so the agent opens them with its Read tool, which handles images and PDFs.
 - If the agent is busy, the prompt is queued and runs when it finishes the current task.
+
+### Narrow windows
+
+Below 1100 px wide (a split screen, a laptop with the window side by side) the roster becomes the slim rail automatically, and the conversation and the code turn into two tabs, **Conversa** and **Código**, so each gets the full width. A blue dot on **Código** means the code changed while you were reading the conversation. The roster icon opens the full list on top of the page; picking an agent closes it.
 
 ### Accessibility
 

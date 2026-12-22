@@ -6,6 +6,7 @@
 //   ~/.claude/projects/<pasta>/<sessão>.jsonl  a conversa: texto, ferramentas, edições, subagentes
 // e fala o mesmo protocolo dos plugins do Habblaud (MIT), para mandar mensagens e responder permissões:
 //   POST /api/mod/inbox, /api/mod/inbox/ack   plugin habblaud-mensagens busca o que você digitou e entrega à sessão
+//   GET  /api/comandos?pasta=...              skills e comandos "/" do usuário, do projeto e dos plugins (para a caixa de mensagem)
 //   POST /api/anexo                           grava um anexo do chat numa pasta temporária (a sessão lê pelo caminho)
 //   POST /api/permissions, GET .../:id/wait   hook habblaud-permissoes espera você aprovar ou recusar pelo prédio
 // Sem esses plugins a torre funciona igual, só que para ver: mandar e aprovar continuam no terminal.
@@ -286,6 +287,41 @@ function estado() {
   return { agentes: andares, uso: uso(), placar };
 }
 
+// ---------- comandos "/" para a caixa de mensagem: skills e comandos do usuário, do projeto e dos plugins ativos ----------
+function frente(texto) { // nome e descrição do cabeçalho --- ... --- de um SKILL.md ou comando .md
+  const m = /^---\s*\n([\s\S]*?)\n---/.exec(texto.replace(/\r/g, '')); const o = {};
+  if (m) for (const l of m[1].split('\n')) { const k = /^(name|description):\s*(.*)$/.exec(l); if (k) o[k[1]] = k[2].replace(/^["']|["']$/g, '').trim(); }
+  return o;
+}
+const ler = (p) => { try { return readFileSync(p, 'utf8'); } catch { return ''; } };
+const lista = (p) => { try { return readdirSync(p, { withFileTypes: true }); } catch { return []; } };
+function comandosDe(raiz, origem, prefixo = '') {
+  const out = [];
+  for (const d of lista(join(raiz, 'skills'))) if (d.isDirectory()) {
+    const f = frente(ler(join(raiz, 'skills', d.name, 'SKILL.md'))); if (!f.name && !ler(join(raiz, 'skills', d.name, 'SKILL.md'))) continue;
+    out.push({ nome: prefixo + (f.name || d.name), desc: (f.description || '').slice(0, 160), origem });
+  }
+  for (const d of lista(join(raiz, 'commands'))) if (d.isFile() && d.name.endsWith('.md')) {
+    const f = frente(ler(join(raiz, 'commands', d.name)));
+    out.push({ nome: prefixo + d.name.slice(0, -3), desc: (f.description || '').slice(0, 160), origem });
+  }
+  return out;
+}
+let cacheCmd = { quando: 0, dados: [] };
+function comandosGerais() { // usuário + plugins ativos; relido no máximo a cada 30 s
+  if (Date.now() - cacheCmd.quando < 30_000) return cacheCmd.dados;
+  const out = comandosDe(CLAUDE, 'sua');
+  let ativos = {}; try { ativos = JSON.parse(ler(join(CLAUDE, 'settings.json')) || '{}').enabledPlugins || {}; } catch {}
+  for (const [chave, on] of Object.entries(ativos)) {
+    if (!on) continue; const [plugin, mercado] = chave.split('@');
+    const base = join(CLAUDE, 'plugins', 'cache', mercado || '', plugin);
+    const versoes = lista(base).filter((d) => d.isDirectory()).map((d) => d.name).sort((a, b) => statSync(join(base, b)).mtimeMs - statSync(join(base, a)).mtimeMs);
+    if (versoes[0]) out.push(...comandosDe(join(base, versoes[0]), 'plugin ' + plugin, plugin + ':'));
+  }
+  cacheCmd = { quando: Date.now(), dados: out };
+  return out;
+}
+
 // ---------- HTTP ----------
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.css': 'text/css', '.js': 'text/javascript', '.md': 'text/markdown; charset=utf-8' };
 const json = (res, cod, obj) => { res.writeHead(cod, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(obj)); };
@@ -299,6 +335,11 @@ export const servidor = createServer(async (req, res) => {
   if (!/^(127\.0\.0\.1|localhost)(:\d+)?$/.test(req.headers.host || '')) return json(res, 403, { erro: 'host' });
   if (req.method === 'POST' && !String(req.headers['content-type']).startsWith('application/json')) return json(res, 415, { erro: 'json' });
 
+  if (p === '/api/comandos') { // ?pasta=<cwd do agente>: junta as skills e comandos do projeto
+    const pasta = url.searchParams.get('pasta') || '';
+    const doProjeto = pasta && abertas().some((v) => chavePasta(v.cwd) === chavePasta(pasta)) ? comandosDe(join(pasta, '.claude'), 'projeto') : [];
+    return json(res, 200, { comandos: [...doProjeto, ...comandosGerais()] });
+  }
   if (p === '/api/estado') { paginaVista = Date.now(); return json(res, 200, estado()); }
 
   if (p === '/api/mensagem' && req.method === 'POST') {

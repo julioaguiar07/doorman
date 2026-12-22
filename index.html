@@ -8,6 +8,7 @@
 <style>
 /* Hallmark · v2.0.0 · shape: app screen · theme: custom (empresarial neutro, fonte do sistema) · signature: o time sempre à esquerda e cada conversa com o código ao vivo ao lado */
 /* critique: ferramenta de trabalho sóbria; o time fica sempre à esquerda e o trabalho acontece na conversa com o código ao lado */
+/* Hallmark · answered F4 · Conversa e Código são as duas abas de um controle segmentado da tela estreita, só a escolhida tem fundo */
 /* Hallmark · waive 24b · espaçamentos de 2, 6, 10 e 14px · editor e conversa são desenho denso de app */
 :root{
   --bg:#f5f5f4; --side:#f1f1ef; --side-2:#eaeae7; --surface:#fdfdfc; --surface-2:#f4f4f3; --ink:#1d1d1f; --ink-2:#3a3a3c; --ink-3:#6b6b70; --line:#e4e4e1; --line-2:#d4d4d0; --campo:#8a8a8f;
@@ -142,12 +143,12 @@ html[data-lado="fecha"]::view-transition-new(lado),html[data-lado="abre"]::view-
 .cab h1{margin:0;text-wrap:balance;font:600 16px/1.3 var(--display);letter-spacing:-.01em;overflow-wrap:break-word;min-width:0}
 .cab .sub{font-size:12px;color:var(--ink-3);margin-top:2px;overflow-wrap:anywhere}
 .cab>div{flex:1;min-width:0}
-.ctx{flex:none;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums;white-space:nowrap}
-.ctx .medidor{width:72px;height:5px;border-radius:3px;background:var(--line);overflow:hidden}
-.ctx .medidor i{display:block;height:100%;width:100%;transform-origin:left;background:var(--ink-3);transition:transform .4s}
-.ctx[data-nivel="alto"] .medidor i,.lista [data-ctx="alto"] .ctxbar i{background:var(--warn)}
-.ctx[data-nivel="cheio"] .medidor i,.lista [data-ctx="cheio"] .ctxbar i{background:var(--red)}
-.ctx[data-nivel="alto"]{color:var(--warn-text)}.ctx[data-nivel="cheio"]{color:var(--red)}
+.uso-ctx{flex:none;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.uso-ctx .medidor{width:72px;height:5px;border-radius:3px;background:var(--line);overflow:hidden}
+.uso-ctx .medidor i{display:block;height:100%;width:100%;transform-origin:left;background:var(--ink-3);transition:transform .4s}
+.uso-ctx[data-nivel="alto"] .medidor i,.lista [data-ctx="alto"] .ctxbar i{background:var(--warn)}
+.uso-ctx[data-nivel="cheio"] .medidor i,.lista [data-ctx="cheio"] .ctxbar i{background:var(--red)}
+.uso-ctx[data-nivel="alto"]{color:var(--warn-text)}.uso-ctx[data-nivel="cheio"]{color:var(--red)}
 .lista .ctxbar{grid-column:2;height:3px;margin-top:5px;border-radius:2px;background:var(--veu-3);overflow:hidden;transition:opacity .2s}
 .lista .ctxbar i{display:block;height:100%;width:100%;transform-origin:left;background:var(--alu-4)}
 .recolhida .lista .ctxbar{opacity:0}
@@ -232,8 +233,16 @@ html[data-lado="fecha"]::view-transition-new(lado),html[data-lado="abre"]::view-
 .fio .achou{animation:achou 2.4s ease-out}
 @keyframes achou{from{background:var(--accent-soft)}to{background:transparent}}
 .envio{padding:4px 18px 16px}
-.envio form{display:flex;flex-direction:column;gap:6px;padding:6px;border-radius:14px;background:var(--surface);box-shadow:0 0 0 1px var(--line-2),0 2px 8px var(--veu-1);transition:box-shadow var(--dur)}
+.envio form{position:relative;display:flex;flex-direction:column;gap:6px;padding:6px;border-radius:14px;background:var(--surface);box-shadow:0 0 0 1px var(--line-2),0 2px 8px var(--veu-1);transition:box-shadow var(--dur)}
 .envio form:focus-within{box-shadow:0 0 0 1px var(--campo),0 2px 12px var(--veu-3)}
+.paleta{position:absolute;left:0;right:0;bottom:calc(100% + 8px);z-index:20;max-height:min(340px,50vh);overflow-y:auto;padding:6px;border-radius:12px;background:var(--surface);box-shadow:var(--elev-2);scrollbar-width:thin}
+.paleta .cmd{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:baseline;gap:10px;width:100%;padding:7px 10px;border:0;border-radius:8px;background:none;text-align:left}
+.paleta .cmd[aria-selected="true"],.paleta .cmd:hover{background:var(--surface-2)}
+.paleta .cmd b{font:600 13px var(--mono);color:var(--ink)}
+.paleta .cmd .desc{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--ink-3)}
+.paleta .cmd .org{font-size:11px;color:var(--ink-3);white-space:nowrap}
+.paleta .vazio-cmd,.paleta .nota-cmd{margin:0;padding:8px 10px;font-size:12px;color:var(--ink-3)}
+.paleta .nota-cmd{border-top:1px solid var(--line);margin-top:4px}
 .envio .linha{display:flex;align-items:flex-end;gap:6px}
 .clipe{flex:none;width:36px;height:36px;padding:0;display:grid;place-items:center;border:0;border-radius:10px;background:none;color:var(--ink-3);transition:background-color var(--dur),color var(--dur)}
 .clipe:hover{background:var(--surface-2);color:var(--ink)}
@@ -252,6 +261,12 @@ html[data-lado="fecha"]::view-transition-new(lado),html[data-lado="abre"]::view-
 .painel{display:grid;grid-template-columns:minmax(0,1fr) 9px var(--codigo-w);grid-template-rows:auto auto auto minmax(0,1fr) auto;grid-template-areas:"cab cab cab" "fio div abas" "fio div barra" "fio div fonte" "envio div fonte"}
 .cab{grid-area:cab}.abas{grid-area:abas;padding-left:0}.fio{grid-area:fio;padding-inline:max(18px,calc((100% - 740px)/2))}.envio{grid-area:envio;padding-inline:max(18px,calc((100% - 740px)/2))}
 .fonte{grid-area:fonte;margin:0 18px 16px 0}.codbar{grid-area:barra;margin:0 18px 0 0}.novidade{grid-area:fonte}
+.vistas{grid-area:vistas;display:none;gap:2px;margin:10px 16px 4px;padding:2px;border-radius:9px;background:var(--veu-2);width:max-content}
+.vistas button{position:relative;height:30px;padding:0 14px;border:0;border-radius:7px;background:none;font-size:13px;color:var(--ink-3)}
+.vistas button[aria-selected="true"]{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:0 1px 2px var(--veu-4)}
+.vistas .pt{position:absolute;top:6px;right:5px;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+/* lateral sobreposta (tela estreita): abre por cima e fecha ao escolher um agente */
+.app.sobreposta .side{position:fixed;left:0;top:0;bottom:0;width:256px;z-index:40;box-shadow:0 12px 40px var(--veu-5)}
 .painel>.divisor{grid-area:div;cursor:col-resize;height:auto;margin:12px 0 16px}
 .painel>.divisor::after{inset:44% 3px}
 
@@ -268,7 +283,18 @@ html[data-lado="fecha"]::view-transition-new(lado),html[data-lado="abre"]::view-
 .busca .dica{margin:0;padding:10px 18px;font-size:12px;color:var(--ink-3);border-top:1px solid var(--line)}
 
 @media (max-width:760px){.top{flex-wrap:wrap;height:auto;padding:10px 16px;gap:10px}.top .resumo,.top .vazio-flex{display:none}}
-@media (max-width:1100px){.app{grid-template-columns:minmax(0,1fr);height:auto}.side{border-right:0;border-bottom:1px solid var(--line)}.lista{max-height:220px}.recolher{display:none}.app.recolhida{--lado-w:auto}.recolhida .side .txt,.recolhida .lista b,.recolhida .lista span{opacity:1}.recolhida .dobra{grid-template-rows:1fr;opacity:1}.area{padding:12px}.painel{display:flex;min-height:90vh}.painel>.divisor{display:none}}
+@media (max-width:1100px){
+  .app.estreita{--lado-w:68px}
+  .area{padding:10px}
+  .top .placar{display:none}
+  .vistas{display:flex}
+  .painel{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"cab" "vistas" "fio" "envio"}
+  .painel>.divisor,.painel:not([data-vista="codigo"]) .abas,.painel:not([data-vista="codigo"]) .codbar,.painel:not([data-vista="codigo"]) .fonte,.painel:not([data-vista="codigo"]) .novidade{display:none!important}
+  .painel[data-vista="codigo"]{grid-template-rows:auto auto auto auto minmax(0,1fr);grid-template-areas:"cab" "vistas" "abas" "barra" "fonte"}
+  .painel[data-vista="codigo"] .fio,.painel[data-vista="codigo"] .envio{display:none}
+  .abas{padding-left:16px}.codbar{margin:0 16px}.fonte{margin:0 16px 16px}
+  .fio,.envio{padding-inline:16px}
+}
 @media (prefers-reduced-motion:reduce){
   .cursor,.placar.pulou b,.lista .av::before,.aba[data-novo]::after{animation:none}
   .app,.dobra,.recolher,.brand i,.side .txt,.lista b,.lista span{transition:none}
@@ -297,8 +323,9 @@ html[data-lado="fecha"]::view-transition-new(lado),html[data-lado="abre"]::view-
       <div class="placar" id="placar" aria-label="Placar de hoje" hidden></div>
           </header>
     <div class="area">
-      <section class="painel" aria-label="Agente aberto">
-        <div class="cab"><div><h1 id="nome"></h1><div class="sub" id="sub"></div></div><span class="ctx" id="ctx" hidden></span><span class="selo" id="selo"></span></div>
+      <section class="painel" aria-label="Agente aberto" data-vista="conversa">
+        <div class="cab"><div><h1 id="nome"></h1><div class="sub" id="sub"></div></div><span class="uso-ctx" id="ctx" hidden></span><span class="selo" id="selo"></span></div>
+        <div class="vistas" role="tablist" aria-label="Mostrar"><button role="tab" data-vista="conversa" aria-selected="true">Conversa</button><button role="tab" data-vista="codigo" aria-selected="false">Código<i class="pt" hidden></i></button></div>
         <div class="abas" role="tablist" id="abas"></div>
         <div class="codbar" id="codbar" hidden></div>
         <div class="fonte" id="fonte"></div>
@@ -306,7 +333,7 @@ html[data-lado="fecha"]::view-transition-new(lado),html[data-lado="abre"]::view-
         <div class="fio" id="fio" aria-live="polite"></div>
         <div class="envio">
           <label for="msg" id="rotulo" class="so-leitor">Mensagem</label>
-          <form id="form"><div class="anexos" id="anexos" hidden></div><div class="linha"><button type="button" class="clipe" id="clipe" aria-label="Anexar arquivo ou foto" title="Anexar arquivo ou foto (ou cole uma imagem com Ctrl+V)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M13.5 7.5l-5.6 5.6a3.4 3.4 0 01-4.8-4.8l5.9-5.9a2.3 2.3 0 013.2 3.2L6.4 11.4a1.1 1.1 0 01-1.6-1.6L10 4.6"/></svg></button><textarea id="msg" rows="1" autocomplete="off" placeholder="Escreva o pedido" aria-keyshortcuts="Enter"></textarea><button class="btn cheio enviar" id="enviar" aria-label="Enviar"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg></button></div><input type="file" id="arquivo" multiple hidden></form><p class="dica-envio"><kbd>Enter</kbd> envia, <kbd>Shift+Enter</kbd> quebra a linha, <kbd>↑</kbd> repete o último pedido</p>
+          <form id="form"><div class="paleta" id="paleta" role="listbox" aria-label="Comandos" hidden></div><div class="anexos" id="anexos" hidden></div><div class="linha"><button type="button" class="clipe" id="clipe" aria-label="Anexar arquivo ou foto" title="Anexar arquivo ou foto (ou cole uma imagem com Ctrl+V)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M13.5 7.5l-5.6 5.6a3.4 3.4 0 01-4.8-4.8l5.9-5.9a2.3 2.3 0 013.2 3.2L6.4 11.4a1.1 1.1 0 01-1.6-1.6L10 4.6"/></svg></button><textarea id="msg" rows="1" autocomplete="off" placeholder="Escreva o pedido" aria-keyshortcuts="Enter"></textarea><button class="btn cheio enviar" id="enviar" aria-label="Enviar"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg></button></div><input type="file" id="arquivo" multiple hidden></form><p class="dica-envio"><kbd>Enter</kbd> envia, <kbd>Shift+Enter</kbd> quebra a linha, <kbd>↑</kbd> repete o último pedido</p>
         </div>
         <button class="novidade" id="novidade" hidden></button>
       </section>
@@ -420,7 +447,7 @@ function realca(linha){
 }
 
 
-function escolhe(a){ if(!a) return; sel=a; prontoAte.delete(a.id); desenha(); }
+function escolhe(a){ if(!a) return; if($('app').classList.contains('sobreposta')){ $('app').classList.remove('sobreposta'); aplicaLayout(); } sel=a; prontoAte.delete(a.id); desenha(); }
 
 // terminou (trabalhando → livre): fica "pronto" em verde por 1 min ou até você abrir o agente ou responder
 const prontoAte=new Map(), antes=new Map();
@@ -486,6 +513,7 @@ function desenhaCodigo(digitando){
     return h; }).join('');
   const mesmoLugar=f.dataset.lugar===lugar, noFim=f.scrollHeight-f.scrollTop-f.clientHeight<40, mudou=mesmoLugar&&f.dataset.sig!==String(sig), rolagem=f.scrollTop;
   f.innerHTML=html; f.dataset.chave=chave; f.dataset.lugar=lugar; f.dataset.sig=sig;
+  if(mudou && document.querySelector('.painel').dataset.vista!=='codigo') document.querySelector('.vistas .pt').hidden=false;
   f.classList.toggle('quebra',!!layout.quebra);
   // barra do código: caminho, linguagem, tamanho e ações
   const partes=a.aba.split(/[\\/]/), base=partes.pop(), muda=ls.filter(l=>l.tipo==='add'||l.tipo==='del').length;
@@ -631,6 +659,30 @@ painel.addEventListener('dragover',(e)=>{ if(![...e.dataTransfer.types].includes
 painel.addEventListener('dragleave',(e)=>{ if(!painel.contains(e.relatedTarget)) painel.classList.remove('soltando'); });
 painel.addEventListener('drop',(e)=>{ if(!e.dataTransfer.files.length) return; e.preventDefault(); painel.classList.remove('soltando'); anexa([...e.dataTransfer.files]); });
 const base64=(arq)=>new Promise((ok,erro)=>{ const r=new FileReader(); r.onload=()=>ok(String(r.result).split(',')[1]); r.onerror=erro; r.readAsDataURL(arq); });
+// ===== comandos "/": digite / na caixa e escolha um comando do Claude Code ou uma skill =====
+const NATIVOS=[['compact','Resume a conversa para liberar contexto'],['context','Mostra o uso do contexto'],['clear','Começa uma conversa nova'],['model','Troca o modelo'],['memory','Abre os arquivos de memória'],['init','Cria o CLAUDE.md do projeto'],['review','Revisa um pull request'],['status','Versão, modelo e conta'],['agents','Gerencia os subagentes'],['mcp','Gerencia os servidores MCP'],['help','Ajuda do Claude Code']].map(([nome,desc])=>({nome,desc,origem:'claude code'}));
+const DEMO_CMD=[{nome:'revisar',desc:'Revisa o diff antes do commit',origem:'sua'},{nome:'deploy',desc:'Sobe para produção',origem:'projeto'},{nome:'relatorio',desc:'Gera o relatório da semana',origem:'sua'}];
+const comandos=new Map(); // pasta -> lista
+let paleta={itens:[],i:0};
+async function listaComandos(){ const chave=sel.pasta; if(comandos.has(chave)) return comandos.get(chave);
+  let extra=DEMO_CMD; if(REAL){ try{ extra=(await (await fetch('/api/comandos?pasta='+encodeURIComponent(sel.pasta),{cache:'no-store'})).json()).comandos||[]; }catch{ extra=[]; } }
+  const l=[...NATIVOS,...extra]; comandos.set(chave,l); return l; }
+async function abrePaleta(){ const m=/^\/(\S*)$/.exec($('msg').value); const p=$('paleta'); if(!m){ p.hidden=true; return; }
+  const q=m[1].toLowerCase(), todos=await listaComandos(); if(!/^\/(\S*)$/.test($('msg').value)) return;
+  const achou=todos.filter(c=>c.nome.toLowerCase().includes(q)).sort((a,b)=>(b.nome.toLowerCase().startsWith(q))-(a.nome.toLowerCase().startsWith(q))).slice(0,60);
+  paleta={itens:achou,i:0}; p.hidden=false;
+  p.innerHTML=(achou.length?achou.map((c,k)=>`<button type="button" class="cmd" role="option" data-k="${k}" aria-selected="${k===0}"><b>/${esc(c.nome)}</b><span class="desc">${esc(c.desc||'')}</span><span class="org">${esc(c.origem)}</span></button>`).join(''):'<p class="vazio-cmd">Nenhum comando com esse nome.</p>')
+    +'<p class="nota-cmd">Tab ou Enter completa. Skills rodam daqui; comandos do próprio Claude Code podem só funcionar no terminal.</p>'; }
+function marcaPaleta(i){ const bs=$('paleta').querySelectorAll('.cmd'); if(!bs.length) return; paleta.i=(i+bs.length)%bs.length; bs.forEach((b,k)=>b.setAttribute('aria-selected',k===paleta.i)); bs[paleta.i].scrollIntoView({block:'nearest'}); }
+function completa(k){ const c=paleta.itens[k]; if(!c) return; $('msg').value='/'+c.nome+' '; $('paleta').hidden=true; ajustaCaixa(); $('msg').focus(); }
+$('paleta').addEventListener('pointerdown',(e)=>e.preventDefault()); // não tira o foco da caixa
+$('paleta').addEventListener('click',(e)=>{ const b=e.target.closest('.cmd'); if(b) completa(+b.dataset.k); });
+$('msg').addEventListener('input',abrePaleta);
+$('msg').addEventListener('blur',()=>{ $('paleta').hidden=true; });
+$('msg').addEventListener('keydown',(e)=>{ if($('paleta').hidden) return;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); e.stopImmediatePropagation(); marcaPaleta(paleta.i+(e.key==='ArrowDown'?1:-1)); }
+  else if((e.key==='Enter'&&!e.shiftKey)||e.key==='Tab'){ if(!paleta.itens.length) return; e.preventDefault(); e.stopImmediatePropagation(); completa(paleta.i); }
+  else if(e.key==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); $('paleta').hidden=true; } });
 // a caixa cresce com o texto; Enter envia, Shift+Enter quebra a linha, ↑ na caixa vazia traz o último pedido deste agente
 const historico=new Map(); // id do agente -> pedidos enviados daqui
 function ajustaCaixa(){ const m=$('msg'); m.style.height='auto'; m.style.height=Math.min(m.scrollHeight,220)+'px'; }
@@ -733,7 +785,7 @@ addEventListener('keydown',(e)=>{
   e.preventDefault(); const i=AGENTES.indexOf(sel); escolhe(AGENTES[(i+passo+AGENTES.length)%AGENTES.length]);
   document.querySelector('#lista button[aria-current="true"]')?.scrollIntoView({block:'nearest'});
 });
-const alternaLado=()=>{ const muda=()=>{ layout.recolhida=!layout.recolhida; aplicaLayout(); }; if(!document.startViewTransition||QUIETO.matches) return muda();
+const alternaLado=()=>{ if($('app').classList.contains('estreita')){ $('app').classList.toggle('sobreposta'); return aplicaLayout(); } const muda=()=>{ layout.recolhida=!layout.recolhida; aplicaLayout(); }; if(!document.startViewTransition||QUIETO.matches) return muda();
   document.documentElement.dataset.lado=layout.recolhida?'abre':'fecha'; // fechando: a lateral velha encolhe por cima; abrindo: a nova cresce
   document.startViewTransition(muda).finished.finally(()=>delete document.documentElement.dataset.lado); };
 addEventListener('keydown',(e)=>{ if((e.ctrlKey||e.metaKey) && !e.shiftKey && e.key.toLowerCase()==='b'){ e.preventDefault(); alternaLado(); } });
@@ -744,7 +796,9 @@ const limita=(v,a,b)=>Math.max(a,Math.min(b,v));
 function aplicaLayout(){
   $('app').style.setProperty('--codigo-w',layout.codigo+'%');
   $('div-fonte').setAttribute('aria-valuenow',Math.round(layout.codigo));
-  $('app').classList.toggle('recolhida',!!layout.recolhida);
+  const app=$('app'), estreita=innerWidth<=1100; app.classList.toggle('estreita',estreita);
+  if(!estreita) app.classList.remove('sobreposta');
+  app.classList.toggle('recolhida',estreita ? !app.classList.contains('sobreposta') : !!layout.recolhida);
   const r=$('recolher'); r.setAttribute('aria-expanded',!layout.recolhida); r.setAttribute('aria-label',layout.recolhida?'Abrir a lista do time':'Recolher a lista do time'); r.title=layout.recolhida?'Abrir a lista (Ctrl B)':'Recolher a lista (Ctrl B)';
   localStorage.setItem(LAYOUT_KEY,JSON.stringify({codigo:layout.codigo,recolhida:!!layout.recolhida,quebra:!!layout.quebra}));
 }
@@ -763,6 +817,12 @@ divisoria($('div-fonte'),(e,d)=>{
   layout.codigo=limita(layout.codigo,25,70);
 },()=>{ layout.codigo=48; });
 $('recolher').addEventListener('click',alternaLado);
+addEventListener('resize',aplicaLayout);
+document.querySelector('.main').addEventListener('pointerdown',()=>{ if($('app').classList.contains('sobreposta')){ $('app').classList.remove('sobreposta'); aplicaLayout(); } });
+// tela estreita: conversa e código viram duas abas; o ponto azul avisa que o código mudou
+document.querySelector('.vistas').addEventListener('click',(e)=>{ const b=e.target.closest('[data-vista]'); if(!b) return; mostraVista(b.dataset.vista); });
+function mostraVista(v){ const p=document.querySelector('.painel'); p.dataset.vista=v;
+  document.querySelectorAll('.vistas button').forEach(b=>b.setAttribute('aria-selected',b.dataset.vista===v)); if(v==='codigo') document.querySelector('.vistas .pt').hidden=true; }
 aplicaLayout();
 $('q').addEventListener('input',busca);
 $('q').addEventListener('keydown',(e)=>{
