@@ -114,23 +114,33 @@ The lines icon at the top right opens one lane per agent across the day: when it
 
 Working time comes from the conversation files, so it covers the whole day even for conversations that started before Doorman. Waiting time is only recorded while Doorman is open.
 
+![Today's timeline: one lane per agent with working time, waiting time and prompts](docs/timeline.png)
+
 ### TV mode
 
 The screen icon at the top right puts the team on full screen, made for a second monitor or a TV across the room: one large card per agent with its mark, state, current action, its latest messages (yours and the agent's, newest at the bottom, updating as they arrive), activity of the last hour and context, agents that need you first (with an amber frame) and a big clock. The title says how many agents are waiting for you. It updates live; **Esc** leaves.
 
 **Arrange it your way:** by default the cards tile the whole screen, agents waiting for you first. Press **Unlock to arrange** and the board becomes a free canvas: drag a card anywhere, and pull any edge or corner to resize it, smoothly and without fixed slots. Cards gently snap to the screen edges and to their neighbours (aligned or with an even gap), with a thin guide line while they snap, and the card you touch comes to the front. A bigger card shows more messages, up to the last 20. With a card focused, the arrow keys move it and Shift+arrows resize it (hold Alt for 1-pixel steps). **Lock** keeps the layout. It is stored as fractions of the screen, so it adapts to any monitor, and **Reset** tiles everything again.
 
+![TV mode in the dark theme: one card per agent with its latest messages, agents waiting for you first](docs/tv.png)
+
 ### Light and dark theme
 
 The sun and moon icon at the top right switches between a light and a dark theme (neutral graphite, the roster one shade darker than the rest). Doorman follows your system setting until you choose; your choice is saved and applied before the page paints, so there is no flash.
+
+![Doorman in the dark theme](docs/dark.png)
 
 ### Day retrospective
 
 The star icon opens a summary of the day: hours of agent work, your prompts, files edited and commands run, who worked the most, the longest unbroken stretch, the moment with the most agents working at once, your first and last prompt, how long agents waited for you and an hour-by-hour chart stacked by agent colour. **Copy summary** puts it on the clipboard as one paragraph.
 
+![Day retrospective: hours of work, prompts, highlights and an hour-by-hour chart](docs/retrospective.png)
+
 ### Session replay
 
 The rewind icon in the agent header replays the conversation step by step: your prompts, the replies, every command and every edit as a diff with syntax highlighting. The list on the left jumps to any step, the slider scrubs through it (with marks for your prompts and edits), and **play** walks through it at 1×, 2×, 4× or 8×. Arrow keys move one step and space plays or pauses. It opens at your latest prompt, or at the moment you clicked in the timeline.
+
+![Session replay showing an edit as a diff, with the step list and the slider](docs/replay.png)
 
 ### Agent X-ray
 
@@ -141,9 +151,13 @@ The pulse icon in the agent header opens the **X-ray**: what Claude Code loads i
 - **Instructions loaded:** every `CLAUDE.md` (yours, the project's and each folder above it, plus `CLAUDE.local.md`) and every file they pull in with `@imports`, largest first, with their size. The usual answer to "why is my context already full when I start?"
 - **Skills and commands** by origin, **MCP servers** (names only, never their settings) and **hooks**, with the moment each one runs in plain words ("after every tool", "on every prompt you send") and its command.
 
+![Agent X-ray: context breakdown, today's spend and the instructions it loads](docs/xray.png)
+
 ### Search every conversation (Ctrl+K)
 
 Press **Ctrl+K** (**⌘K** on macOS) or the search button. It searches all agents' conversations at once, accent-insensitive, and shows the matching snippet. Arrow keys pick a result, **Enter** opens that agent scrolled to the message. It covers the last 120 messages and steps of each open terminal.
+
+![Ctrl+K search across every agent's conversation](docs/search.png)
 
 ### The code panel (right)
 
@@ -153,6 +167,8 @@ Press **Ctrl+K** (**⌘K** on macOS) or the search button. It searches all agent
 - **Code toolbar:** file path, line count and changed lines, plus **next change**, **wrap long lines** and **copy path** (on the Terminal tab, **go to end**). Tabs show the file's language (TS, PY, SQL…). Binary files (images, PDFs) never become code tabs.
 - **Comment on a line:** hover a line and click the **+** on the left, write your note and press **Mandar ao agente** (or Ctrl+Enter). The agent receives the file, line number and line text along with your comment. Esc cancels. This is the fastest way to steer an agent mid-task: point at the exact line instead of describing it.
 - **Drag the divider** between the conversation and the code to resize; double-click resets it, arrow keys adjust it when focused. The width is saved.
+
+![Commenting on a code line: the note goes straight to the agent with the file and line](docs/code-comment.png)
 
 ### The conversation (middle)
 
@@ -219,7 +235,7 @@ doorman/
 ├── abrir-doorman.bat     starts the server and opens Doorman as an app on Windows
 ├── brand/                app icon, light and dark logos (SVG and PNG) and the 16/32 px mark; palette in brand/README.txt
 └── docs/
-    └── screenshot.png
+    └── *.png             screenshots for this README, taken from the demo with fictional data
 ```
 
 ## Roadmap
