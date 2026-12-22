@@ -1,141 +1,194 @@
 # Doorman
 
-**Os seus agentes do Claude Code numa tela só.** À esquerda fica o time: cada terminal aberto é um agente, com o estado dele (trabalhando, pronto, esperando você, livre). Clique num agente e converse com ele, com o código e os comandos atualizando ao vivo do lado e um comentário possível em qualquer linha.
+**One control room for all your Claude Code agents.**
 
-![Doorman: o time à esquerda, a conversa no meio e o código ao vivo à direita](docs/screenshot.png)
+Running several Claude Code sessions in parallel turns you into an orchestrator, but the terminal only shows one agent at a time. You end up switching windows to find out which agent finished, which one is stuck on a permission prompt, and which one is quietly about to run out of context.
 
-> **English, in short:** Doorman is a clean workspace for your Claude Code agents. Your team is listed on the left, one entry per open terminal, with its state (working, done, waiting for you, idle). Pick one to chat with it while the files and commands it touches update live on the right, and comment on any line. A small Node server (`node server.mjs`, no dependencies) reads your live Claude Code sessions from `~/.claude`; with Habblaud's Claude Code plugins installed you can also send prompts and approve permissions from the page. Opened as a plain file, it runs a demo.
+Doorman puts the whole team on one screen. Every open terminal becomes an agent in a live roster with its state, its current action and its context usage. Pick any agent to watch its files and commands update in real time, review its diffs, comment on a specific line, approve its permission requests and send it the next task, with attachments, without leaving the page.
 
-## Status
+![Doorman: the agent roster on the left, the conversation in the middle and live code on the right](docs/screenshot.png)
 
-Funciona com os seus terminais reais do Claude Code. Cada terminal aberto vira um agente na lista, que cresce e diminui conforme você abre e fecha sessões. Aberto direto do arquivo, sem o servidor, o Doorman mostra uma demonstração com agentes de exemplo.
+- **Zero setup on the agent side.** Doorman reads the files Claude Code already writes. There's nothing to wrap, no SDK, no special launcher: open terminals as usual and they appear.
+- **Local and dependency-free.** One HTML file and one Node server (`node server.mjs`), no `npm install`. It listens on `127.0.0.1` only and never sends anything off your machine.
+- **Demo included.** Open `index.html` as a plain file and it runs a simulated team, so you can try it without any sessions.
 
-## Como abrir
+> The interface is currently in Brazilian Portuguese (state labels, buttons and hints). An English interface is on the roadmap, and i18n contributions are welcome.
 
-Precisa do [Node.js](https://nodejs.org) 18 ou mais novo e do Claude Code. Não há nada para instalar com `npm`.
+## Why orchestration needs its own screen
 
-1. Baixe o projeto: `git clone https://github.com/julioaguiar07/doorman.git`, ou **Code › Download ZIP** no GitHub e extraia.
-2. Suba o servidor e abra a página:
+When you run several agents, the bottleneck stops being the agents and becomes your attention. Doorman is built around three questions you ask all day:
 
-```bash
-node server.mjs          # Doorman em http://127.0.0.1:4747
-```
+1. **Who needs me right now?** Agents waiting on a permission or a question are highlighted in amber at the top of your attention: in the roster, in the header summary ("2 waiting for you") and in the conversation, where you approve or deny with one click.
+2. **What is each agent actually doing?** The roster shows the live action ("Editing fila.ts", "Running npm test"), and the code panel shows the exact lines being changed and every command with its output, as it happens.
+3. **Is any agent about to lose the thread?** A context meter per agent shows how much of the model's context window the conversation already fills, so you can wrap up or restart a session before Claude Code compacts it and older details get summarized away.
 
-No Windows, o **`abrir-doorman.bat`** faz os dois de uma vez: sobe o servidor numa janela minimizada (se ainda não estiver no ar) e abre o Doorman numa janela própria do Chrome, como um aplicativo. Para ter um atalho numa pasta sua, crie um `.bat` com uma linha:
+## Quick start
 
-```bat
-@echo off
-call "C:\caminho\para\doorman\abrir-doorman.bat"
-```
-
-No Mac ou no Linux, depois do `node server.mjs`:
+You need [Node.js](https://nodejs.org) 18 or newer and Claude Code.
 
 ```bash
-open -na "Google Chrome" --args --app=http://127.0.0.1:4747     # Mac
+git clone https://github.com/julioaguiar07/doorman.git
+cd doorman
+node server.mjs          # Doorman on http://127.0.0.1:4747
+```
+
+Then open `http://127.0.0.1:4747`. For a dedicated app-like window:
+
+```bash
+open -na "Google Chrome" --args --app=http://127.0.0.1:4747     # macOS
 google-chrome --app=http://127.0.0.1:4747                        # Linux
 ```
 
-Para fechar, feche a janela **Doorman (servidor)** (ou `Ctrl+C` no terminal do `node`). Só a demonstração? Abra o `index.html` com duplo clique.
+On Windows, **`abrir-doorman.bat`** does both steps: it starts the server in a minimized window (if it isn't running yet) and opens Doorman in its own Chrome app window. To launch it from another folder, create a one-line `.bat`:
 
-### Mandar mensagens e aprovar pela tela
+```bat
+@echo off
+call "C:\path\to\doorman\abrir-doorman.bat"
+```
 
-Para **ver** os agentes, não precisa de mais nada. Para **mandar pedidos** e **aprovar permissões** pela tela, o Doorman usa os plugins do Claude Code do [Habblaud](https://github.com/marmottajr/habblaud) (MIT), que falam com a porta 4747:
+To stop, close the **Doorman (servidor)** window, or press `Ctrl+C` in the terminal running `node`.
+
+### Send prompts and approve permissions from Doorman
+
+Watching agents needs nothing else. To **send prompts** and **answer permission requests** from the page, Doorman speaks the protocol of the Claude Code plugins from [Habblaud](https://github.com/marmottajr/habblaud) (MIT), which talk to port 4747:
 
 ```bash
 claude plugin marketplace add marmottajr/habblaud
-claude plugin install habblaud-mensagens@habblaud    # leva o que você digita no Doorman para a sessão, como se fosse no terminal
-claude plugin install habblaud-permissoes@habblaud   # os pedidos "Do you want to…" aparecem na conversa, com Permitir e Recusar
-claude plugin install habblaud@habblaud              # grava o uso do plano, que aparece no topo
+claude plugin install habblaud-mensagens@habblaud    # delivers what you type in Doorman to the session, as if typed in the terminal
+claude plugin install habblaud-permissoes@habblaud   # "Do you want to…" prompts show up in Doorman with Allow and Deny
+claude plugin install habblaud@habblaud              # records plan usage (5-hour and weekly), shown in the sidebar
 ```
 
-Os plugins valem para as sessões abertas **depois** da instalação. Sem eles, a mensagem fica cinza na fila e um aviso explica o porquê; as aprovações continuam só no terminal. Se o servidor do Doorman acabou de abrir, a primeira mensagem pode levar até 30 s para sair: é o tempo de o plugin reencontrá-lo. Com eles, o terminal continua funcionando igual: vale o que você responder primeiro.
+The plugins apply to sessions opened **after** installation. Without them, a sent message stays grey in the queue with a note explaining why, and approvals stay in the terminal. Right after the Doorman server starts, the first message can take up to 30 s while the plugin finds it again. The terminal keeps working as usual: whichever answer comes first wins.
 
-### Nomes dos agentes (opcional)
+### Name and order your agents (optional)
 
-Por padrão, o agente leva o nome da sessão ou da pasta. Para dar nomes seus e fixar a ordem, copie `agentes.exemplo.json` para `agentes.json` e liste as pastas:
+By default an agent takes its session name or folder name. To set your own names and a fixed order, copy `agentes.exemplo.json` to `agentes.json` and list the folders:
 
 ```json
 [
-  { "nome": "Suporte", "pasta": "C:\\Users\\voce\\projetos\\helpdesk" },
-  { "nome": "Dados",   "pasta": "C:\\Users\\voce\\projetos\\analytics" }
+  { "nome": "Support", "pasta": "C:\\Users\\you\\projects\\helpdesk" },
+  { "nome": "Data",    "pasta": "C:\\Users\\you\\projects\\analytics" }
 ]
 ```
 
-O `agentes.json` fica fora do git. Pastas da lista que não têm terminal aberto não aparecem.
+`agentes.json` is git-ignored. Folders without an open terminal don't appear.
 
-## Como usar
+### Context window size
 
-### A tela
+The context meter needs to know the size of the window. Set it explicitly if your sessions use the 1M-token context:
 
-- **À esquerda, o time:** cada terminal aberto é um agente, com o estado embaixo do nome: trabalhando (luz azul), pronto (verde, por 1 minuto ou até você entrar), esperando você (âmbar) ou livre. Abriu um terminal, ele aparece; fechou, some. Embaixo do nome aparece o que ele está fazendo agora ("Editando fila.ts"). Clique para abrir. No pé ficam o uso do plano (5 horas e semana) e o botão de novo agente.
-- **Recolher a lista:** o ícone ao lado do nome Doorman (ou **Ctrl+B**) recolhe a lista para uma faixa só com as iniciais e o estado de cada agente; passe o mouse no logo para abrir de novo. A escolha fica salva.
-- **No topo:** o resumo do time e o **placar de hoje**: pedidos que você mandou, comandos rodados e arquivos editados hoje, somando todos os terminais. Conta o que o servidor viu desde que subiu, inclusive terminais já fechados.
-- **No meio, a conversa; à direita, o código e o Terminal**, atualizando ao vivo.
-- **A divisória entre a conversa e o código se arrasta.** Duplo clique volta ao tamanho padrão; com o foco nela, as setas do teclado também ajustam. A largura fica salva.
+```bash
+DOORMAN_CONTEXTO=1000000 node server.mjs
+```
 
-### Buscar em todas as conversas (Ctrl+K)
+```bat
+set DOORMAN_CONTEXTO=1000000
+call "C:\path\to\doorman\abrir-doorman.bat"
+```
 
-Aperte **Ctrl+K** (ou **⌘K** no Mac, ou o botão **Buscar nas conversas** na lista do time) e digite. A busca procura nas conversas de todos os agentes ao mesmo tempo, sem diferenciar acentos, e mostra o trecho com a palavra destacada. Use as setas para escolher e **Enter** para abrir o agente já rolado até aquela mensagem. Vale para as últimas 120 mensagens e passos de cada terminal aberto.
+Without it, Doorman assumes 1M when the model id asks for `[1m]` or once a session has gone past 200k tokens, and 200k otherwise.
 
-### O código (à direita)
+## Using it
 
-- Uma aba por arquivo que o agente leu ou mexeu (as 6 últimas), com os números de linha reais do arquivo. Ao editar, a aba abre no trecho alterado, com o arquivo em volta; linhas removidas em vermelho, adicionadas em verde. O contador **+N −N** soma o que entrou e saiu.
-- **Aba Terminal:** cada comando que o agente roda, inteiro (com a descrição em cima), e a saída dele logo abaixo; enquanto roda, aparece "rodando…". Mostra também as buscas (`grep`, `glob`). Assim dá para ver até as edições que o agente faz por script.
-- **A aba fica onde você está.** O painel não troca de aba sozinho: se o agente editar outro arquivo ou rodar um comando, a aba dele ganha uma **luzinha azul**, e você abre quando quiser. Cada aba lembra até onde você rolou. Se a aba que você está lendo mudar fora da vista, aparece o aviso **"Linhas novas no Terminal"** ou **"Este arquivo mudou"**; clique para ir até lá.
-- **Barra do código:** o caminho do arquivo, quantas linhas e quantas alteradas, e os botões **ir à próxima alteração**, **quebrar linhas longas** e **copiar caminho** (no Terminal, **ir ao fim**). Cada aba mostra a linguagem do arquivo (TS, PY, SQL...). Arquivos binários (fotos, PDFs) não viram aba.
-- **Comentar numa linha:** passe o mouse sobre a linha e clique no **+** à esquerda. Escreva o comentário e clique em **Mandar ao agente** (ou Ctrl+Enter). O agente recebe o arquivo, o número e o texto da linha junto com o seu comentário. Esc cancela.
+### The roster (left)
 
-### A conversa (no meio)
+- **One entry per open terminal.** Open a terminal and it appears; close it and it's gone.
+- **State at a glance:** working (blue, pulsing), done (green, for one minute or until you open it), waiting for you (amber row) or idle. Under the name, the action in progress: "Editando fila.ts", "Rodando npm test".
+- **Context bar** under each agent, turning amber at 70% and red at 90%.
+- **Collapse** with the icon next to the Doorman logo or **Ctrl+B**: the roster becomes a slim rail with each agent's initials and state dot. Hover the logo to expand it. The choice is saved.
+- The footer shows your plan usage (5-hour and weekly windows) and the **New agent** button.
 
-- **Seus pedidos** aparecem num balão cinza, à direita. Enquanto esperam a entrega, ficam em cinza.
-- **Passos do agente** (Leu, Editou, Rodou, Consultou) aparecem em linhas curtas, com o arquivo ou comando ao lado.
-- **Respostas** saem formatadas: parágrafos, listas, negrito, código e **tabelas**.
-- **Subagentes** viram um bloco recolhível com o nome, a tarefa e "trabalhando" ou "pronto, N passos".
-- **Pedidos de aprovação** aparecem num cartão laranja com **Recusar** e **Permitir** (precisa do plugin de permissões). Perguntas com opções ficam no terminal.
-- **Anexar arquivos e fotos:** clique no clipe, arraste os arquivos para o painel ou **cole uma imagem copiada com Ctrl+V**. Os anexos aparecem em miniatura acima da caixa; o × tira. Ao enviar, o servidor grava cada um em uma pasta temporária (`doorman-anexos`, até 20 MB cada) e o pedido segue com os caminhos, para o agente abrir com a ferramenta Read, que lê imagens e PDFs.
-- Escreva na caixa de baixo e aperte **Enviar** (ou Enter). Se o agente estiver no meio de uma tarefa, o pedido entra na fila e roda quando ele terminar.
+### The header
 
-### Acessibilidade
+- A one-line team summary ("4 working, 1 done, 2 waiting for you, 1 idle").
+- **Today's scoreboard:** prompts you sent, commands run and files edited today, across all terminals, counting everything the server has seen since it started, including terminals already closed.
+- In the agent header, the **context meter** with the exact count on hover ("333k of 1M tokens").
 
-- Tudo funciona pelo teclado: Tab passa pelos agentes da lista, Enter abre; Ctrl+B recolhe a lista; o **+** de comentário aparece ao focar a linha.
-- Com **reduzir movimento** ligado no sistema, nada pisca nem anima.
+### Search every conversation (Ctrl+K)
 
-## Como funciona e privacidade
+Press **Ctrl+K** (**⌘K** on macOS) or the search button. It searches all agents' conversations at once, accent-insensitive, and shows the matching snippet. Arrow keys pick a result, **Enter** opens that agent scrolled to the message. It covers the last 120 messages and steps of each open terminal.
 
-- **Quem está aberto:** enquanto um terminal está aberto, o Claude Code mantém `~/.claude/sessions/<pid>.json` com a pasta e o status (trabalhando, livre, esperando). Cada um vira um agente na lista.
-- **O que está fazendo:** o servidor lê, a cada 1,5 s, só o que foi acrescentado à conversa em `~/.claude/projects/<pasta>/<sessão>.jsonl` e traduz em passos, código e respostas. O código vem do próprio arquivo no disco, em volta do trecho editado.
-- **Mensagens e aprovações:** seguem o protocolo dos plugins do [Habblaud](https://github.com/marmottajr/habblaud), de quem veio a ideia de ler as sessões assim.
-- **Nada sai da sua máquina.** O servidor escuta só em `127.0.0.1`, recusa pedidos com outro endereço (proteção contra DNS rebinding) e só aceita `POST` em JSON, então outro site aberto no navegador não consegue mandar mensagens aos seus agentes. Ele só **lê** os arquivos do Claude Code; não grava nada lá.
-- Usa outra pasta de configuração? Ponha o caminho em `CLAUDE_CONFIG_DIR` antes do `node server.mjs`.
+### The code panel (right)
 
-## Personalizar
+- **One tab per file** the agent read or changed (the last six), with the file's real line numbers. Edited files open on the changed region, surrounded by the rest of the file: removed lines in red, added lines in green. The **+N −N** counter totals the session's changes.
+- **Terminal tab:** every command the agent runs, in full, with its description and output; "rodando…" while it runs. Searches (`grep`, `glob`) show up too, so you can follow even edits made by scripts.
+- **Your tab stays put.** The panel never switches tabs on its own. When the agent touches another file or runs a command, that tab gets a **blue dot** and you open it when you want. Each tab remembers where you scrolled. If the tab you're reading changes out of view, a pill offers to take you there ("Linhas novas no Terminal", "Este arquivo mudou").
+- **Code toolbar:** file path, line count and changed lines, plus **next change**, **wrap long lines** and **copy path** (on the Terminal tab, **go to end**). Tabs show the file's language (TS, PY, SQL…). Binary files (images, PDFs) never become code tabs.
+- **Comment on a line:** hover a line and click the **+** on the left, write your note and press **Mandar ao agente** (or Ctrl+Enter). The agent receives the file, line number and line text along with your comment. Esc cancels. This is the fastest way to steer an agent mid-task: point at the exact line instead of describing it.
+- **Drag the divider** between the conversation and the code to resize; double-click resets it, arrow keys adjust it when focused. The width is saved.
 
-A página é um arquivo só, o `index.html`; o servidor é o `server.mjs`.
+### The conversation (middle)
 
-- **Demonstração:** a lista `AGENTES` define cada agente de exemplo (nome, pasta, estado, arquivos e o roteiro inicial). A lista `TAREFAS` define o que cada um faz depois, em ciclo.
-- **Porta:** `DOORMAN_PORT=5000 node server.mjs`. Os plugins do Habblaud procuram a 4747; com outra porta, defina também `HABBLAUD_PORT` no `settings.json` do Claude Code.
-- **Cores:** todas ficam em variáveis no início do CSS (`:root`).
+- **Your prompts** appear on the right, greyed while they wait for delivery.
+- **Agent steps** (read, edited, ran, queried) as short lines with the file or command.
+- **Replies** rendered as Markdown: paragraphs, lists, bold, code and **tables**.
+- **Subagents** become a collapsible block with their name, task and progress ("trabalhando" or "pronto, N passos").
+- **Permission requests** appear as an amber card with **Recusar** (deny) and **Permitir** (allow). Multiple-choice questions stay in the terminal.
 
-## Estrutura
+### The message box
+
+- **Enter** sends, **Shift+Enter** adds a line, and the box grows with the text.
+- **↑** in the empty box brings back your last prompt to that agent, ready to tweak and resend.
+- **Attach files and images:** click the paperclip, drag files onto the panel, or **paste a copied image with Ctrl+V** (a screenshot, a photo from a chat). Attachments show as thumbnails above the box; × removes one. On send, the server saves each file to a temp folder (`doorman-anexos`, up to 20 MB each) and appends the paths to your prompt, so the agent opens them with its Read tool, which handles images and PDFs.
+- If the agent is busy, the prompt is queued and runs when it finishes the current task.
+
+### Accessibility
+
+- Everything works from the keyboard: Tab moves through the roster, Enter opens an agent, Ctrl+B collapses the roster, and the comment **+** appears when a line is focused.
+- With **reduce motion** on in your OS, nothing blinks or animates.
+
+## How it works
+
+- **Who's open:** while a terminal is open, Claude Code keeps `~/.claude/sessions/<pid>.json` with the folder and status (busy, idle, waiting). Each becomes an agent.
+- **What it's doing:** every 1.5 s the server reads only what was appended to the conversation in `~/.claude/projects/<folder>/<session>.jsonl` and turns it into steps, code and replies. Code comes from the file on disk, around the edited region.
+- **Context:** taken from the token usage Claude Code records on each model call (input plus cache read and cache write), the same number that decides when a session gets compacted.
+- **Messages and approvals** follow the protocol of the [Habblaud](https://github.com/marmottajr/habblaud) plugins, which also inspired reading sessions this way.
+
+## Privacy and security
+
+- **Nothing leaves your machine.** The server listens on `127.0.0.1` only, rejects requests with any other `Host` header (DNS-rebinding protection) and only accepts JSON `POST`s, so another website open in your browser can't send prompts to your agents.
+- It only **reads** Claude Code's files and never writes there. The one thing it writes is attachments, into the OS temp folder, with sanitized file names.
+- Using a different config folder? Set `CLAUDE_CONFIG_DIR` before `node server.mjs`.
+
+## Configuration
+
+The page is a single file, `index.html`; the server is `server.mjs`.
+
+| Setting | How |
+| --- | --- |
+| Port | `DOORMAN_PORT=5000 node server.mjs`. Habblaud's plugins look for 4747; with another port, also set `HABBLAUD_PORT` in Claude Code's `settings.json`. |
+| Context window | `DOORMAN_CONTEXTO=1000000` (see above). |
+| Claude config folder | `CLAUDE_CONFIG_DIR=/path/to/.claude` |
+| Agent names and order | `agentes.json` (see above). |
+| Colors | CSS variables at the top of `index.html` (`:root`). |
+| Demo team | The `AGENTES` list in `index.html` defines each sample agent (name, folder, state, files, opening script); `TAREFAS` defines what they do next, in a loop. |
+
+## Project layout
 
 ```
 doorman/
-├── index.html          a página inteira (HTML, CSS e JavaScript)
-├── server.mjs          servidor local: lê as sessões do Claude Code e fala com os plugins
-├── server.test.mjs     teste rápido (node server.test.mjs)
-├── agentes.exemplo.json  modelo do agentes.json (nomes e ordem dos agentes)
-├── abrir-doorman.bat   sobe o servidor e abre como app no Windows
+├── index.html            the whole page (HTML, CSS and JavaScript)
+├── server.mjs            local server: reads Claude Code sessions and talks to the plugins
+├── server.test.mjs       quick test (node server.test.mjs)
+├── agentes.exemplo.json  template for agentes.json (agent names and order)
+├── abrir-doorman.bat     starts the server and opens Doorman as an app on Windows
 └── docs/
     └── screenshot.png
 ```
 
-## Próximos passos
+## Roadmap
 
-- [x] Ligar cada agente a uma sessão real do Claude Code, com mensagens e aprovações pela tela.
-- [x] Comentar numa linha do código e mandar ao agente.
-- [ ] Game do barista (rascunho no ramo `3d-cafeteria`).
-- [ ] Mostrar os passos de cada subagente (hoje o robô menor e o bloco na conversa mostram só a tarefa).
+- [x] Connect each agent to a real Claude Code session, with prompts and approvals from the page.
+- [x] Comment on a code line and send it to the agent.
+- [x] Attachments and pasted images.
+- [x] Context usage per agent.
+- [ ] Desktop notification and a counter in the window title when an agent finishes or needs you.
+- [ ] Jump to the next agent waiting for you (Alt+↓) and approve with the keyboard.
+- [ ] Review everything an agent changed in its folder before letting it commit.
+- [ ] Open the current file in your editor at the changed line.
+- [ ] English interface.
 
-## Licença
+## License
 
 [MIT](LICENSE).

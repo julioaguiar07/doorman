@@ -24,6 +24,9 @@ const PORTA = Number(process.env.DOORMAN_PORT || 4747); // 4747 é a porta que o
 const CLAUDE = (process.env.CLAUDE_CONFIG_DIR || '').split(',')[0].trim() || join(homedir(), '.claude');
 const INICIO_MAX = 1_500_000; // na primeira leitura de uma conversa grande, só o fim
 const ANEXOS = join(tmpdir(), 'doorman-anexos'), ANEXO_MAX = 20 * 1024 * 1024; // anexos do chat: a sessão lê pelo caminho
+// janela de contexto: DOORMAN_CONTEXTO (ex.: 1000000) manda; senão 1 milhão se o modelo pede [1m] ou se a sessão já passou de 200 mil, e 200 mil no resto
+const JANELA_CTX = Number(process.env.DOORMAN_CONTEXTO) || 0;
+const janela = (s) => JANELA_CTX || (/\[1m\]/i.test(s.modelo || '') || (s.ctxMax || 0) > 200_000 ? 1_000_000 : 200_000);
 const FIO_MAX = 120, ABAS_MAX = 6, ARQ_MAX = 1_000_000, JANELA = 60, TERM_MAX = 1500, SAIDA_MAX = 120;
 
 // agentes.json (opcional, fica fora do git): [{"nome":"Financeiro","pasta":"C:\\...\\dre-gerencial"}]
@@ -90,7 +93,7 @@ export function linhasEdicao(texto, antes, depois) {
 // ---------- uma sessão: lê a conversa aos poucos e mantém o andar ----------
 const sessoes = new Map(); // sessionId -> estado
 export function novaSessao(id) {
-  return { id, arq: null, pos: 0, resto: '', fio: [], abas: new Map(), aba: null, versao: 0, mais: 0, menos: 0, subs: new Map(), ferr: new Map(), term: [], rodando: new Map() };
+  return { id, arq: null, pos: 0, resto: '', fio: [], abas: new Map(), aba: null, versao: 0, mais: 0, menos: 0, subs: new Map(), ferr: new Map(), term: [], rodando: new Map(), contexto: 0, ctxMax: 0, modelo: '' };
 }
 function abre(s, caminho, linhas) {
   s.abas.delete(caminho); s.abas.set(caminho, linhas);
@@ -185,6 +188,9 @@ export function linha(s, d) {
       }
     }
   } else if (d.type === 'assistant' && Array.isArray(c)) {
+    // contexto em uso = tudo o que entrou na última chamada ao modelo (entrada + cache lido + cache gravado)
+    const u = d.message?.usage;
+    if (u) { s.contexto = (u.input_tokens || 0) + (u.cache_read_input_tokens || 0) + (u.cache_creation_input_tokens || 0); s.modelo = d.message.model || s.modelo; s.ctxMax = Math.max(s.ctxMax || 0, s.contexto); }
     for (const b of c) {
       if (b.type === 'text' && b.text?.trim()) poe(s, { t: 'texto', v: md(b.text) });
       else if (b.type === 'tool_use') {
@@ -265,6 +271,7 @@ function estado() {
       estado: meus.length ? 'esperando' : ESTADO[sess.status] || 'trabalhando',
       linhas: Object.fromEntries(s.abas), aba: s.aba, versao: s.versao, mais: s.mais, menos: s.menos,
       subs: [...s.subs.values()], fio, plugin: temPlugin(sess.sessionId),
+      contexto: s.contexto ? { usado: s.contexto, janela: janela(s) } : null,
     };
   };
   for (const cfg of config) {

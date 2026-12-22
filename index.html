@@ -61,11 +61,11 @@ html[data-lado="fecha"]::view-transition-new(lado),html[data-lado="abre"]::view-
 .side h2{margin:0;font-size:12px;font-weight:600}
 .side .conta{padding:0 7px;border-radius:9px;background:var(--veu-2);font-weight:600;font-variant-numeric:tabular-nums}
 .lista{flex:1;min-height:0;display:flex;flex-direction:column;gap:2px;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
-.lista button{display:grid;grid-template-columns:32px minmax(0,1fr);grid-template-rows:auto auto;column-gap:12px;align-items:center;padding:8px;border:0;border-radius:10px;background:none;text-align:left;transition:background-color var(--dur),box-shadow var(--dur)}
+.lista button{display:grid;grid-template-columns:32px minmax(0,1fr);grid-template-rows:auto auto auto;column-gap:12px;align-items:center;padding:8px;border:0;border-radius:10px;background:none;text-align:left;transition:background-color var(--dur),box-shadow var(--dur)}
 .lista button:hover{background:var(--veu-2)}
 .lista button[data-estado="esperando"]{background:var(--warn-soft)}
 .lista button[aria-current="true"]{background:var(--surface);box-shadow:0 1px 3px var(--veu-3),0 0 0 1px var(--line)}
-.lista .av{position:relative;grid-row:1/3;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:var(--surface);color:var(--ink-3);font:600 12px var(--display);font-style:normal;letter-spacing:.01em;box-shadow:inset 0 0 0 1px var(--line-2)}
+.lista .av{position:relative;grid-row:1/4;align-self:center;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:var(--surface);color:var(--ink-3);font:600 12px var(--display);font-style:normal;letter-spacing:.01em;box-shadow:inset 0 0 0 1px var(--line-2)}
 .lista [data-estado="trabalhando"] .av{background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent-line)}
 .lista [data-estado="esperando"] .av{background:var(--surface);color:var(--warn-text);box-shadow:inset 0 0 0 1px var(--warn-line)}
 .lista [data-estado="pronto"] .av{background:var(--ok-soft);color:var(--ok-text);box-shadow:inset 0 0 0 1px var(--ok-line)}
@@ -142,6 +142,15 @@ html[data-lado="fecha"]::view-transition-new(lado),html[data-lado="abre"]::view-
 .cab h1{margin:0;text-wrap:balance;font:600 16px/1.3 var(--display);letter-spacing:-.01em;overflow-wrap:break-word;min-width:0}
 .cab .sub{font-size:12px;color:var(--ink-3);margin-top:2px;overflow-wrap:anywhere}
 .cab>div{flex:1;min-width:0}
+.ctx{flex:none;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ctx .medidor{width:72px;height:5px;border-radius:3px;background:var(--line);overflow:hidden}
+.ctx .medidor i{display:block;height:100%;width:100%;transform-origin:left;background:var(--ink-3);transition:transform .4s}
+.ctx[data-nivel="alto"] .medidor i,.lista [data-ctx="alto"] .ctxbar i{background:var(--warn)}
+.ctx[data-nivel="cheio"] .medidor i,.lista [data-ctx="cheio"] .ctxbar i{background:var(--red)}
+.ctx[data-nivel="alto"]{color:var(--warn-text)}.ctx[data-nivel="cheio"]{color:var(--red)}
+.lista .ctxbar{grid-column:2;height:3px;margin-top:5px;border-radius:2px;background:var(--veu-3);overflow:hidden;transition:opacity .2s}
+.lista .ctxbar i{display:block;height:100%;width:100%;transform-origin:left;background:var(--alu-4)}
+.recolhida .lista .ctxbar{opacity:0}
 .selo{flex:none;font-size:12px;font-weight:600;padding:3px 10px;border-radius:12px;background:var(--accent-soft);color:var(--accent)}
 .selo[data-estado="esperando"]{background:var(--warn-soft);color:var(--warn-text)}
 .selo[data-estado="pronto"]{background:var(--ok-soft);color:var(--ok-text)}
@@ -235,8 +244,10 @@ html[data-lado="fecha"]::view-transition-new(lado),html[data-lado="abre"]::view-
 .anexo button{flex:none;width:24px;height:24px;padding:0;border:0;border-radius:6px;background:none;color:var(--ink-3);font-size:15px;line-height:1}
 .anexo button:hover{background:var(--veu-2);color:var(--ink)}
 .painel.soltando .envio form{box-shadow:0 0 0 2px var(--accent),0 2px 12px var(--veu-3)}
-.envio input{flex:1;min-width:0;height:36px;padding:0 4px;border:0;background:none;color:var(--ink);font:inherit;font-size:14px}
-.envio input:focus-visible{outline:none}
+.envio textarea{flex:1;min-width:0;min-height:36px;max-height:220px;padding:8px 4px;resize:none;overflow-y:auto;line-height:20px;scrollbar-width:thin;border:0;background:none;color:var(--ink);font:inherit;font-size:14px}
+.envio textarea:focus-visible{outline:none}
+.envio .dica-envio{margin:6px 4px 0;font-size:11px;color:var(--ink-3);text-align:right}
+.envio .dica-envio kbd{font:inherit;font-weight:600}
 .envio .enviar{width:36px;height:36px;padding:0;border-radius:10px}
 .painel{display:grid;grid-template-columns:minmax(0,1fr) 9px var(--codigo-w);grid-template-rows:auto auto auto minmax(0,1fr) auto;grid-template-areas:"cab cab cab" "fio div abas" "fio div barra" "fio div fonte" "envio div fonte"}
 .cab{grid-area:cab}.abas{grid-area:abas;padding-left:0}.fio{grid-area:fio;padding-inline:max(18px,calc((100% - 740px)/2))}.envio{grid-area:envio;padding-inline:max(18px,calc((100% - 740px)/2))}
@@ -287,7 +298,7 @@ html[data-lado="fecha"]::view-transition-new(lado),html[data-lado="abre"]::view-
           </header>
     <div class="area">
       <section class="painel" aria-label="Agente aberto">
-        <div class="cab"><div><h1 id="nome"></h1><div class="sub" id="sub"></div></div><span class="selo" id="selo"></span></div>
+        <div class="cab"><div><h1 id="nome"></h1><div class="sub" id="sub"></div></div><span class="ctx" id="ctx" hidden></span><span class="selo" id="selo"></span></div>
         <div class="abas" role="tablist" id="abas"></div>
         <div class="codbar" id="codbar" hidden></div>
         <div class="fonte" id="fonte"></div>
@@ -295,7 +306,7 @@ html[data-lado="fecha"]::view-transition-new(lado),html[data-lado="abre"]::view-
         <div class="fio" id="fio" aria-live="polite"></div>
         <div class="envio">
           <label for="msg" id="rotulo" class="so-leitor">Mensagem</label>
-          <form id="form"><div class="anexos" id="anexos" hidden></div><div class="linha"><button type="button" class="clipe" id="clipe" aria-label="Anexar arquivo ou foto" title="Anexar arquivo ou foto (ou cole uma imagem com Ctrl+V)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M13.5 7.5l-5.6 5.6a3.4 3.4 0 01-4.8-4.8l5.9-5.9a2.3 2.3 0 013.2 3.2L6.4 11.4a1.1 1.1 0 01-1.6-1.6L10 4.6"/></svg></button><input id="msg" autocomplete="off" placeholder="Escreva o pedido"><button class="btn cheio enviar" id="enviar" aria-label="Enviar"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg></button></div><input type="file" id="arquivo" multiple hidden></form>
+          <form id="form"><div class="anexos" id="anexos" hidden></div><div class="linha"><button type="button" class="clipe" id="clipe" aria-label="Anexar arquivo ou foto" title="Anexar arquivo ou foto (ou cole uma imagem com Ctrl+V)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M13.5 7.5l-5.6 5.6a3.4 3.4 0 01-4.8-4.8l5.9-5.9a2.3 2.3 0 013.2 3.2L6.4 11.4a1.1 1.1 0 01-1.6-1.6L10 4.6"/></svg></button><textarea id="msg" rows="1" autocomplete="off" placeholder="Escreva o pedido" aria-keyshortcuts="Enter"></textarea><button class="btn cheio enviar" id="enviar" aria-label="Enviar"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg></button></div><input type="file" id="arquivo" multiple hidden></form><p class="dica-envio"><kbd>Enter</kbd> envia, <kbd>Shift+Enter</kbd> quebra a linha, <kbd>↑</kbd> repete o último pedido</p>
         </div>
         <button class="novidade" id="novidade" hidden></button>
       </section>
@@ -387,7 +398,7 @@ const dorme = (ms)=>new Promise((r)=>setTimeout(r, QUIETO.matches ? 0 : ms));
 const espera = (ms)=>new Promise((r)=>setTimeout(r, ms)); // pausa entre tarefas: não é animação, vale também com movimento reduzido
 
 // cada arquivo vira linhas {txt, tipo:'ctx'|'add'|'del'}
-AGENTES.forEach((a)=>{ a.linhas={}; for (const [k,v] of Object.entries(a.arquivos)) a.linhas[k]=v.map((txt)=>({txt,tipo:'ctx'})); a.aba=a.ativo; a.mais=0; a.menos=0; });
+AGENTES.forEach((a,k)=>{ a.contexto={usado:[38,412,121,264,742,96,18,920][k%8]*1000,janela:1e6}; a.linhas={}; for (const [k,v] of Object.entries(a.arquivos)) a.linhas[k]=v.map((txt)=>({txt,tipo:'ctx'})); a.aba=a.ativo; a.mais=0; a.menos=0; });
 
 // ===== realce de sintaxe =====
 const KW = /^(import|from|export|function|const|let|return|if|else|def|not|None|async|await|new|test|expect|SELECT|FROM|JOIN|USING|WHERE|GROUP|BY|ORDER|DESC|AS|AND|OR)$/;
@@ -423,17 +434,24 @@ const iniciais=(n)=>{ const p=n.trim().split(/[\s_-]+/); return (p.length>1?p[0]
 const GERUNDIO={Leu:'Lendo',Editou:'Editando',Rodou:'Rodando',Consultou:'Consultando',Buscou:'Buscando'};
 // o passo em andamento, em poucas palavras ("Editando fila.ts")
 function agora(a){ const p=[...(a.fio||[])].reverse().find(m=>m.t==='passo'&&m.agora); return p ? `${GERUNDIO[p.verbo]||p.verbo} ${String(p.alvo||'').split(/[\\/]/).pop()}` : ''; }
+// contexto: quanto da janela do modelo a conversa já ocupa (perto do fim, o Claude Code compacta e resume)
+const mil=(n)=>n>=1e6?`${(n/1e6).toLocaleString('pt-BR',{maximumFractionDigits:1})} mi`:`${Math.round(n/1e3)} mil`;
+function ctxInfo(a){ const c=a.contexto; if(!c||!c.janela) return null; const frac=Math.min(1,c.usado/c.janela), pct=Math.round(frac*100);
+  return {frac,pct,nivel:pct>=90?'cheio':pct>=70?'alto':'',txt:`${mil(c.usado)} de ${mil(c.janela)} tokens`}; }
+function desenhaCtx(a){ const el=$('ctx'), c=ctxInfo(a); el.hidden=!c; if(!c) return; el.dataset.nivel=c.nivel;
+  el.title=`Contexto: ${c.txt}${c.nivel?'. Perto do limite, o Claude Code resume a conversa e detalhes antigos podem se perder.':''}`;
+  el.innerHTML=`<span>Contexto</span><span class="medidor" role="meter" aria-label="Contexto usado" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${c.pct}"><i style="transform:scaleX(${c.frac})"></i></span><span>${c.pct}%</span>`; }
 function desenhaTorre(){ // lista do time, resumo e placar
   const lista=$('lista');
   const itens=lista.querySelectorAll(':scope>button');
-  if(itens.length!==AGENTES.length){ itens.forEach(b=>b.remove()); AGENTES.forEach((a,k)=>{ const b=document.createElement('button'); b.innerHTML='<i class="av" aria-hidden="true"></i><b></b><span></span>'; b.onclick=()=>escolhe(AGENTES[k]); lista.appendChild(b); }); }
+  if(itens.length!==AGENTES.length){ itens.forEach(b=>b.remove()); AGENTES.forEach((a,k)=>{ const b=document.createElement('button'); b.innerHTML='<i class="av" aria-hidden="true"></i><b></b><span></span><span class="ctxbar" aria-hidden="true"><i></i></span>'; b.onclick=()=>escolhe(AGENTES[k]); lista.appendChild(b); }); }
   const botoes=lista.querySelectorAll(':scope>button');
-  AGENTES.forEach((a,k)=>{ const b=botoes[k], v=vista(a); b.dataset.estado=v; b.setAttribute('aria-current',a===sel); const est=ESTADO_TXT[v][0].toUpperCase()+ESTADO_TXT[v].slice(1), faz=v==='trabalhando'?agora(a):''; b.children[0].textContent=iniciais(a.nome); b.children[1].textContent=a.nome; b.children[2].textContent=faz||est; b.title=`${a.nome}: ${faz||est}`; });
+  AGENTES.forEach((a,k)=>{ const b=botoes[k], v=vista(a); b.dataset.estado=v; b.setAttribute('aria-current',a===sel); const est=ESTADO_TXT[v][0].toUpperCase()+ESTADO_TXT[v].slice(1), faz=v==='trabalhando'?agora(a):''; b.children[0].textContent=iniciais(a.nome); b.children[1].textContent=a.nome; b.children[2].textContent=faz||est; const c=ctxInfo(a); b.dataset.ctx=c?c.nivel:''; b.children[3].hidden=!c; if(c) b.children[3].firstChild.style.transform=`scaleX(${c.frac})`; b.title=`${a.nome}: ${faz||est}${c?`, contexto ${c.pct}%`:''}`; });
   $('conta').textContent=AGENTES.length||'';
   const n=(e)=>AGENTES.filter(a=>a.vista===e).length, w=n('esperando'), p=n('pronto');
   mostraPlacar(PLACAR || placarDemo());
   $('resumo').innerHTML=`${n('trabalhando')} trabalhando${p?`, ${p} pronto${p>1?'s':''}`:''}${w?`, <b>${w} esperando você</b>`:''}, ${n('livre')} livres`;
-  if(sel){ const s=$('selo'); s.dataset.estado=sel.vista||sel.estado; s.textContent=SELO_TXT[s.dataset.estado]; }
+  if(sel){ const s=$('selo'); s.dataset.estado=sel.vista||sel.estado; s.textContent=SELO_TXT[s.dataset.estado]; desenhaCtx(sel); }
 }
 
 // ===== código, com comentário na linha que vai direto para o agente =====
@@ -613,6 +631,13 @@ painel.addEventListener('dragover',(e)=>{ if(![...e.dataTransfer.types].includes
 painel.addEventListener('dragleave',(e)=>{ if(!painel.contains(e.relatedTarget)) painel.classList.remove('soltando'); });
 painel.addEventListener('drop',(e)=>{ if(!e.dataTransfer.files.length) return; e.preventDefault(); painel.classList.remove('soltando'); anexa([...e.dataTransfer.files]); });
 const base64=(arq)=>new Promise((ok,erro)=>{ const r=new FileReader(); r.onload=()=>ok(String(r.result).split(',')[1]); r.onerror=erro; r.readAsDataURL(arq); });
+// a caixa cresce com o texto; Enter envia, Shift+Enter quebra a linha, ↑ na caixa vazia traz o último pedido deste agente
+const historico=new Map(); // id do agente -> pedidos enviados daqui
+function ajustaCaixa(){ const m=$('msg'); m.style.height='auto'; m.style.height=Math.min(m.scrollHeight,220)+'px'; }
+$('msg').addEventListener('input',ajustaCaixa);
+$('msg').addEventListener('keydown',(e)=>{ const m=$('msg');
+  if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){ e.preventDefault(); $('form').requestSubmit(); return; }
+  if(e.key==='ArrowUp'&&!m.value){ const h=historico.get(sel?.id); if(h?.length){ e.preventDefault(); m.value=h.at(-1); ajustaCaixa(); m.setSelectionRange(m.value.length,m.value.length); } } });
 $('form').addEventListener('submit',async (e)=>{
   e.preventDefault(); const v=$('msg').value.trim(), lista=anexos; if(!v&&!lista.length)return;
   let texto=v||'Veja os anexos.';
@@ -625,8 +650,9 @@ $('form').addEventListener('submit',async (e)=>{
       $('enviar').disabled=false;
     } else texto+=`\n\nAnexos: ${lista.map(x=>x.arquivo.name).join(', ')}`;
   }
-  lista.forEach(x=>x.url&&URL.revokeObjectURL(x.url)); anexos=[]; mostraAnexos(); $('msg').value='';
-  envia(texto, ()=>{ $('msg').value=v; });
+  if(v){ const h=historico.get(sel.id)||historico.set(sel.id,[]).get(sel.id); h.push(v); }
+  lista.forEach(x=>x.url&&URL.revokeObjectURL(x.url)); anexos=[]; mostraAnexos(); $('msg').value=''; ajustaCaixa();
+  envia(texto, ()=>{ $('msg').value=v; ajustaCaixa(); });
 });
 
 // ===== modo real: a página veio do server.mjs e lê as sessões abertas =====
