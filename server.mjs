@@ -177,6 +177,8 @@ function conta(s, d, tipo, valor) {
 }
 export function linha(s, d) {
   if (d.isSidechain || d.isMeta || d.isCompactSummary) return;
+  // depois do /compact o tamanho novo só viria na próxima resposta; o marcador já traz o valor
+  if (d.subtype === 'compact_boundary') { if (d.compactMetadata?.postTokens) s.contexto = d.compactMetadata.postTokens; return; }
   const c = d.message?.content;
   if (d.type === 'user') {
     if (typeof c === 'string') { if (!c.startsWith('<') && c.trim()) { poe(s, { t: 'voce', v: c }); conta(s, d, 'pedidos'); } return; }
