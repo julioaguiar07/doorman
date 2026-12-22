@@ -24,9 +24,10 @@ const PORTA = Number(process.env.DOORMAN_PORT || 4747); // 4747 é a porta que o
 const CLAUDE = (process.env.CLAUDE_CONFIG_DIR || '').split(',')[0].trim() || join(homedir(), '.claude');
 const INICIO_MAX = 1_500_000; // na primeira leitura de uma conversa grande, só o fim
 const ANEXOS = join(tmpdir(), 'doorman-anexos'), ANEXO_MAX = 20 * 1024 * 1024; // anexos do chat: a sessão lê pelo caminho
-// janela de contexto: DOORMAN_CONTEXTO (ex.: 1000000) manda; senão 1 milhão se o modelo pede [1m] ou se a sessão já passou de 200 mil, e 200 mil no resto
+// janela de contexto (o arquivo da conversa não diz): DOORMAN_CONTEXTO manda (o /context do Claude Code mostra o valor certo);
+// sem ela, 1 milhão se o modelo pede [1m], 400 mil se a sessão já passou de 200 mil, e 200 mil no resto
 const JANELA_CTX = Number(process.env.DOORMAN_CONTEXTO) || 0;
-const janela = (s) => JANELA_CTX || (/\[1m\]/i.test(s.modelo || '') || (s.ctxMax || 0) > 200_000 ? 1_000_000 : 200_000);
+const janela = (s) => JANELA_CTX || (/\[1m\]/i.test(s.modelo || '') ? 1_000_000 : (s.ctxMax || 0) > 200_000 ? 400_000 : 200_000);
 const FIO_MAX = 120, ABAS_MAX = 6, ARQ_MAX = 1_000_000, JANELA = 60, TERM_MAX = 1500, SAIDA_MAX = 120;
 
 // agentes.json (opcional, fica fora do git): [{"nome":"Financeiro","pasta":"C:\\...\\dre-gerencial"}]

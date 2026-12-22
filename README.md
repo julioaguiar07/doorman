@@ -76,18 +76,18 @@ By default an agent takes its session name or folder name. To set your own names
 
 ### Context window size
 
-The context meter needs to know the size of the window. Set it explicitly if your sessions use the 1M-token context:
+Claude Code's transcript records how many tokens each call used, but not how big the window is. To get the exact size, run **`/context`** in any Claude Code terminal: it prints something like `248k/400k tokens`, and the second number is your window. Then start Doorman with it:
 
 ```bash
-DOORMAN_CONTEXTO=1000000 node server.mjs
+DOORMAN_CONTEXTO=400000 node server.mjs
 ```
 
 ```bat
-set DOORMAN_CONTEXTO=1000000
+set DOORMAN_CONTEXTO=400000
 call "C:\path\to\doorman\abrir-doorman.bat"
 ```
 
-Without it, Doorman assumes 1M when the model id asks for `[1m]` or once a session has gone past 200k tokens, and 200k otherwise.
+Without it, Doorman guesses: 1M when the model id asks for `[1m]`, 400k once a session has gone past 200k tokens, and 200k otherwise.
 
 ## Using it
 
