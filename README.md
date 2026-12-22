@@ -116,7 +116,11 @@ Working time comes from the conversation files, so it covers the whole day even 
 
 ### TV mode
 
-The screen icon at the top right puts the team on full screen, made for a second monitor or a TV across the room: one large card per agent with its mark, state, current action, activity of the last hour and context, agents that need you first (with an amber frame) and a big clock. The title says how many agents are waiting for you. It updates live; **Esc** leaves.
+The screen icon at the top right puts the team on full screen, made for a second monitor or a TV across the room: one large card per agent with its mark, state, current action, its last three messages (yours and the agent's, updating as they arrive), activity of the last hour and context, agents that need you first (with an amber frame) and a big clock. The title says how many agents are waiting for you. It updates live; **Esc** leaves.
+
+### Light and dark theme
+
+The sun and moon icon at the top right switches between a light and a dark theme (neutral graphite, the roster one shade darker than the rest). Doorman follows your system setting until you choose; your choice is saved and applied before the page paints, so there is no flash.
 
 ### Day retrospective
 
@@ -224,6 +228,7 @@ doorman/
 - [x] Cache timer, today's spend per agent and the agent X-ray.
 - [x] Today's timeline and session replay.
 - [x] TV mode and day retrospective.
+- [x] Dark theme, and the latest messages of each agent in TV mode.
 - [ ] Desktop notification and a counter in the window title when an agent finishes or needs you.
 - [ ] Jump to the next agent waiting for you (Alt+↓) and approve with the keyboard.
 - [ ] Review everything an agent changed in its folder before letting it commit.
