@@ -3,14 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Doorman: escritório dos seus agentes</title>
-<meta name="description" content="Doorman: os seus agentes do Claude Code num escritório. Cada mesa é um terminal aberto; clique para ver o código e conversar.">
+<title>Doorman: o time dos seus agentes</title>
+<meta name="description" content="Doorman: os seus agentes do Claude Code numa tela só. Cada terminal aberto é um agente; clique para ver o código e conversar.">
 <style>
-/* Hallmark · v2.0.0 · shape: app screen · theme: custom (empresarial neutro, fonte do sistema) · signature: cada agente é um aparelho de alumínio cuja luz na borda mostra o estado */
-/* critique: ferramenta de trabalho sóbria; o time fica sempre à esquerda, o escritório é o mapa e o trabalho acontece no painel de código e conversa */
+/* Hallmark · v2.0.0 · shape: app screen · theme: custom (empresarial neutro, fonte do sistema) · signature: o time sempre à esquerda e cada conversa com o código ao vivo ao lado */
+/* critique: ferramenta de trabalho sóbria; o time fica sempre à esquerda e o trabalho acontece na conversa com o código ao lado */
 /* Hallmark · waive 24b · espaçamentos de 2, 6, 10 e 14px · editor e conversa são desenho denso de app */
-/* Hallmark · waive 80 · div.escritorio, 53 formas · é a interface: cada mesa é um botão e a luz do aparelho mostra o estado do agente, não é ilustração */
-/* Hallmark · waive 39b · rótulos das mesas com 28px de altura · ficam sobre o desenho e a mesa inteira também é clicável */
 :root{
   --bg:#f5f5f4; --side:#efefed; --surface:#fdfdfc; --surface-2:#f4f4f3; --ink:#1d1d1f; --ink-2:#3a3a3c; --ink-3:#6b6b70; --line:#e4e4e1; --line-2:#d4d4d0; --campo:#8a8a8f;
   --accent:#0a64d6; --accent-ink:#fcfdff; --accent-soft:#e9f1fc; --accent-line:#b6cff3;
@@ -21,8 +19,8 @@
   --code-bg:#1e1e1f; --code-ink:#d6d6d6; --code-no:#8a8a8a; --code-line:#2c2c2e; --code-hover:#2a2a2c;
   --add-bg:#1d3a2a; --add-ink:#86e1ad; --del-bg:#3d1f25; --del-ink:#ff9da8;
   --k:#c586c0; --s:#ce9178; --f:#dcdcaa; --t:#4ec9b0; --n:#b5cea8; --c:#7ca668;
-  --chao:#fafaf9; --chao-lado:#e2e2df; --chao-lado-2:#d3d3cf;
-  --mesa:#fdfdfc; --mesa-lado:#e6e6e3; --mesa-lado-2:#d6d6d2; --sombra:rgba(0,0,0,.07); --sombra-forte:rgba(0,0,0,.32);
+
+  --sombra:rgba(0,0,0,.07); --sombra-forte:rgba(0,0,0,.32);
   --alu-1:#fdfdfd; --alu-2:#e9e9ec; --alu-3:#c9c9ce; --alu-4:#a9a9b0; --vidro:#121316; --vidro-2:#2a2c31;
   --luz-1:#4f8cff; --luz-2:#a173ff; --luz-3:#38d0ff; --luz-ok:#34c77b; --luz-ok-2:#9be7c0; --luz-warn:#ffae1f; --luz-warn-2:#ff7a3d; --luz-off:#e8e8ee;
   --mono:'Cascadia Code','SF Mono',ui-monospace,Consolas,monospace;
@@ -41,11 +39,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
 .so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 /* casca: time à esquerda, área de trabalho à direita */
-.app{--painel-w:620px;--fonte-h:46%;--codigo-w:48%;display:grid;height:100vh;min-height:0;grid-template-columns:256px minmax(0,1fr)}
+.app{--fonte-h:46%;--codigo-w:48%;display:grid;height:100vh;min-height:0;grid-template-columns:256px minmax(0,1fr)}
 .side{display:flex;flex-direction:column;min-height:0;background:var(--side);border-right:1px solid var(--line);padding:14px 10px 12px}
 .brand{display:flex;align-items:center;gap:10px;padding:4px 8px 14px;font:600 15px var(--display);letter-spacing:-.01em}
 .brand i{width:26px;height:26px;border-radius:7px;background:var(--primary);display:grid;place-items:center;color:var(--primary-ink)}
-.busca-btn{display:flex;align-items:center;gap:8px;width:100%;height:34px;padding:0 10px;border:0;border-radius:8px;background:var(--surface);box-shadow:var(--elev);color:var(--ink-3);font-size:13px;transition:box-shadow var(--dur)}
+.busca-btn{display:flex;white-space:nowrap;align-items:center;gap:8px;width:100%;height:34px;padding:0 10px;border:0;border-radius:8px;background:var(--surface);box-shadow:var(--elev);color:var(--ink-3);font-size:13px;transition:box-shadow var(--dur)}
 .busca-btn:hover{box-shadow:0 0 0 1px var(--line-2)}
 .busca-btn kbd{margin-left:auto;font:inherit;font-size:12px;color:var(--ink-3)}
 .side h2{margin:18px 8px 6px;font-size:12px;font-weight:600;color:var(--ink-3)}
@@ -75,10 +73,6 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
 .resumo{font-size:13px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .resumo b{color:var(--warn-text);font-weight:600}
 .top .vazio-flex{flex:1}
-.modos{display:flex;padding:2px;gap:2px;border-radius:8px;background:var(--veu-2)}
-.modos button{display:flex;align-items:center;gap:6px;height:28px;padding:0 10px;border:0;border-radius:6px;background:none;font-size:13px;color:var(--ink-3);white-space:nowrap;transition:background-color var(--dur),color var(--dur)}
-.modos button:hover{color:var(--ink)}
-.modos button[aria-pressed="true"]{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:0 1px 2px var(--veu-4),0 0 0 .5px var(--veu-3)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;height:32px;padding:0 12px;border-radius:8px;border:0;background:var(--surface);box-shadow:var(--elev);font-size:13px;font-weight:500;transition:background-color var(--dur),box-shadow var(--dur)}
 .btn:hover{background:var(--surface-2)}
 .btn:active{transform:translateY(.5px)}
@@ -87,51 +81,15 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
 .btn.cheio:hover{background:var(--ink-2)}
 .side .btn{width:100%;justify-content:flex-start;height:34px}
 
-.area{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 9px var(--painel-w);grid-template-areas:"lado div painel";padding:14px 14px 14px 0}
-.area>.lado{grid-area:lado}.area>.painel{grid-area:painel}.area>.divisor{grid-area:div}
-.app[data-modo="conversa"] .area{grid-template-columns:minmax(0,1fr);grid-template-areas:"painel";padding-left:14px}
-.app[data-modo="escritorio"] .area{grid-template-columns:minmax(0,1fr);grid-template-areas:"lado"}
-.app[data-modo="conversa"] .lado,.app[data-modo="conversa"] .area>.divisor,.app[data-modo="escritorio"] .painel,.app[data-modo="escritorio"] .area>.divisor{display:none}
+.area{flex:1;min-height:0;display:flex;padding:14px}
+.area>.painel{flex:1;min-width:0}
 .divisor{position:relative;cursor:col-resize;touch-action:none}
 .divisor::after{content:"";position:absolute;inset:44% 3px;border-radius:2px;background:var(--line-2);transition:background-color var(--dur)}
 .divisor:hover::after,.divisor:focus-visible::after,.divisor[data-ativo]::after{background:var(--accent)}
 .divisor:focus-visible{outline:none}
-.divisor.horiz{cursor:row-resize;height:9px;flex:none;margin:0 18px}
-.divisor.horiz::after{inset:3px 44%}
 
-/* escritório */
-.lado{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0}
-.escritorio{position:relative;flex:1;min-height:0}
-.escritorio svg{position:absolute;inset:0;width:100%;height:100%}
-.rotulos{position:absolute;inset:0;pointer-events:none}
-.rotulo{position:relative;z-index:1;pointer-events:auto;max-width:calc(100% - 16px);height:28px;padding:0 12px;border-radius:14px;border:0;background:var(--surface);box-shadow:var(--elev);font-size:12px;font-weight:600;white-space:nowrap;max-width:220px;overflow:hidden;text-overflow:ellipsis;transition:background-color var(--dur),box-shadow var(--dur)}
-.rotulo:hover{box-shadow:0 0 0 1px var(--line-2),0 2px 6px var(--veu-3)}
-.rotulo[data-estado="esperando"]{background:var(--warn-soft);color:var(--warn-text)}
-.rotulo[data-estado="pronto"]{background:var(--ok-soft);color:var(--ok-text)}
-.rotulo[data-estado="livre"]{color:var(--ink-3);font-weight:500}
-.rotulo[aria-pressed="true"]{background:var(--primary);color:var(--primary-ink)}
-.mesa{cursor:pointer}
-/* planta baixa: piso claro, mesas brancas vistas de cima, um aparelho de alumínio em cada uma */
-@property --giro{syntax:'<angle>';inherits:false;initial-value:0deg}
-.planta{position:absolute;inset:64px 18px 12px;border-radius:20px;background:var(--chao);box-shadow:inset 0 0 0 1px var(--line);display:grid;grid-template-columns:repeat(var(--cols,4),var(--mesa-w,180px));gap:18px;padding:22px;align-content:center;justify-content:center;pointer-events:auto}
-.mesa{--cor:var(--alu-4);--dev:calc(var(--mesa-w,180px)*.3);position:relative;isolation:isolate;aspect-ratio:1.3;border-radius:16px;background:linear-gradient(var(--surface),var(--surface-2));box-shadow:0 1px 1px var(--veu-1),0 10px 24px var(--veu-3),0 0 0 1px var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14%;transition:box-shadow var(--dur)}
-.mesa:hover{box-shadow:0 1px 1px var(--veu-1),0 12px 28px var(--veu-4),0 0 0 1px var(--line-2)}
-.mesa[aria-current="true"]{box-shadow:0 0 0 2px var(--accent),0 12px 28px var(--veu-4)}
-.mesa[data-estado="trabalhando"]{--cor:var(--luz-1)} .mesa[data-estado="pronto"]{--cor:var(--luz-ok)} .mesa[data-estado="esperando"]{--cor:var(--luz-warn)}
-.dev{position:relative;flex:none;width:var(--dev);height:var(--dev);border-radius:30%;background:linear-gradient(145deg,var(--alu-1),var(--alu-2) 55%,var(--alu-3));box-shadow:inset 0 1px 1px var(--alu-1),inset 0 -2px 3px var(--veu-3),0 5px 12px var(--veu-4),0 1px 2px var(--veu-3)}
-.dev::before{content:"";position:absolute;inset:-5px;z-index:-1;border-radius:34%;background:var(--cor);filter:blur(7px);opacity:0;transition:opacity .5s}
-.dev::after{content:"";position:absolute;inset:35%;border-radius:50%;background:radial-gradient(circle at 40% 32%,var(--vidro-2),var(--vidro) 70%);box-shadow:inset 0 1px 2px var(--veu-5),0 1px 0 var(--alu-1)}
-.dev i{position:absolute;inset:44%;z-index:1;border-radius:50%;background:var(--cor);box-shadow:0 0 6px var(--cor);opacity:0;transition:opacity .5s}
-.mesa[data-estado="trabalhando"] .dev::before{opacity:.9;background:conic-gradient(from var(--giro),var(--cor),transparent 35%,var(--cor) 55%,transparent 85%,var(--cor));animation:giro 2.8s linear infinite}
-.mesa[data-estado="pronto"] .dev::before{opacity:.55}
-.mesa[data-estado="esperando"] .dev::before{opacity:.75;animation:respira 2.2s ease-in-out infinite}
-.mesa[data-estado="trabalhando"] .dev i,.mesa[data-estado="pronto"] .dev i,.mesa[data-estado="esperando"] .dev i{opacity:1}
-.robos{position:absolute;top:10px;right:10px;display:flex;gap:6px}
-.mesa .dev.sub{--cor:var(--sub);--dev:16px;border-radius:30%}
-.mesa .dev.sub::before{inset:-3px;filter:blur(3px);opacity:.9;background:conic-gradient(from var(--giro),var(--cor),transparent 45%,var(--cor));animation:giro 1.6s linear infinite}
-.mesa .dev.sub i{opacity:1;inset:38%}
-@keyframes giro{to{--giro:360deg}}
-@keyframes respira{50%{opacity:.35}}
+
+/* placar de hoje, na barra do topo */
 .placar{position:absolute;top:6px;left:24px;z-index:1;display:flex;align-items:flex-end;gap:28px;font-size:12px;color:var(--ink-3);white-space:nowrap}
 .placar>span{display:flex;flex-direction:column;gap:3px}
 .placar .hoje{align-self:flex-end;font-weight:600;color:var(--ink-2)}
@@ -142,10 +100,6 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
 .top .placar .hoje{align-self:auto}
 .placar.pulou b{animation:pulo .6s ease-out}
 @keyframes pulo{30%{color:var(--accent)}}
-.legenda{display:flex;flex-wrap:wrap;gap:16px;padding:0 24px 8px;font-size:12px;color:var(--ink-3)}
-.legenda span{display:flex;align-items:center;gap:6px}
-.legenda i{width:10px;height:10px;border-radius:50%}
-.vazio-escritorio{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--ink-3);font-size:14px;line-height:1.6;padding:24px}
 
 /* painel do agente: código em cima, conversa embaixo */
 .painel{background:var(--surface);border-radius:12px;box-shadow:var(--elev-2);display:flex;flex-direction:column;min-height:0;overflow:hidden}
@@ -223,11 +177,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
 .envio input{flex:1;min-width:0;height:36px;padding:0;border:0;background:none;color:var(--ink);font:inherit;font-size:14px}
 .envio input:focus-visible{outline:none}
 .envio .enviar{width:36px;height:36px;padding:0;border-radius:10px}
-.app[data-modo="conversa"] .painel{display:grid;grid-template-columns:minmax(0,1fr) 9px var(--codigo-w);grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"cab cab cab" "fio div abas" "fio div fonte" "envio div fonte"}
-.app[data-modo="conversa"] .cab{grid-area:cab}.app[data-modo="conversa"] .abas{grid-area:abas;padding-left:0}.app[data-modo="conversa"] .fio{grid-area:fio;padding-inline:max(18px,calc((100% - 740px)/2))}.app[data-modo="conversa"] .envio{grid-area:envio;padding-inline:max(18px,calc((100% - 740px)/2))}
-.app[data-modo="conversa"] .fonte{grid-area:fonte;margin:0 18px 16px 0}
-.app[data-modo="conversa"] .painel>.divisor{grid-area:div;cursor:col-resize;height:auto;margin:12px 0 16px}
-.app[data-modo="conversa"] .painel>.divisor::after{inset:44% 3px}
+.painel{display:grid;grid-template-columns:minmax(0,1fr) 9px var(--codigo-w);grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"cab cab cab" "fio div abas" "fio div fonte" "envio div fonte"}
+.cab{grid-area:cab}.abas{grid-area:abas;padding-left:0}.fio{grid-area:fio;padding-inline:max(18px,calc((100% - 740px)/2))}.envio{grid-area:envio;padding-inline:max(18px,calc((100% - 740px)/2))}
+.fonte{grid-area:fonte;margin:0 18px 16px 0}
+.painel>.divisor{grid-area:div;cursor:col-resize;height:auto;margin:12px 0 16px}
+.painel>.divisor::after{inset:44% 3px}
 
 .busca{width:min(620px,92vw);margin:14vh auto auto;padding:0;border:0;border-radius:14px;background:var(--surface);color:var(--ink);box-shadow:0 24px 64px var(--veu-5),0 0 0 1px var(--line)}
 .busca::backdrop{background:var(--veu-5)}
@@ -241,12 +195,12 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
 .achado:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .busca .dica{margin:0;padding:10px 18px;font-size:12px;color:var(--ink-3);border-top:1px solid var(--line)}
 
-@media (max-width:760px){.top{flex-wrap:wrap;height:auto;padding:10px 16px;gap:10px}.top .resumo,.top .vazio-flex,.modos{display:none}.legenda{padding:0 16px 16px}}
-@media (max-width:1100px){.app{grid-template-columns:minmax(0,1fr);height:auto}.side{border-right:0;border-bottom:1px solid var(--line)}.lista{max-height:220px}.area,.app[data-modo] .area{grid-template-columns:minmax(0,1fr);grid-template-areas:"lado" "painel";padding:12px}.area>.divisor{display:none}.app[data-modo="conversa"] .painel{display:flex}.modos{display:none}.escritorio{min-height:480px}.painel{min-height:90vh}.app[data-modo] .lado,.app[data-modo] .painel{display:flex}}
+@media (max-width:760px){.top{flex-wrap:wrap;height:auto;padding:10px 16px;gap:10px}.top .resumo,.top .vazio-flex{display:none}}
+@media (max-width:1100px){.app{grid-template-columns:minmax(0,1fr);height:auto}.side{border-right:0;border-bottom:1px solid var(--line)}.lista{max-height:220px}.area{padding:12px}.painel{display:flex;min-height:90vh}.painel>.divisor{display:none}}
 @media (prefers-reduced-motion:reduce){
-  .dev::before,.cursor,.placar.pulou b{animation:none!important}
+  .cursor,.placar.pulou b{animation:none}
   .fio .achou{animation:none;outline:2px solid var(--accent)}
-  .btn,.rotulo,.subag .seta,.ln .comenta,.mesa,.dev::before,.dev i{transition:none}
+  .btn,.subag .seta,.ln .comenta{transition:none}
 }
 </style>
 </head>
@@ -267,23 +221,14 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
     <header class="top">
       <span class="resumo" id="resumo"></span>
       <span class="vazio-flex"></span>
-      <div class="modos" role="group" aria-label="Como mostrar"><button data-modo="misto" title="Escritório e conversa (Alt 1)">Os dois</button><button data-modo="conversa" title="Só a conversa, com o código do lado (Alt 2)">Conversa</button><button data-modo="escritorio" title="Só o escritório (Alt 3)">Escritório</button></div>
-    </header>
+      <div class="placar" id="placar" aria-label="Placar de hoje" hidden></div>
+          </header>
     <div class="area">
-      <section class="lado" aria-label="Escritório">
-        <div class="escritorio" id="escritorio">
-          <div class="placar" id="placar" aria-label="Placar de hoje" hidden></div>
-          <svg id="planta" aria-hidden="true"></svg>
-          <div class="rotulos" id="rotulos"></div>
-        </div>
-        <div class="legenda"><span><i style="background:var(--luz-1)"></i>Trabalhando</span><span><i style="background:var(--luz-ok)"></i>Pronto, confira</span><span><i style="background:var(--luz-warn)"></i>Esperando você</span><span><i style="background:var(--alu-4)"></i>Livre</span><span><i style="background:var(--sub)"></i>Subagente</span></div>
-      </section>
-      <div class="divisor" id="div-painel" role="separator" aria-orientation="vertical" aria-label="Largura do painel" tabindex="0"></div>
       <section class="painel" aria-label="Agente aberto">
         <div class="cab"><div><h1 id="nome"></h1><div class="sub" id="sub"></div></div><span class="selo" id="selo"></span></div>
         <div class="abas" role="tablist" id="abas"></div>
         <div class="fonte" id="fonte"></div>
-        <div class="divisor horiz" id="div-fonte" role="separator" aria-label="Tamanho do código" tabindex="0"></div>
+        <div class="divisor" id="div-fonte" role="separator" aria-orientation="vertical" aria-label="Largura do código" tabindex="0"></div>
         <div class="fio" id="fio" aria-live="polite"></div>
         <div class="envio">
           <label for="msg" id="rotulo" class="so-leitor">Mensagem</label>
@@ -400,28 +345,9 @@ function realca(linha){
 }
 
 
-// ===== escritório: planta baixa, mesas brancas vistas de cima; cada agente é um aparelho de alumínio com lente de vidro =====
-let grade={cols:1,rows:1};
-// quantas mesas por fileira: a que deixa as mesas maiores no espaço que o escritório tem agora
-function melhorGrade(N){ const r=$('escritorio').getBoundingClientRect(), W=r.width-36-44, H=r.height-76-44, G=18; let melhor={c:1,w:0};
-  for(let c=1;c<=N;c++){ const l=Math.ceil(N/c), w=Math.min(200,(W-(c-1)*G)/c,((H-(l-1)*G)/l)*1.3); if(w>melhor.w+1e-6) melhor={c,w}; }
-  return melhor; }
-function robos(k,n){ return '<span class="dev sub"><i></i></span>'.repeat(Math.min(n,4)); } // subagentes: aparelhos pequenos no canto da mesa
-function reorganiza(){ const N=AGENTES.length; if(!N) return; if(melhorGrade(N).c!==grade.cols){ montaTorre(); desenhaTorre(); } else medeTorre(); }
-function montaTorre(){
-  const N=AGENTES.length, caixa=$('rotulos');
-  $('escritorio').querySelector('.vazio-escritorio')?.remove(); $('planta').innerHTML='';
-  if(!N){ caixa.innerHTML=''; $('escritorio').insertAdjacentHTML('beforeend','<div class="vazio-escritorio">Nenhum terminal do Claude Code aberto.<br>Abra um e a mesa dele aparece aqui.</div>'); return; }
-  grade.cols=melhorGrade(N).c; grade.rows=Math.ceil(N/grade.cols);
-  caixa.innerHTML='<div class="planta" id="chao">'+AGENTES.map((a,k)=>`<div class="mesa" id="mesa-${k}" data-k="${k}"><span class="dev" aria-hidden="true"><i></i></span><span class="robos" aria-hidden="true"></span><button class="rotulo" id="rotulo-${k}"></button></div>`).join('')+'</div>';
-  caixa.querySelectorAll('.mesa').forEach((m)=>m.addEventListener('click',()=>escolhe(AGENTES[+m.dataset.k])));
-  medeTorre();
-}
-// ajusta o tamanho das mesas ao espaço (chamado ao mudar de modo ou de tamanho)
-function medeTorre(){ const ch=$('chao'); if(!ch) return; const m=melhorGrade(AGENTES.length); ch.style.setProperty('--cols',grade.cols); ch.style.setProperty('--mesa-w',Math.max(110,m.w)+'px'); }
 function escolhe(a){ if(!a) return; sel=a; prontoAte.delete(a.id); desenha(); }
 
-// terminou (trabalhando → livre): fica "pronto" em verde por 1 min ou até você entrar na mesa ou responder
+// terminou (trabalhando → livre): fica "pronto" em verde por 1 min ou até você abrir o agente ou responder
 const prontoAte=new Map(), antes=new Map();
 function vista(a){
   const ant=antes.get(a.id); antes.set(a.id,a.estado);
@@ -429,17 +355,7 @@ function vista(a){
   if(a.estado!=='livre') prontoAte.delete(a.id);
   return a.vista = prontoAte.get(a.id)>Date.now() ? 'pronto' : a.estado;
 }
-const ROTULO_TXT={esperando:'precisa de você', pronto:'pronto'};
-function desenhaTorre(){
-  AGENTES.forEach((a,k)=>{
-    const g=$('mesa-'+k), b=$('rotulo-'+k); if(!g||!b) return;
-    const v=vista(a), subs=(a.subs||[]).length;
-    g.dataset.estado=v; g.setAttribute('aria-current',a===sel);
-    if(g.dataset.subs!==String(subs)){ g.dataset.subs=subs; g.querySelector('.robos').innerHTML=robos(k,subs); }
-    b.dataset.estado=v; b.setAttribute('aria-pressed',a===sel);
-    b.textContent=ROTULO_TXT[v]?`${a.nome}: ${ROTULO_TXT[v]}`:a.nome; b.title=a.nome;
-    b.setAttribute('aria-label',`Mesa ${k+1}, ${a.nome}, ${ESTADO_TXT[v]}${subs?`, ${subs} subagente${subs>1?'s':''}`:''}`);
-  });
+function desenhaTorre(){ // lista do time, resumo e placar
   const lista=$('lista');
   const itens=lista.querySelectorAll(':scope>button');
   if(itens.length!==AGENTES.length){ itens.forEach(b=>b.remove()); AGENTES.forEach((a,k)=>{ const b=document.createElement('button'); b.innerHTML='<i class="av" aria-hidden="true"></i><b></b><span></span>'; b.onclick=()=>escolhe(AGENTES[k]); lista.appendChild(b); }); }
@@ -456,7 +372,7 @@ let comentando=null; // {id, aba, j}
 const TERM=/^(cmd2?|out|err|nota)$/;
 function desenhaCodigo(digitando){
   const a=sel, i=AGENTES.indexOf(a)+1;
-  $('nome').textContent=a.nome; $('sub').textContent=`Mesa ${i}, pasta ${a.pasta}${a.sessao&&a.sessao!==a.nome?`, conversa "${a.sessao}"`:''}`;
+  $('nome').textContent=a.nome; $('sub').textContent=`Pasta ${a.pasta}${a.sessao&&a.sessao!==a.nome?`, conversa "${a.sessao}"`:''}`;
   const s=$('selo'); s.dataset.estado=a.vista||a.estado; s.textContent=SELO_TXT[s.dataset.estado];
   const abas=$('abas'); abas.innerHTML='';
   Object.keys(a.linhas).forEach((k)=>{ const b=document.createElement('button'); b.className='aba'; b.role='tab'; b.textContent=k.split(/[\\/]/).pop(); b.title=k; b.setAttribute('aria-selected',k===a.aba); b.onclick=()=>{a.aba=k;comentando=null;desenhaCodigo();}; abas.appendChild(b); });
@@ -560,8 +476,8 @@ async function subagente(a,d,atraso){
   await dorme(800); m.ativo=false; a.subs=a.subs.filter(x=>x!==sb); desenhaTorre(); if(a===sel)desenhaFio();
 }
 $('novo').addEventListener('click',()=>{
-  const n=AGENTES.length+1, a={id:'novo'+n, nome:'Agente '+n, pasta:'escolher pasta', estado:'livre', arquivos:{}, linhas:{}, fio:[{t:'texto',v:'Mesa nova. Escolha a pasta e mande o primeiro pedido.'}], mais:0, menos:0};
-  AGENTES.push(a); sel=a; montaTorre(); desenha();
+  const n=AGENTES.length+1, a={id:'novo'+n, nome:'Agente '+n, pasta:'escolher pasta', estado:'livre', arquivos:{}, linhas:{}, fio:[{t:'texto',v:'Agente novo. Escolha a pasta e mande o primeiro pedido.'}], mais:0, menos:0};
+  AGENTES.push(a); sel=a; desenha();
 });
 // manda um pedido ao agente aberto (da caixa de mensagem ou de um comentário na linha)
 function envia(v, devolve){
@@ -592,8 +508,8 @@ async function atualiza(){
     n.aba = v && v.versao===n.versao && n.linhas[v.aba] ? v.aba : n.aba; AGENTES.push(n); }
   const novos=AGENTES.map(a=>a.id).join('|');
   sel=AGENTES.find(a=>a.id===sel?.id) || AGENTES[0];
-  if(!sel){ ids=''; montaTorre(); $('resumo').textContent='Nenhum terminal do Claude Code aberto'; plano(d.uso); return; }
-  if(novos!==ids){ ids=novos; montaTorre(); }
+  if(!sel){ ids=''; desenhaTorre(); $('resumo').textContent='Nenhum terminal do Claude Code aberto'; $('nome').textContent='Nenhum terminal aberto'; $('sub').textContent='Abra um terminal do Claude Code e ele aparece na lista.'; plano(d.uso); return; }
+  ids=novos;
   PLACAR=d.placar||null; desenha(); plano(d.uso);
 }
 // ===== placar do dia no topo =====
@@ -631,7 +547,7 @@ function busca(){
 function mostraAchados(){
   $('achados').innerHTML = achados.length ? achados.map((r,j)=>{ const de=Math.max(0,r.i-50), t=r.t;
     return `<button class="achado" role="option" aria-selected="${j===ativo}" data-j="${j}"><b>${esc(r.a.nome)}${r.a.fio[r.k].t==='voce'?', você':''}</b>${de?'…':''}${esc(t.slice(de,r.i))}<mark>${esc(t.slice(r.i,r.i+r.n))}</mark>${esc(t.slice(r.i+r.n,r.i+r.n+90))}</button>`; }).join('')
-    : `<p class="dica">${$('q').value.trim()?'Nada encontrado nas conversas abertas.':'Digite para procurar em todas as mesas.'}</p>`;
+    : `<p class="dica">${$('q').value.trim()?'Nada encontrado nas conversas abertas.':'Digite para procurar em todas as conversas.'}</p>`;
   $('achados').querySelectorAll('.achado').forEach((b)=>b.onclick=()=>abreAchado(+b.dataset.j));
   $('achados').querySelector('[aria-selected="true"]')?.scrollIntoView({block:'nearest'});
 }
@@ -645,24 +561,14 @@ function abreBusca(){ const d=$('busca'); if(d.open) return; $('q').value=''; bu
 $('buscar').onclick=abreBusca;
 addEventListener('keydown',(e)=>{ if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k'){ e.preventDefault(); abreBusca(); } });
 
-// ===== modos de tela (os dois, só a conversa, só o escritório) e divisórias arrastáveis; tudo fica salvo =====
-const LAYOUT_KEY='doorman.layout', layout=Object.assign({modo:'misto',painel:620,fonte:46,codigo:48}, JSON.parse(localStorage.getItem(LAYOUT_KEY)||'{}'));
+// ===== divisória entre a conversa e o código; a largura fica salva =====
+const LAYOUT_KEY='doorman.layout', layout=Object.assign({codigo:48}, JSON.parse(localStorage.getItem(LAYOUT_KEY)||'{}'));
 const limita=(v,a,b)=>Math.max(a,Math.min(b,v));
 function aplicaLayout(){
-  const app=$('app');
-  app.dataset.modo=layout.modo;
-  const pl=$('placar'); if(layout.modo==='conversa') document.querySelector('.top .vazio-flex').after(pl); else $('escritorio').prepend(pl);
-  app.style.setProperty('--painel-w',limita(layout.painel,380,innerWidth-620)+'px');
-  app.style.setProperty('--fonte-h',layout.fonte+'%');
-  app.style.setProperty('--codigo-w',layout.codigo+'%');
-  document.querySelectorAll('.modos button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.modo===layout.modo));
-  $('div-painel').setAttribute('aria-valuenow',layout.painel);
-  localStorage.setItem(LAYOUT_KEY,JSON.stringify(layout));
-  requestAnimationFrame(()=>{ reorganiza(); medeTorre(); desenhaTorre(); });
+  $('app').style.setProperty('--codigo-w',layout.codigo+'%');
+  $('div-fonte').setAttribute('aria-valuenow',Math.round(layout.codigo));
+  localStorage.setItem(LAYOUT_KEY,JSON.stringify({codigo:layout.codigo}));
 }
-function mudaModo(m){ layout.modo=m; aplicaLayout(); }
-document.querySelectorAll('.modos button').forEach(b=>b.onclick=()=>mudaModo(b.dataset.modo));
-addEventListener('keydown',(e)=>{ if(e.altKey&&!e.ctrlKey&&['1','2','3'].includes(e.key)){ e.preventDefault(); mudaModo(['misto','conversa','escritorio'][+e.key-1]); } });
 // arrastar (ou setas do teclado) muda o tamanho; duplo clique volta ao padrão
 function divisoria(el, mede, padrao){
   el.addEventListener('pointerdown',(e)=>{ el.setPointerCapture(e.pointerId); el.dataset.ativo=''; document.body.style.userSelect='none'; });
@@ -672,14 +578,11 @@ function divisoria(el, mede, padrao){
   el.addEventListener('dblclick',()=>{ padrao(); aplicaLayout(); });
   el.addEventListener('keydown',(e)=>{ const d={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1}[e.key]; if(!d) return; e.preventDefault(); mede(null,d); aplicaLayout(); });
 }
-divisoria($('div-painel'),(e,d)=>{ layout.painel = e ? innerWidth-16-e.clientX : layout.painel-d*24; layout.painel=limita(layout.painel,380,innerWidth-620); },()=>layout.painel=620);
 divisoria($('div-fonte'),(e,d)=>{
   const r=document.querySelector('.painel').getBoundingClientRect();
-  if(layout.modo==='conversa') layout.codigo = e ? (r.right-e.clientX)/r.width*100 : layout.codigo-d*3;
-  else layout.fonte = e ? (e.clientY-$('fonte').getBoundingClientRect().top)/r.height*100 : layout.fonte+d*3;
-  layout.codigo=limita(layout.codigo,25,70); layout.fonte=limita(layout.fonte,15,75);
-},()=>{ layout.fonte=46; layout.codigo=48; });
-addEventListener('resize',aplicaLayout);
+  layout.codigo = e ? (r.right-e.clientX)/r.width*100 : layout.codigo-d*3;
+  layout.codigo=limita(layout.codigo,25,70);
+},()=>{ layout.codigo=48; });
 aplicaLayout();
 $('q').addEventListener('input',busca);
 $('q').addEventListener('keydown',(e)=>{
@@ -691,7 +594,7 @@ async function liga(){
   try{ const r=await fetch('/api/estado',{cache:'no-store'}); if(!r.ok) return false; }catch{ return false; }
   REAL=true; $('novo').hidden=true; await atualiza(); setInterval(atualiza,1500); return true;
 }
-liga().then((real)=>{ if(real) return; montaTorre(); desenha(); AGENTES.forEach(vida); setInterval(desenhaTorre,5000);
+liga().then((real)=>{ if(real) return; desenha(); AGENTES.forEach(vida); setInterval(desenhaTorre,5000);
   plano({demo:true, cinco:{pct:42, volta:Date.now()+2.5*36e5}, semana:{pct:18}}); });
 async function vida(a){
   await espera(600+Math.random()*2500);
@@ -705,7 +608,6 @@ async function vida(a){
     await roda(a,t.passos);
   }
 }
-addEventListener('resize',()=>{reorganiza();medeTorre();desenhaTorre();});
 </script>
 </body>
 </html>
