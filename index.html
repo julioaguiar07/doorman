@@ -726,6 +726,13 @@ function abreAchado(j){
 function abreBusca(){ const d=$('busca'); if(d.open) return; $('q').value=''; busca(); d.showModal(); $('q').focus(); }
 $('buscar').onclick=abreBusca;
 addEventListener('keydown',(e)=>{ if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k'){ e.preventDefault(); abreBusca(); } });
+// Ctrl+Tab / Ctrl+Shift+Tab andam pela lista do time (Alt+↓ / Alt+↑ fazem o mesmo, caso o navegador segure o Ctrl+Tab)
+addEventListener('keydown',(e)=>{
+  const passo = e.ctrlKey&&e.key==='Tab' ? (e.shiftKey?-1:1) : e.altKey&&!e.ctrlKey&&(e.key==='ArrowDown'||e.key==='ArrowUp') ? (e.key==='ArrowDown'?1:-1) : 0;
+  if(!passo||!AGENTES.length||document.activeElement?.closest?.('.coment')) return;
+  e.preventDefault(); const i=AGENTES.indexOf(sel); escolhe(AGENTES[(i+passo+AGENTES.length)%AGENTES.length]);
+  document.querySelector('#lista button[aria-current="true"]')?.scrollIntoView({block:'nearest'});
+});
 const alternaLado=()=>{ const muda=()=>{ layout.recolhida=!layout.recolhida; aplicaLayout(); }; if(!document.startViewTransition||QUIETO.matches) return muda();
   document.documentElement.dataset.lado=layout.recolhida?'abre':'fecha'; // fechando: a lateral velha encolhe por cima; abrindo: a nova cresce
   document.startViewTransition(muda).finished.finally(()=>delete document.documentElement.dataset.lado); };

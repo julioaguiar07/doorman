@@ -96,6 +96,7 @@ Without it, Doorman assumes 1M when the model id asks for `[1m]` or once a sessi
 - **One entry per open terminal.** Open a terminal and it appears; close it and it's gone.
 - **State at a glance:** working (blue, pulsing), done (green, for one minute or until you open it), waiting for you (amber row) or idle. Under the name, the action in progress: "Editando fila.ts", "Rodando npm test".
 - **Context bar** under each agent, turning amber at 70% and red at 90%.
+- **Switch agents from the keyboard:** **Ctrl+Tab** goes to the next agent, **Ctrl+Shift+Tab** to the previous one, wrapping around. **Alt+↓ / Alt+↑** do the same, for browsers that keep Ctrl+Tab for themselves.
 - **Collapse** with the icon next to the Doorman logo or **Ctrl+B**: the roster becomes a slim rail with each agent's initials and state dot. Hover the logo to expand it. The choice is saved.
 - The footer shows your plan usage (5-hour and weekly windows) and the **New agent** button.
 
@@ -135,7 +136,7 @@ Press **Ctrl+K** (**⌘K** on macOS) or the search button. It searches all agent
 
 ### Accessibility
 
-- Everything works from the keyboard: Tab moves through the roster, Enter opens an agent, Ctrl+B collapses the roster, and the comment **+** appears when a line is focused.
+- Everything works from the keyboard: Tab moves through the roster, Enter opens an agent, Ctrl+Tab and Alt+↓/↑ switch agents, Ctrl+B collapses the roster, and the comment **+** appears when a line is focused.
 - With **reduce motion** on in your OS, nothing blinks or animates.
 
 ## How it works
