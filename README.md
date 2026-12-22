@@ -1,4 +1,4 @@
-# Doorman
+<h1><picture><source media="(prefers-color-scheme: dark)" srcset="brand/doorman-logo-dark.svg"><img src="brand/doorman-logo-light.svg" alt="Doorman" width="420"></picture></h1>
 
 **One control room for all your Claude Code agents.**
 
@@ -217,6 +217,7 @@ doorman/
 ├── server.test.mjs       quick test (node server.test.mjs)
 ├── agentes.exemplo.json  template for agentes.json (agent names and order)
 ├── abrir-doorman.bat     starts the server and opens Doorman as an app on Windows
+├── brand/                app icon, light and dark logos (SVG and PNG) and the 16/32 px mark; palette in brand/README.txt
 └── docs/
     └── screenshot.png
 ```

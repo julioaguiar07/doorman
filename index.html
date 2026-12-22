@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="brand/doorman-app-icon.svg">
+<link rel="icon" type="image/png" sizes="1024x1024" href="brand/doorman-app-icon.png">
+<link rel="apple-touch-icon" href="brand/doorman-app-icon.png">
 <script>/* tema antes de pintar: o que você escolheu, senão o do sistema */try{document.documentElement.dataset.theme=localStorage.getItem('doorman.tema')||(matchMedia('(prefers-color-scheme: dark)').matches?'escuro':'claro')}catch(e){}</script>
 <title>Doorman: o time dos seus agentes</title>
 <meta name="description" content="Doorman: os seus agentes do Claude Code numa tela só. Cada terminal aberto é um agente; clique para ver o código e conversar.">
@@ -29,7 +32,7 @@
   --mono:'Cascadia Code','SF Mono',ui-monospace,Consolas,monospace;
   --sans:'Segoe UI Variable Text','Segoe UI',-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif;
   --display:'Segoe UI Variable Display','Segoe UI',-apple-system,BlinkMacSystemFont,'SF Pro Display',system-ui,sans-serif;
-  --dur:140ms; --raio:10px;
+  --dur:140ms; --raio:10px; --marca:#ffb547; /* âmbar da fresta da porta, o único acento da marca */
   --elev:0 1px 2px rgba(0,0,0,.04),0 0 0 1px var(--line);
   --elev-2:0 8px 28px rgba(0,0,0,.08),0 1px 3px rgba(0,0,0,.06),0 0 0 1px var(--line);
   --veu-1:rgba(0,0,0,.04); --veu-2:rgba(0,0,0,.05); --veu-3:rgba(0,0,0,.06); --veu-4:rgba(0,0,0,.08); --veu-5:rgba(0,0,0,.18);
@@ -69,7 +72,7 @@ html[data-lado="fecha"]::view-transition-new(lado),html[data-lado="abre"]::view-
 .side .txt{transition:opacity .2s;white-space:nowrap}
 .recolhida .side .txt,.recolhida .lista b{opacity:0;pointer-events:none}
 .brand{display:flex;align-items:center;gap:11px;padding:2px 9px 14px;font:600 15px var(--display);letter-spacing:-.01em}
-.brand i{flex:none;width:30px;height:30px;border-radius:9px;background:var(--alu-1);display:grid;place-items:center;color:var(--side)}
+.brand i{flex:none;width:30px;height:30px;display:grid;place-items:center;color:var(--alu-1)}
 .busca-btn{display:flex;white-space:nowrap;align-items:center;gap:10px;width:100%;height:36px;padding:0 10px 0 17px;border:0;border-radius:9px;background:var(--surface);box-shadow:var(--elev);color:var(--ink-3);font-size:13px;overflow:hidden;transition:box-shadow var(--dur)}
 .busca-btn svg{flex:none}
 .busca-btn:hover{box-shadow:0 0 0 1px var(--line-2),0 2px 6px var(--veu-2)}
@@ -507,7 +510,7 @@ html[data-lado="fecha"]::view-transition-new(lado),html[data-lado="abre"]::view-
 <noscript><p style="padding:24px">O Doorman precisa de JavaScript ligado para mostrar os agentes.</p></noscript>
 <div class="app" id="app">
   <aside class="side" aria-label="Time">
-    <div class="brand"><i><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M8 1.5l6 3.5v6l-6 3.5-6-3.5V5z"/><path d="M2 5l6 3.5L14 5M8 8.5v6"/></svg></i><span class="txt">Doorman</span><button class="recolher" id="recolher" aria-keyshortcuts="Control+B" aria-expanded="true" aria-label="Recolher a lista do time"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="2"/><path d="M6 2.5v11"/></svg></button></div>
+    <div class="brand"><i><svg width="26" height="26" viewBox="34 20 252 290" aria-hidden="true"><path d="M160 159 L183 171 L183 273.86 L160 287 Z" fill="var(--marca)"/><path d="M160 31 L272 95 L272 223 L183 299 L183 171 L272 95 M272 95 L160 159 L48 95 L160 31 M48 95 L48 223 L160 287 L160 159 M160 287 L183 273.86" fill="none" stroke="currentColor" stroke-width="17" stroke-linejoin="round" stroke-linecap="round"/></svg></i><span class="txt">Doorman</span><button class="recolher" id="recolher" aria-keyshortcuts="Control+B" aria-expanded="true" aria-label="Recolher a lista do time"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="2"/><path d="M6 2.5v11"/></svg></button></div>
     <button class="busca-btn" id="buscar" aria-keyshortcuts="Control+K"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><span class="txt">Buscar nas conversas</span><kbd class="txt">Ctrl K</kbd></button>
     <div class="titulo txt"><h2 id="time-titulo">Time</h2><span class="conta" id="conta"></span></div>
     <nav class="lista" id="lista" aria-labelledby="time-titulo"></nav>
