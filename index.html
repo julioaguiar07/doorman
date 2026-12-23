@@ -115,9 +115,9 @@ html[data-lado="fecha"]::view-transition-new(lado),html[data-lado="abre"]::view-
 .recolhida .lista .faz,.recolhida .lista .pilula,.recolhida .lista .pulso,.recolhida .lista .pc{opacity:0;pointer-events:none}
 /* faixa recolhida em estilo dock: o ícone sob o mouse cresce e os vizinhos crescem menos (a onda);
    uma etiqueta só desliza ao lado com nome, estado e o que o agente faz */
-.recolhida .lista .av{transition:transform .18s cubic-bezier(.2,.8,.2,1)}
+.recolhida .lista .av{transition:transform .34s cubic-bezier(.25,.8,.3,1)}
 .etiqueta{position:fixed;left:0;top:0;z-index:30;display:grid;grid-template-columns:auto auto;align-items:center;column-gap:10px;row-gap:2px;max-width:320px;padding:8px 12px;border-radius:10px;background:var(--side);color:var(--alu-1);box-shadow:0 0 0 1px var(--side-line),0 10px 28px var(--veu-5);pointer-events:none;
-  opacity:0;transition:opacity .15s,transform .2s cubic-bezier(.2,.8,.2,1)}
+  opacity:0;transition:opacity .22s,transform .34s cubic-bezier(.25,.8,.3,1)}
 .etiqueta.on{opacity:1}
 .etiqueta b{font-size:13px;font-weight:600;white-space:nowrap}
 .etiqueta .pilula{justify-self:start}
@@ -1378,7 +1378,7 @@ function dock(y){ const bs=[...$('lista').querySelectorAll(':scope>button')]; le
   if(!perto) return; const r=perto.getBoundingClientRect(), lado=document.querySelector('.side').getBoundingClientRect().right;
   if(etqDe!==perto.dataset.nome||!ETQ.classList.contains('on')){ etqDe=perto.dataset.nome; ETQ.dataset.estado=perto.dataset.estado;
     ETQ.innerHTML=`<b>${esc(etqDe)}</b><span class="pilula">${esc(perto.children[2].textContent)}</span><span class="faz">${esc(perto.children[3].textContent)}</span>`; }
-  const nova=!ETQ.classList.contains('on'); if(nova) ETQ.style.transition='opacity .15s'; // aparecendo: já nasce no lugar, sem deslizar do canto
+  const nova=!ETQ.classList.contains('on'); if(nova) ETQ.style.transition='opacity .22s'; // aparecendo: já nasce no lugar, sem deslizar do canto
   ETQ.style.transform=`translate(${lado+10}px,${r.top+r.height/2-ETQ.offsetHeight/2}px)`; ETQ.classList.add('on'); if(nova) requestAnimationFrame(()=>ETQ.style.transition=''); }
 function dockSai(){ $('lista').querySelectorAll('.av').forEach(av=>av.style.transform=''); ETQ.classList.remove('on'); }
 $('lista').addEventListener('pointermove',(e)=>{ if(PODE_DOCK.matches&&$('app').classList.contains('recolhida')) dock(e.clientY); else dockSai(); });
