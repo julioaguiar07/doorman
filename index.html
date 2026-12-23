@@ -113,17 +113,17 @@ html[data-lado="fecha"]::view-transition-new(lado),html[data-lado="abre"]::view-
 .lista .pc{grid-column:3;margin-top:4px;font-size:11px;font-variant-numeric:tabular-nums;color:var(--side-ink-3);text-align:right;transition:opacity .2s}
 .lista [data-ctx="alto"] .pc{color:var(--luz-warn)}.lista [data-ctx="cheio"] .pc{color:var(--del-ink)}
 .recolhida .lista .faz,.recolhida .lista .pilula,.recolhida .lista .pulso,.recolhida .lista .pc{opacity:0;pointer-events:none}
-/* faixa recolhida: passar o mouse num agente faz a própria faixa se dobrar para fora naquela altura, com nome e estado;
-   cada agente tem a sua dobra e ela recua mais devagar do que abre, então passar por todos forma uma onda */
-.onda{position:fixed;left:0;z-index:30;display:grid;grid-template-columns:36px auto;column-gap:11px;row-gap:1px;align-content:center;max-width:360px;padding:0 var(--pr) 0 var(--pl);background:var(--side);color:var(--alu-1);pointer-events:none;
-  clip-path:var(--fecha);transition:clip-path .5s cubic-bezier(.4,0,.2,1) .08s,visibility 0s .6s;visibility:hidden} /* recua mais devagar do que abre: é isso que desenha a onda */
-.onda.on{clip-path:var(--abre);visibility:visible;transition:clip-path .38s cubic-bezier(.2,.8,.2,1),visibility 0s}
-.onda .av{grid-row:1/3}
-.onda .l1{display:flex;align-items:center;gap:10px;min-width:0}
-.onda b{font-size:13px;font-weight:600;white-space:nowrap}
-.onda .faz{font-size:12px;color:var(--side-ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.onda[data-estado="esperando"] .faz{color:var(--luz-warn)}
-@media (prefers-reduced-motion:reduce){.onda,.onda.on{transition:none}}
+/* faixa recolhida em estilo dock: o ícone sob o mouse cresce e os vizinhos crescem menos (a onda);
+   uma etiqueta só desliza ao lado com nome, estado e o que o agente faz */
+.recolhida .lista .av{transition:transform .18s cubic-bezier(.2,.8,.2,1)}
+.etiqueta{position:fixed;left:0;top:0;z-index:30;display:grid;grid-template-columns:auto auto;align-items:center;column-gap:10px;row-gap:2px;max-width:320px;padding:8px 12px;border-radius:10px;background:var(--side);color:var(--alu-1);box-shadow:0 0 0 1px var(--side-line),0 10px 28px var(--veu-5);pointer-events:none;
+  opacity:0;transition:opacity .15s,transform .2s cubic-bezier(.2,.8,.2,1)}
+.etiqueta.on{opacity:1}
+.etiqueta b{font-size:13px;font-weight:600;white-space:nowrap}
+.etiqueta .pilula{justify-self:start}
+.etiqueta .faz{grid-column:1/3;font-size:12px;color:var(--side-ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.etiqueta[data-estado="esperando"] .faz{color:var(--luz-warn)}
+@media (prefers-reduced-motion:reduce){.recolhida .lista .av,.etiqueta{transition:none}}
 .pe{display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px solid var(--line)}
 .dobra{display:grid;grid-template-rows:1fr;transition:opacity .2s}
 .recolhida .dobra{grid-template-rows:0fr;opacity:0}
@@ -1369,24 +1369,22 @@ async function vida(a){
     await roda(a,t.passos);
   }
 }
-// ===== onda da faixa recolhida =====
-const ONDA={}, PODE_ONDA=matchMedia('(hover:hover)');
-function ondaMostra(b){ const a=AGENTES.find(x=>x.nome===b.dataset.nome); if(!a) return; let p=ONDA[a.nome];
-  if(!p){ p=ONDA[a.nome]=document.createElement('div'); p.className='onda'; p.setAttribute('aria-hidden','true'); document.body.append(p); }
-  const r=b.getBoundingClientRect(); p.dataset.estado=b.dataset.estado;
-  p.innerHTML=`${avatar(a.nome)}<span class="l1"><b>${esc(a.nome)}</b><span class="pilula">${esc(b.children[2].textContent)}</span></span><span class="faz">${esc(b.children[3].textContent)}</span>`;
-  const x0=Math.round(document.querySelector('.side').getBoundingClientRect().right), h=r.height, m=16, R=h/2; // a dobra sai da borda da faixa
-  p.style.cssText=`top:${r.top-m}px;height:${h+2*m}px;--pl:${r.left+6}px;--pr:${R+10}px`;
-  p.style.setProperty('--abre',bojo(x0,p.offsetWidth-R-1,h,m,R)); p.style.setProperty('--fecha',bojo(x0,x0,h,m,0));
-  requestAnimationFrame(()=>p.classList.add('on')); }
-// o contorno do bojo: sai colado na borda da faixa, curva para fora, ponta em parábola e volta simétrico; fechado = tudo na borda (mesmos comandos, a transição interpola)
-function bojo(x0,tip,h,m,R){ const L=tip-x0, H=h+2*m, f=(n)=>n.toFixed(1);
-  return `path('M0 0H${x0}C${x0} ${f(m*.7)} ${f(x0+L*.2)} ${m} ${f(tip)} ${m}C${f(tip+R*1.33)} ${m} ${f(tip+R*1.33)} ${f(m+h)} ${f(tip)} ${f(m+h)}C${f(x0+L*.2)} ${f(m+h)} ${x0} ${f(H-m*.7)} ${x0} ${H}H0Z')`; }
-const ondaEsconde=(nome)=>ONDA[nome]?.classList.remove('on');
-$('lista').addEventListener('pointerover',(e)=>{ const b=e.target.closest('#lista>button'); if(b&&PODE_ONDA.matches&&$('app').classList.contains('recolhida')&&!b.contains(e.relatedTarget)) ondaMostra(b); });
-$('lista').addEventListener('pointerout',(e)=>{ const b=e.target.closest('#lista>button'); if(b&&!b.contains(e.relatedTarget)) ondaEsconde(b.dataset.nome); });
-$('lista').addEventListener('scroll',()=>Object.keys(ONDA).forEach(ondaEsconde),{passive:true});
-$('lista').addEventListener('click',()=>Object.keys(ONDA).forEach(ondaEsconde));
+// ===== faixa recolhida em estilo dock =====
+const PODE_DOCK=matchMedia('(hover:hover)'), ETQ=document.createElement('div'); ETQ.className='etiqueta'; ETQ.setAttribute('aria-hidden','true'); document.body.append(ETQ);
+let etqDe='';
+function dock(y){ const bs=[...$('lista').querySelectorAll(':scope>button')]; let perto=null, dmin=1e9;
+  bs.forEach(b=>{ const r=b.getBoundingClientRect(), d=Math.abs(y-(r.top+r.height/2)); if(d<dmin){dmin=d;perto=b;}
+    b.querySelector('.av').style.transform=`scale(${(1+.28*Math.max(0,1-d/110)).toFixed(3)})`; }); // até 110 px de distância os vizinhos ainda crescem um pouco
+  if(!perto) return; const r=perto.getBoundingClientRect(), lado=document.querySelector('.side').getBoundingClientRect().right;
+  if(etqDe!==perto.dataset.nome||!ETQ.classList.contains('on')){ etqDe=perto.dataset.nome; ETQ.dataset.estado=perto.dataset.estado;
+    ETQ.innerHTML=`<b>${esc(etqDe)}</b><span class="pilula">${esc(perto.children[2].textContent)}</span><span class="faz">${esc(perto.children[3].textContent)}</span>`; }
+  const nova=!ETQ.classList.contains('on'); if(nova) ETQ.style.transition='opacity .15s'; // aparecendo: já nasce no lugar, sem deslizar do canto
+  ETQ.style.transform=`translate(${lado+10}px,${r.top+r.height/2-ETQ.offsetHeight/2}px)`; ETQ.classList.add('on'); if(nova) requestAnimationFrame(()=>ETQ.style.transition=''); }
+function dockSai(){ $('lista').querySelectorAll('.av').forEach(av=>av.style.transform=''); ETQ.classList.remove('on'); }
+$('lista').addEventListener('pointermove',(e)=>{ if(PODE_DOCK.matches&&$('app').classList.contains('recolhida')) dock(e.clientY); else dockSai(); });
+$('lista').addEventListener('pointerleave',dockSai);
+$('lista').addEventListener('scroll',dockSai,{passive:true});
+$('lista').addEventListener('click',dockSai);
 </script>
 </body>
 </html>
