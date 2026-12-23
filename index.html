@@ -300,6 +300,8 @@ html[data-lado="fecha"]::view-transition-new(lado),html[data-lado="abre"]::view-
 .envio textarea:focus-visible{outline:none}
 .envio .dica-envio{margin:6px 4px 0;font-size:11px;color:var(--ink-3);text-align:right}
 .envio .dica-envio kbd{font:inherit;font-weight:600}
+.envio .dica-frio{margin:6px 4px 0;font-size:12px;color:var(--luz-warn);text-align:right}
+.envio .dica-frio b{font-family:var(--mono);font-weight:600}
 .envio .enviar{width:36px;height:36px;padding:0;border-radius:10px}
 .painel{display:grid;grid-template-columns:minmax(0,1fr) 9px var(--codigo-w);grid-template-rows:auto auto auto minmax(0,1fr) auto;grid-template-areas:"cab cab cab" "fio div abas" "fio div barra" "fio div fonte" "envio div fonte"}
 .cab{grid-area:cab}.abas{grid-area:abas;padding-left:0}.fio{grid-area:fio;padding-inline:max(18px,calc((100% - 740px)/2))}.envio{grid-area:envio;padding-inline:max(18px,calc((100% - 740px)/2))}
@@ -559,7 +561,7 @@ html[data-lado="fecha"]::view-transition-new(lado),html[data-lado="abre"]::view-
         <div class="fio" id="fio" aria-live="polite"></div>
         <div class="envio">
           <label for="msg" id="rotulo" class="so-leitor">Mensagem</label>
-          <form id="form"><div class="paleta" id="paleta" role="listbox" aria-label="Comandos" hidden></div><div class="anexos" id="anexos" hidden></div><div class="linha"><button type="button" class="clipe" id="clipe" aria-label="Anexar arquivo ou foto" title="Anexar arquivo ou foto (ou cole uma imagem com Ctrl+V)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M13.5 7.5l-5.6 5.6a3.4 3.4 0 01-4.8-4.8l5.9-5.9a2.3 2.3 0 013.2 3.2L6.4 11.4a1.1 1.1 0 01-1.6-1.6L10 4.6"/></svg></button><textarea id="msg" rows="1" autocomplete="off" placeholder="Escreva o pedido" aria-keyshortcuts="Enter"></textarea><button class="btn cheio enviar" id="enviar" aria-label="Enviar"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg></button></div><input type="file" id="arquivo" multiple hidden></form><p class="dica-envio"><kbd>Enter</kbd> envia, <kbd>Shift+Enter</kbd> quebra a linha, <kbd>↑</kbd> repete o último pedido</p>
+          <form id="form"><div class="paleta" id="paleta" role="listbox" aria-label="Comandos" hidden></div><div class="anexos" id="anexos" hidden></div><div class="linha"><button type="button" class="clipe" id="clipe" aria-label="Anexar arquivo ou foto" title="Anexar arquivo ou foto (ou cole uma imagem com Ctrl+V)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M13.5 7.5l-5.6 5.6a3.4 3.4 0 01-4.8-4.8l5.9-5.9a2.3 2.3 0 013.2 3.2L6.4 11.4a1.1 1.1 0 01-1.6-1.6L10 4.6"/></svg></button><textarea id="msg" rows="1" autocomplete="off" placeholder="Escreva o pedido" aria-keyshortcuts="Enter"></textarea><button class="btn cheio enviar" id="enviar" aria-label="Enviar"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg></button></div><input type="file" id="arquivo" multiple hidden></form><p class="dica-frio" id="frio" hidden></p><p class="dica-envio"><kbd>Enter</kbd> envia, <kbd>Shift+Enter</kbd> quebra a linha, <kbd>↑</kbd> repete o último pedido</p>
         </div>
         <button class="novidade" id="novidade" hidden></button>
       </section>
@@ -1025,7 +1027,10 @@ function cacheInfo(a){ const c=a?.cache; if(!c) return null; const resta=c.ate-D
 function textoCache(a,c){ const tam=a.contexto?`${mil(a.contexto.usado)} tokens`:'a conversa toda';
   return c.nivel==='frio'?`O cache desta conversa expirou. A próxima mensagem relê ${tam} sem desconto (lido do cache sai a um décimo do preço), então junte o que puder num pedido só.`
     :`Enquanto o cache vale, cada mensagem relê ${tam} com desconto. Cada resposta renova o prazo de ${a.cache.ttl>=36e5?'1 hora':'5 minutos'}.`; }
-function desenhaCache(){ const el=$('cache'), c=cacheInfo(sel); el.hidden=!c; if(!c) return; el.dataset.nivel=c.nivel; el.textContent=c.txt; el.title=textoCache(sel,c); }
+// cache frio + conversa grande: compactar agora sai mais barato, a releitura cheia vai acontecer de qualquer jeito
+function desenhaFrio(c){ const x=sel&&ctxInfo(sel), on=c?.nivel==='frio'&&x&&x.pct>=40, el=$('frio'); el.hidden=!on;
+  if(on) el.innerHTML=`Cache frio com a conversa em ${x.pct}%: mande <b>/compact</b> antes do próximo pedido e cada mensagem depois sai bem mais barata.`; }
+function desenhaCache(){ const el=$('cache'), c=cacheInfo(sel); desenhaFrio(c); el.hidden=!c; if(!c) return; el.dataset.nivel=c.nivel; el.textContent=c.txt; el.title=textoCache(sel,c); }
 setInterval(desenhaCache,1000);
 
 // ===== raio-X: instruções, skills, MCP e hooks que o agente carrega, e o gasto de hoje =====
