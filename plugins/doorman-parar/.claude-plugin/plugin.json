@@ -1,0 +1,9 @@
+{
+  "name": "doorman-parar",
+  "version": "1.0.0",
+  "description": "Esc in the Doorman page stops the running turn of that Claude Code session, like Esc in the terminal.",
+  "author": { "name": "julioaguiar07", "url": "https://github.com/julioaguiar07" },
+  "homepage": "https://github.com/julioaguiar07/doorman#readme",
+  "repository": "https://github.com/julioaguiar07/doorman",
+  "license": "MIT"
+}

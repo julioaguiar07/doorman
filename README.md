@@ -61,6 +61,17 @@ claude plugin install habblaud@habblaud              # records plan usage (5-hou
 
 The plugins apply to sessions opened **after** installation. Without them, a sent message stays grey in the queue with a note explaining why, and approvals stay in the terminal. Right after the Doorman server starts, the first message can take up to 30 s while the plugin finds it again. The terminal keeps working as usual: whichever answer comes first wins.
 
+### Stop an agent with Esc
+
+Press **Esc** in Doorman while the open agent is working and it stops, like Esc in its terminal. This needs one small plugin from this repository:
+
+```bash
+claude plugin marketplace add julioaguiar07/doorman
+claude plugin install doorman-parar@doorman
+```
+
+While a session is working (and only then), the plugin asks Doorman once a second, on 127.0.0.1, whether you pressed Esc on that agent, and if so ends the turn with Claude Code's own `$.turn.abort`, which also stops the tools running in it. Like the Habblaud plugins, it applies to terminals opened after installing. Without it, Esc shows a note telling you to press Esc in the terminal. Esc still closes the slash-command picker, a line comment or an open window first.
+
 ### Name and order your agents (optional)
 
 By default an agent takes its session name or folder name. To set your own names and a fixed order, copy `agentes.exemplo.json` to `agentes.json` and list the folders:
@@ -101,6 +112,7 @@ Without it, Doorman guesses: 1M when the model id asks for `[1m]`, 400k once a s
 - **Activity pulse:** tiny bars in the agent's colour for each minute of the last hour, next to its context percentage (amber at 70%, red at 90%).
 - **Switch agents from the keyboard:** **Ctrl+Tab** goes to the next agent, **Ctrl+Shift+Tab** to the previous one, wrapping around. **Alt+↓ / Alt+↑** do the same, for browsers that keep Ctrl+Tab for themselves.
 - **Collapse** with the icon next to the Doorman logo or **Ctrl+B**: the roster becomes a slim rail with each agent's mark and a state dot. Hover the rail and it works like a dock: the mark under the mouse grows and its neighbours grow a little less, so running the mouse down the rail sends a wave through the marks, while a small label slides alongside with the agent's name, state and what it's doing, so you don't need to open the roster. Hover the logo to expand the roster. The choice is saved.
+- **Subagents under their agent:** while an agent runs subagents (code reviewers, explorers…), each one gets a small row under it with its type and what it's doing right now ("revisor-codigo Leu fila.ts"). Click the row to open that agent with the subagent's card expanded.
 - The footer shows your plan usage (5-hour and weekly windows) and the **New agent** button.
 
 ### The header
@@ -178,7 +190,7 @@ Press **Ctrl+K** (**⌘K** on macOS) or the search button. It searches all agent
 - **Your prompts** appear on the right, greyed while they wait for delivery.
 - **Agent steps** (read, edited, ran, queried) as short lines with the file or command.
 - **Replies** rendered as Markdown: paragraphs, lists, bold, code and **tables**.
-- **Subagents** become a collapsible block with their name, task and progress ("trabalhando" or "pronto, N passos").
+- **Subagents** become a mini chat: a collapsible card with their name and task, and inside it every step and message of the subagent as it works, background ones included. It stays open while the subagent works and closes when it's done ("pronto, N passos", or "parado" if it was stopped); whatever you open or close stays that way.
 - **Permission requests** appear as an amber card with **Recusar** (deny) and **Permitir** (allow). Multiple-choice questions stay in the terminal.
 
 ### The message box
@@ -224,6 +236,7 @@ Below 1100 px wide (a split screen, a laptop with the window side by side) the r
 - **What it's doing:** every 1.5 s the server reads only what was appended to the conversation in `~/.claude/projects/<folder>/<session>.jsonl` and turns it into steps, code and replies. Code comes from the file on disk, around the edited region.
 - **Context, spend and cache:** taken from the token usage Claude Code records on each model call (input plus cache read and cache write), the same number that decides when a session gets compacted. Spend adds up today's calls (each reply appears several times in the file, so it is counted once by message id); the cache timer is the last call plus the cache lifetime that call used.
 - **Scoreboard and timeline:** one counting rule for both. A prompt is a text message you typed (not tool results or system notes), a command is a Bash or PowerShell call, a file counts once however many times it is edited. Every prompt, reply and tool result with today's date also marks its minute as active, and minutes less than 3 apart merge into one block. The first read of a long conversation starts near the end for display, so Doorman separately counts today's lines from the older part (up to 64 MB back). Waiting minutes are sampled every time the page polls.
+- **Subagents:** each one writes its own conversation to `<session>/subagents/agent-<id>.jsonl`; the `.meta.json` beside it names the Agent call it came from and says when it finished or was stopped. Doorman reads it the same way, only what was appended.
 - **Replay:** read on demand from the last 6 MB of the conversation file, up to 800 steps.
 - **X-ray:** read on demand from the agent's folder, your `~/.claude` folder, enabled plugins and `~/.claude.json` (only MCP server names are taken from it). It only looks at folders of open sessions.
 - **Messages and approvals** follow the protocol of the [Habblaud](https://github.com/marmottajr/habblaud) plugins, which also inspired reading sessions this way.
@@ -255,6 +268,7 @@ doorman/
 ├── index.html            the whole page (HTML, CSS and JavaScript)
 ├── server.mjs            local server: reads Claude Code sessions and talks to the plugins
 ├── server.test.mjs       quick test (node server.test.mjs)
+├── plugins/doorman-parar the Claude Code plugin that makes Esc in Doorman stop a session (listed in .claude-plugin/marketplace.json)
 ├── agentes.exemplo.json  template for agentes.json (agent names and order)
 ├── abrir-doorman.bat     starts the server and opens Doorman as an app on Windows
 ├── brand/                app icon, light and dark logos (SVG and PNG) and the 16/32 px mark; palette in brand/README.txt
@@ -272,6 +286,7 @@ doorman/
 - [x] Today's timeline and session replay.
 - [x] TV mode and day retrospective.
 - [x] Dark theme, and the latest messages of each agent in TV mode.
+- [x] Subagents as live mini chats under their agent, and Esc to stop an agent.
 - [ ] Desktop notification and a counter in the window title when an agent finishes or needs you.
 - [ ] Jump to the next agent waiting for you (Alt+↓) and approve with the keyboard.
 - [ ] Review everything an agent changed in its folder before letting it commit.

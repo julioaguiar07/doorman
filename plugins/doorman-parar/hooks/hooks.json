@@ -1,0 +1,4 @@
+{
+  "description": "While the session works, asks the local Doorman once a second whether you pressed Esc on its page, and stops the turn if so.",
+  "modules": ["./register.ts"]
+}

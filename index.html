@@ -103,6 +103,14 @@ html[data-lado="fecha"]::view-transition-new(lado),html[data-lado="abre"]::view-
 .lista b{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:opacity .2s}
 .lista .faz{grid-column:2/4;font-size:12px;color:var(--side-ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:opacity .2s}
 .lista [data-estado="esperando"] .faz{color:var(--luz-warn)}
+/* subagentes trabalhando, logo abaixo do agente que os chamou; clicar abre o mini chat dele na conversa */
+.lista .subs{grid-column:2/4;grid-row:4;display:flex;flex-direction:column;gap:2px;margin-top:5px}
+.lista .subs:empty{display:none}
+.sub-l{display:flex;align-items:baseline;gap:6px;min-width:0;padding:3px 7px;border-radius:7px;font-size:12px;color:var(--side-ink-2);background:var(--side-veu)}
+.sub-l:hover{background:var(--side-veu-2)}
+.sub-l b{flex:none;font-size:12px;color:var(--sub)}
+.sub-l span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.recolhida .lista .subs{display:none}
 .pilula{font-size:11px;font-weight:600;line-height:18px;padding:0 8px;border-radius:9px;white-space:nowrap;transition:opacity .2s;background:var(--side-veu-2);color:var(--side-ink-2)}
 [data-estado="trabalhando"] .pilula{background:var(--accent);color:var(--accent-ink)}
 [data-estado="esperando"] .pilula{background:var(--luz-warn);color:var(--side)}
@@ -276,6 +284,8 @@ html[data-lado="fecha"]::view-transition-new(lado),html[data-lado="abre"]::view-
 .subag[data-ativo="true"] .st{color:var(--sub-text);font-weight:600}
 .subag .tarefa{flex-basis:100%;color:var(--ink-3);font-size:12px;padding-left:20px}
 .subag .passos{display:flex;flex-direction:column;gap:6px;padding:0 12px 10px 32px}
+.subag .passos .texto{font-size:13px;color:var(--ink-2)}
+.subag .vazio{font-size:12px;color:var(--ink-3)}
 .cartao{border-radius:10px;background:var(--surface-2);padding:12px 14px;font-size:13px;line-height:1.5}
 .cartao b{display:block;font-weight:600;margin-bottom:4px}
 .cartao div{color:var(--ink-2)}
@@ -723,13 +733,14 @@ function desenhaCtx(a){ const el=$('ctx'), c=ctxInfo(a); el.hidden=!c; if(!c) re
 function desenhaTorre(){ // lista do time, resumo e placar
   const lista=$('lista');
   const itens=lista.querySelectorAll(':scope>button');
-  if(itens.length!==AGENTES.length || [...itens].some((b,k)=>b.dataset.nome!==AGENTES[k].nome)){ itens.forEach(b=>b.remove()); AGENTES.forEach((a,k)=>{ const b=document.createElement('button'); b.dataset.nome=a.nome; b.innerHTML=`${avatar(a.nome)}<b></b><span class="pilula"></span><span class="faz"></span><span class="pulso-c"></span><span class="pc"></span>`; b.style.setProperty('--c',marca(a.nome).cor); b.onclick=()=>escolhe(AGENTES[k]); lista.appendChild(b); }); }
+  if(itens.length!==AGENTES.length || [...itens].some((b,k)=>b.dataset.nome!==AGENTES[k].nome)){ itens.forEach(b=>b.remove()); AGENTES.forEach((a,k)=>{ const b=document.createElement('button'); b.dataset.nome=a.nome; b.innerHTML=`${avatar(a.nome)}<b></b><span class="pilula"></span><span class="faz"></span><span class="pulso-c"></span><span class="pc"></span><span class="subs"></span>`; b.style.setProperty('--c',marca(a.nome).cor); b.onclick=(e)=>{ escolhe(AGENTES[k]); const l=e.target.closest('.sub-l'); if(l) abreSub(l.dataset.sub); }; lista.appendChild(b); }); }
   const botoes=lista.querySelectorAll(':scope>button');
   AGENTES.forEach((a,k)=>{ const b=botoes[k], v=vista(a); b.dataset.estado=v; b.setAttribute('aria-current',a===sel);
     const faz=v==='trabalhando'?agora(a)||'Pensando':v==='esperando'?'Precisa da sua resposta':v==='pronto'?'Terminou, confira a resposta':a.ultimo?`Parado ${ha(Date.now()-a.ultimo)}`:'Sem atividade ainda';
     b.children[1].textContent=a.nome; b.children[2].textContent=SELO_TXT[v]==='Precisa de você'?'Esperando':SELO_TXT[v]; b.children[3].textContent=faz;
     const at=a.atividade, sig=at?at.join(','):''; if(b.children[4].dataset.sig!==sig){ b.children[4].dataset.sig=sig; b.children[4].innerHTML=pulso(at); }
     const c=ctxInfo(a); b.dataset.ctx=c?c.nivel:''; b.children[5].textContent=c?`${c.pct}%`:'';
+    const sh=(a.subs||[]).map(x=>`<span class="sub-l" data-sub="${escA(x.id)}" title="Subagente ${escA(x.nome)}: ${escA(x.faz)}. Clique para ver o que ele está fazendo."><b>${esc(x.nome)}</b><span>${esc(x.faz)}</span></span>`).join(''); if(b.children[6].innerHTML!==sh) b.children[6].innerHTML=sh;
     b.title=`${a.nome}: ${faz}${c?`. Contexto ${c.pct}%`:''}${at?'. As barrinhas mostram a atividade de cada minuto da última hora':''}`; });
   $('conta').textContent=AGENTES.length||'';
   const n=(e)=>AGENTES.filter(a=>a.vista===e).length, w=n('esperando'), p=n('pronto');
@@ -841,18 +852,21 @@ function item(m){
   if(m.t==='voce') return `<div class="voce${m.pendente?' pendente':''}">${esc(m.v)}</div>`;
   if(m.t==='texto') return `<div class="texto">${m.v}</div>`;
   if(m.t==='passo') return `<div class="passo${m.agora?' agora':''}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">${ICONE[m.verbo]||ICONE.Rodou}</svg>${m.verbo}<span class="alvo">${esc(m.alvo)}</span></div>`;
-  if(m.t==='sub') return `<details class="subag" data-ativo="${!!m.ativo}"${m.ativo||m.aberto?' open':''}><summary><svg class="seta" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 2l4 4-4 4"/></svg><span>Subagente <b>${esc(m.nome)}</b></span><span class="st">${m.ativo?'trabalhando':`pronto, ${m.passos.length} passos`}</span><span class="tarefa">${esc(m.tarefa)}</span></summary><div class="passos">${m.passos.map(item).join('')}</div></details>`;
+  if(m.t==='sub') return `<details class="subag" data-sub="${escA(subChave(m))}" data-ativo="${!!m.ativo}"${(subAberto.has(subChave(m))?subAberto.get(subChave(m)):m.ativo)?' open':''}><summary><svg class="seta" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 2l4 4-4 4"/></svg><span>Subagente <b>${esc(m.nome)}</b></span><span class="st">${m.ativo?'trabalhando':`${m.parado?'parado':'pronto'}, ${m.passos.filter(p=>p.t==='passo').length} passos`}</span><span class="tarefa">${esc(m.tarefa)}</span></summary><div class="passos">${m.passos.length?m.passos.map(item).join(''):'<span class="vazio">Começando…</span>'}</div></details>`;
   if(m.t==='cartao') return `<div class="cartao"><b>${m.titulo}</b>${m.linhas.map(l=>`<div>${esc(l)}</div>`).join('')}</div>`;
   if(m.t==='pede') return `<div class="pede"><span>${esc(m.v)}</span>${m.respondido?`<em style="font-style:normal;color:var(--ink-3)">${m.respondido}</em>`:`<div class="botoes"><button class="btn nao" data-r="nao">${m.nao||'Ainda não'}</button><button class="btn sim" data-r="sim">${m.sim||'Pode subir'}</button></div>`}</div>`;
   return '';
 }
+// subagente: o que você abriu ou fechou fica assim; sem escolha sua, aberto enquanto trabalha
+const subAberto=new Map(), subChave=(m)=>m.id||`${m.nome} ${m.tarefa}`;
+function abreSub(id){ subAberto.set(id,true); desenhaFio(); $('fio').querySelector(`details[data-sub="${CSS.escape(id)}"]`)?.scrollIntoView({block:'center'}); }
 function desenhaFio(){
   const f=$('fio'), lista=avisos.has(sel.id)?sel.fio.concat(avisos.get(sel.id)):sel.fio, html=lista.map((m,k)=>item(m).replace(/^<(\w+)/,`<$1 data-k="${k}"`)).join('');
   if(REAL && f.dataset.de===sel.id && f.dataset.html===html) return; // nada novo: não pula a leitura para o fim
   const noFim=f.dataset.de!==sel.id || f.scrollHeight-f.scrollTop-f.clientHeight<80;
   f.innerHTML=html; f.dataset.html=html; f.dataset.de=sel.id;
   f.querySelectorAll('.pede button[data-r]').forEach((b)=>b.onclick=()=>responde(sel,b.dataset.r,b));
-  const subsFio=sel.fio.filter(m=>m.t==='sub'); f.querySelectorAll('details.subag').forEach((d,k)=>d.addEventListener('toggle',()=>{ if(!subsFio[k].ativo) subsFio[k].aberto=d.open; }));
+  const subsFio=sel.fio.filter(m=>m.t==='sub'); f.querySelectorAll('details.subag').forEach((d,k)=>d.addEventListener('toggle',()=>{ const c=subChave(subsFio[k]); if(subAberto.has(c)||d.open!==!!subsFio[k].ativo) subAberto.set(c,d.open); }));
   if(noFim) f.scrollTop=f.scrollHeight;
   $('rotulo').textContent=`Falar com ${sel.nome}`; $('msg').placeholder=`Mensagem para ${sel.nome}`;
 }
@@ -868,6 +882,7 @@ function desenha(){ desenhaTorre(); desenhaCodigo(); desenhaFio(); }
 // ===== motor da simulação =====
 async function roda(a, passos){
   for(const p of passos){
+    if(a.parado) break;
     if(p.t==='subs'){ await Promise.all(p.lista.map((d,k)=>subagente(a,d,k*900))); continue; }
     if(p.t==='edit'){
       a.fio.push({t:'passo',verbo:'Editou',alvo:p.arq,agora:true}); if(a!==sel&&!a.escolheu||!a.aba) a.aba=p.arq; else if(a.aba!==p.arq) (a.novas ||= new Set()).add(p.arq); if(a===sel)desenhaFio();
@@ -889,14 +904,15 @@ async function roda(a, passos){
       if(a===sel)desenhaFio();
     }
   }
+  if(a.parado){ a.parado=false; a.fio.push({t:'cartao',titulo:'Parado',linhas:['Você apertou Esc. Mande a próxima mensagem quando quiser.']}); }
   a.estado='livre'; desenha();
 }
 
 async function subagente(a,d,atraso){
   await dorme(atraso);
-  const sb={nome:d.nome,linhas:[`> ${d.tarefa}`]}; (a.subs ||= []).push(sb);
-  const m={t:'sub',nome:d.nome,tarefa:d.tarefa,passos:[],ativo:true}; a.fio.push(m); desenhaTorre(); if(a===sel)desenhaFio();
-  for(const ps of d.passos){ await dorme(1400+Math.random()*900); m.passos.push({t:'passo',verbo:ps.verbo,alvo:ps.alvo}); sb.linhas.push(`${ps.verbo} ${ps.alvo}`); desenhaTorre(); if(a===sel)desenhaFio(); }
+  const id='demo-'+Math.random().toString(36).slice(2), sb={id,nome:d.nome,faz:d.tarefa}; (a.subs ||= []).push(sb);
+  const m={t:'sub',id,nome:d.nome,tarefa:d.tarefa,passos:[],ativo:true}; a.fio.push(m); desenhaTorre(); if(a===sel)desenhaFio();
+  for(const ps of d.passos){ await dorme(1400+Math.random()*900); if(a.parado) break; m.passos.push({t:'passo',verbo:ps.verbo,alvo:ps.alvo}); sb.faz=`${ps.verbo} ${ps.alvo}`; desenhaTorre(); if(a===sel)desenhaFio(); }
   await dorme(800); m.ativo=false; a.subs=a.subs.filter(x=>x!==sb); desenhaTorre(); if(a===sel)desenhaFio();
 }
 $('novo').addEventListener('click',()=>{
@@ -1298,6 +1314,13 @@ function abreAchado(j){
 function abreBusca(){ const d=$('busca'); if(d.open) return; $('q').value=''; busca(); d.showModal(); $('q').focus(); }
 $('buscar').onclick=abreBusca;
 addEventListener('keydown',(e)=>{ if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k'){ e.preventDefault(); abreBusca(); } });
+// Esc para o agente aberto, como no terminal (a paleta "/", o comentário e as janelas usam o Esc para fechar)
+addEventListener('keydown',(e)=>{ if(e.key!=='Escape'||e.defaultPrevented||!sel||!/^(trabalhando|esperando)$/.test(sel.estado)||document.querySelector('dialog[open]')||e.target.closest?.('.coment')) return; para(sel); });
+function para(a){
+  if(!REAL){ a.parado=true; return; }
+  api('/api/parar',{id:a.id}).then((r)=>r.json()).then((d)=>{ if(a===sel) aviso(d.plugin?'O agente interrompe o que estava fazendo em até 1 segundo.':'Este terminal ainda não tem o plugin doorman-parar (veja "Parar com Esc" no README; vale para terminais abertos depois de instalar). Por enquanto, aperte Esc no terminal dele.', d.plugin?'Parando':'O Esc não chegou ao agente'); })
+    .catch(()=>aviso('O servidor do Doorman não respondeu. Ele está aberto?'));
+}
 // Ctrl+Tab / Ctrl+Shift+Tab andam pela lista do time (Alt+↓ / Alt+↑ fazem o mesmo, caso o navegador segure o Ctrl+Tab)
 addEventListener('keydown',(e)=>{
   const passo = e.ctrlKey&&e.key==='Tab' ? (e.shiftKey?-1:1) : e.altKey&&!e.ctrlKey&&(e.key==='ArrowDown'||e.key==='ArrowUp') ? (e.key==='ArrowDown'?1:-1) : 0;

@@ -27,3 +27,19 @@ import { linha, novaSessao } from './server.mjs';
   assert.equal(s.hoje.pedidos, 1); assert.equal(s.hoje.comandos, 1); assert.equal(s.hoje.arquivos.size, 1);
   console.log('ok placar');
 }
+
+// subagente: em segundo plano continua "trabalhando" depois do tool_result; os passos dele viram o mini chat
+import { linhaSub } from './server.mjs';
+{
+  const s = novaSessao('t'), t = new Date().toISOString();
+  linha(s, { type: 'assistant', timestamp: t, message: { content: [{ type: 'tool_use', id: 'g', name: 'Agent', input: { subagent_type: 'revisor-codigo', description: 'revisar o diff' } }] } });
+  linha(s, { type: 'user', timestamp: t, toolUseResult: { isAsync: true }, message: { content: [{ type: 'tool_result', tool_use_id: 'g', content: 'launched' }] } });
+  const sub = s.fio.find((m) => m.t === 'sub');
+  assert.equal(sub.ativo, true); assert.equal(s.subs.get('g').m, sub);
+  linhaSub(sub, { type: 'assistant', message: { content: [{ type: 'text', text: 'Vou ler.' }, { type: 'tool_use', name: 'Read', input: { file_path: 'C:/x/fila.ts' } }, { type: 'tool_use', name: 'TodoWrite', input: {} }] } });
+  assert.deepEqual(sub.passos.map((p) => p.t === 'passo' ? `${p.verbo} ${p.alvo}` : p.v), ['<p>Vou ler.</p>', 'Leu fila.ts']);
+  linha(s, { type: 'assistant', timestamp: t, message: { content: [{ type: 'tool_use', id: 'h', name: 'Agent', input: { subagent_type: 'Explore' } }] } });
+  linha(s, { type: 'user', timestamp: t, message: { content: [{ type: 'tool_result', tool_use_id: 'h', content: 'pronto' }] } });
+  assert.equal(s.fio.filter((m) => m.t === 'sub')[1].ativo, false);
+  console.log('ok subagente');
+}

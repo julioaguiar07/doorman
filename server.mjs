@@ -9,6 +9,7 @@
 //   GET  /api/comandos?pasta=...              skills e comandos "/" do usuário, do projeto e dos plugins (para a caixa de mensagem)
 //   POST /api/anexo                           grava um anexo do chat numa pasta temporária (a sessão lê pelo caminho)
 //   POST /api/permissions, GET .../:id/wait   hook habblaud-permissoes espera você aprovar ou recusar pelo prédio
+//   POST /api/mod/parar                       plugin doorman-parar (deste repositório) pergunta se você apertou Esc
 // Sem esses plugins a torre funciona igual, só que para ver: mandar e aprovar continuam no terminal.
 //
 // Segurança: escuta só em 127.0.0.1, recusa Host que não seja local (DNS rebinding) e POST sem JSON (formulário
@@ -123,41 +124,43 @@ const curto = (s, n = 90) => { s = String(s || '').replace(/\s+/g, ' ').trim(); 
 function poe(s, m) { if (m.t === 'voce' || m.t === 'texto') { s.ultimas.push({ t: m.t, v: String(m.v).slice(0, 1200) }); if (s.ultimas.length > 20) s.ultimas.shift(); }
   s.fio.push(m); if (s.fio.length > FIO_MAX) s.fio.splice(0, s.fio.length - FIO_MAX); return m; }
 
+// o passo como aparece na conversa ("Leu fila.ts"); null para o que não vale mostrar
+export function passoDe(n, i = {}) {
+  if (/^(TodoWrite|ToolSearch|SubagentHandback)$/.test(n)) return null;
+  if (n === 'Read') return { verbo: 'Leu', alvo: nomeArq(i.file_path) };
+  if (/^(Edit|MultiEdit|Write|NotebookEdit)$/.test(n)) return { verbo: 'Editou', alvo: nomeArq(i.file_path || i.notebook_path) };
+  if (n === 'Bash' || n === 'PowerShell') return { verbo: 'Rodou', alvo: curto(i.description || i.command) };
+  if (/^(Grep|Glob|WebSearch|WebFetch)$/.test(n)) return { verbo: 'Consultou', alvo: curto(i.pattern || i.query || i.url) };
+  if (n === 'Agent' || n === 'Task') return { verbo: 'Chamou', alvo: i.subagent_type || 'subagente' };
+  return { verbo: 'Usou', alvo: curto(n.replace(/^mcp__/, '').replace(/__/g, ' ')) };
+}
 function ferramenta(s, b) {
   const i = b.input || {}, n = b.name;
   let m;
   if (n === 'Read') {
     const t = lerArquivo(i.file_path);
     if (t != null) { const de = Math.max(0, (i.offset || 1) - 1); abre(s, i.file_path, ctx(t.split('\n').slice(de, de + (i.limit || 400)), de)); }
-    m = { t: 'passo', verbo: 'Leu', alvo: nomeArq(i.file_path) };
   } else if (n === 'Edit' || n === 'MultiEdit') {
     const eds = n === 'Edit' ? [i] : i.edits || [], t = lerArquivo(i.file_path);
     let ls = [];
     for (const e of eds) { const l = linhasEdicao(t, e.old_string || '', e.new_string || ''); ls = eds.length > 1 ? ls.concat(l.filter((x) => x.tipo !== 'ctx')) : l; }
     s.mais += ls.filter((x) => x.tipo === 'add').length; s.menos += ls.filter((x) => x.tipo === 'del').length;
     abre(s, i.file_path, ls);
-    m = { t: 'passo', verbo: 'Editou', alvo: nomeArq(i.file_path) };
   } else if (n === 'Write') {
     const ls = String(i.content || '').replace(/\r/g, '').split('\n').slice(0, 600).map((txt, k) => ({ txt, tipo: 'add', n: k + 1 }));
     s.mais += ls.length; abre(s, i.file_path, ls);
-    m = { t: 'passo', verbo: 'Editou', alvo: nomeArq(i.file_path) };
   } else if (n === 'Bash' || n === 'PowerShell') {
     terminal(s, b.id, i.description, String(i.command || ''));
-    m = { t: 'passo', verbo: 'Rodou', alvo: curto(i.description || i.command) };
-  } else if (n === 'Grep' || n === 'Glob' || n === 'WebSearch' || n === 'WebFetch') {
-    if (n === 'Grep' || n === 'Glob') terminal(s, b.id, '', `${n.toLowerCase()} "${i.pattern}"${i.path ? ' ' + i.path : ''}`);
-    m = { t: 'passo', verbo: 'Consultou', alvo: curto(i.pattern || i.query || i.url) };
+  } else if (n === 'Grep' || n === 'Glob') {
+    terminal(s, b.id, '', `${n.toLowerCase()} "${i.pattern}"${i.path ? ' ' + i.path : ''}`);
   } else if (n === 'Agent' || n === 'Task') {
-    m = { t: 'sub', nome: i.subagent_type || 'agente', tarefa: curto(i.description || i.prompt, 120), passos: [], ativo: true };
-    s.subs.set(b.id, { nome: m.nome, linhas: [`> ${m.tarefa}`] });
+    // os passos dele chegam de subagents/agent-*.jsonl (subagentes(), a cada leitura do estado)
+    m = { t: 'sub', id: b.id, nome: i.subagent_type || 'agente', tarefa: curto(i.description || i.prompt, 120), passos: [], ativo: true };
+    s.subs.set(b.id, { m, arq: null, pos: 0, resto: '', fim: false });
   } else if (n === 'AskUserQuestion') {
     m = { t: 'cartao', titulo: 'Pergunta para você', linhas: (i.questions || []).map((q) => q.question) };
-  } else if (n === 'TodoWrite' || n === 'ToolSearch') {
-    return;
-  } else {
-    m = { t: 'passo', verbo: 'Usou', alvo: curto(n.replace(/^mcp__/, '').replace(/__/g, ' ')) };
   }
-  if (m.t === 'passo') m.agora = true;
+  if (!m) { const p = passoDe(n, i); if (!p) return; m = { t: 'passo', ...p, agora: true }; }
   s.ferr.set(b.id, poe(s, m));
 }
 
@@ -248,7 +251,7 @@ export function linha(s, d) {
       if (b.type === 'tool_result') {
         terminou(s, b);
         const m = s.ferr.get(b.tool_use_id); s.ferr.delete(b.tool_use_id);
-        if (m) { m.agora = false; if (m.t === 'sub') { m.ativo = false; s.subs.delete(b.tool_use_id); } }
+        if (m) { m.agora = false; if (m.t === 'sub' && !d.toolUseResult?.isAsync) { m.ativo = false; } } // em segundo plano: o fim vem do .meta.json
       }
     }
   } else if (d.type === 'assistant' && Array.isArray(c)) {
@@ -291,6 +294,45 @@ function acompanha(s, caminho) {
   } finally { closeSync(fd); }
 }
 
+// Subagentes: cada um grava a própria conversa em <sessão>/subagents/agent-<id>.jsonl, e o .meta.json ao lado diz de
+// qual chamada Agent ele veio (toolUseId) e se já terminou (finished, ou stoppedByUser). Vira o mini chat dentro do cartão do subagente.
+const SUB_MAX = 80;
+export function linhaSub(m, d) {
+  const c = d.message?.content;
+  if (d.type !== 'assistant' || !Array.isArray(c)) return;
+  for (const b of c) {
+    if (b.type === 'text' && b.text?.trim()) m.passos.push({ t: 'texto', v: md(b.text) });
+    else if (b.type === 'tool_use') { const p = passoDe(b.name, b.input); if (p) m.passos.push({ t: 'passo', ...p }); }
+  }
+  if (m.passos.length > SUB_MAX) m.passos.splice(0, m.passos.length - SUB_MAX);
+}
+function subagentes(s, dir) {
+  const faltam = [...s.subs.values()].filter((x) => !x.fim);
+  if (!faltam.length) return;
+  if (faltam.some((x) => !x.arq)) { // acha o arquivo de quem ainda não tem
+    let nomes = []; try { nomes = readdirSync(dir).filter((f) => f.endsWith('.meta.json')); } catch { /* pasta ainda não existe */ }
+    for (const f of nomes) {
+      try { const meta = JSON.parse(readFileSync(join(dir, f), 'utf8')), x = s.subs.get(meta.toolUseId); if (x && !x.arq) x.arq = join(dir, f.replace(/\.meta\.json$/, '.jsonl')); } catch { /* em escrita */ }
+    }
+  }
+  for (const x of faltam) {
+    if (!x.arq) { if (!x.m.ativo) x.fim = true; continue; } // já acabou e não deixou arquivo (Claude Code antigo): para de procurar
+    let fim = false; // terminou sozinho (finished) ou alguém parou (stoppedByUser)
+    try { const meta = JSON.parse(readFileSync(x.arq.replace(/\.jsonl$/, '.meta.json'), 'utf8')); fim = !!(meta.finished || meta.stoppedByUser); if (meta.stoppedByUser) x.m.parado = true; } catch { /* em escrita */ }
+    let st; try { st = statSync(x.arq); } catch { continue; }
+    if (st.size > x.pos) {
+      const fd = openSync(x.arq, 'r');
+      try {
+        const buf = Buffer.alloc(st.size - x.pos); readSync(fd, buf, 0, buf.length, x.pos); x.pos = st.size;
+        const partes = (x.resto + buf.toString('utf8')).split('\n'); x.resto = partes.pop();
+        for (const p of partes) { if (!p) continue; try { linhaSub(x.m, JSON.parse(p)); } catch { /* linha quebrada */ } }
+      } finally { closeSync(fd); }
+      x.m.passos.forEach((p, k, l) => { p.agora = x.m.ativo && !fim && k === l.length - 1 && p.t === 'passo'; });
+    }
+    if (fim) { x.fim = true; x.m.ativo = false; x.m.passos.forEach((p) => { p.agora = false; }); }
+  }
+}
+
 // ---------- quem está aberto ----------
 const vivo = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
 function abertas() {
@@ -308,6 +350,8 @@ const caixa = new Map();    // sessionId -> [{id, text}]
 const entregando = new Map(); // id -> {session, text, quando}
 const pedidos = new Map();  // id da permissão -> {session, tool, input, decisao, visto}
 let paginaVista = 0;
+const paradas = new Map(); // sessionId -> quando você apertou Esc na página
+const vigia = new Map();   // sessionId -> última pergunta do plugin doorman-parar (só pergunta enquanto a sessão trabalha)
 // 45 s: depois de o Doorman reiniciar, o plugin só volta a perguntar a cada 30 s até reencontrá-lo
 const temPlugin = (id) => Date.now() - (presenca.get(id) || 0) < 45_000;
 
@@ -336,6 +380,7 @@ function estado() {
   const andar = (sess, cfg) => {
     const s = sessoes.get(sess.sessionId) || sessoes.set(sess.sessionId, novaSessao(sess.sessionId)).get(sess.sessionId);
     s.pasta = sess.cwd; acompanha(s, join(pastaProjeto(sess.cwd), sess.sessionId + '.jsonl'));
+    subagentes(s, join(pastaProjeto(sess.cwd), sess.sessionId, 'subagents'));
     const meus = [...pedidos].filter(([, p]) => p.session === sess.sessionId && !p.decisao);
     const dia = diaDe(sess.cwd); dia.nome = cfg?.nome || sess.name || basename(sess.cwd); dia.id = sess.sessionId;
     const agoraMin = minutoDe(Date.now());
@@ -346,7 +391,7 @@ function estado() {
       id: sess.sessionId, nome: cfg?.nome || sess.name || basename(sess.cwd), pasta: sess.cwd, sessao: sess.name || '',
       estado: meus.length ? 'esperando' : ESTADO[sess.status] || 'trabalhando',
       linhas: Object.fromEntries(s.abas), aba: s.aba, versao: s.versao, mais: s.mais, menos: s.menos,
-      subs: [...s.subs.values()], fio, ultimas: s.ultimas, plugin: temPlugin(sess.sessionId),
+      subs: [...s.subs.values()].filter((x) => x.m.ativo).map(({ m }) => ({ id: m.id, nome: m.nome, faz: m.passos.at(-1)?.t === 'passo' ? `${m.passos.at(-1).verbo} ${m.passos.at(-1).alvo}` : m.tarefa })), fio, ultimas: s.ultimas, plugin: temPlugin(sess.sessionId),
       contexto: s.contexto ? { usado: s.contexto, janela: janela(s) } : null,
       atividade: Array.from({ length: 60 }, (_, k) => dia.min.get(agoraMin - 59 + k) || 0), ultimo: s.ultima || 0,
       gasto: s.gasto?.dia === hojeDia() ? s.gasto : null, cache: s.ultima ? { ate: s.ultima + s.ttl, ttl: s.ttl } : null,
@@ -568,6 +613,18 @@ ${erros.n >= 20 ? '<p style="color:#ffb547">Muitas tentativas erradas. Tente de 
     const { id, r } = await corpo(req), ped = pedidos.get(id);
     if (!ped) return json(res, 404, {});
     ped.decisao = r === 'sim' ? 'allow' : 'deny'; return json(res, 200, {});
+  }
+
+  if (p === '/api/parar' && req.method === 'POST') { // Esc na página: o plugin doorman-parar interrompe o turno
+    const { id } = await corpo(req); if (!id) return json(res, 400, {});
+    paradas.set(id, Date.now());
+    return json(res, 200, { plugin: Date.now() - (vigia.get(id) || 0) < 5_000 });
+  }
+  if (p === '/api/mod/parar' && req.method === 'POST') {
+    const { session } = await corpo(req); if (!session) return json(res, 200, { parar: false });
+    vigia.set(session, Date.now());
+    const t = paradas.get(session); paradas.delete(session);
+    return json(res, 200, { parar: !!t && Date.now() - t < 10_000 }); // Esc velho (o turno já tinha acabado) não para o próximo
   }
 
   // plugin habblaud-mensagens

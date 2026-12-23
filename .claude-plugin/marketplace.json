@@ -1,0 +1,13 @@
+{
+  "name": "doorman",
+  "owner": { "name": "julioaguiar07", "url": "https://github.com/julioaguiar07" },
+  "description": "Plugins for Doorman, the local panel for your Claude Code sessions.",
+  "plugins": [
+    {
+      "name": "doorman-parar",
+      "source": "./plugins/doorman-parar",
+      "description": "Esc in the Doorman page stops the running turn of that session, like Esc in the terminal.",
+      "category": "productivity"
+    }
+  ]
+}
