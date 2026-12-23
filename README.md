@@ -100,7 +100,7 @@ Without it, Doorman guesses: 1M when the model id asks for `[1m]`, 400k once a s
 - **State at a glance:** a solid pill (blue working, amber waiting, green done for one minute or until you open it, grey idle), a ring that pulses around the mark while it works, and an amber row when it needs you. Under the name, the action in progress ("Editando fila.ts", "Rodando npm test") or how long it has been idle.
 - **Activity pulse:** tiny bars in the agent's colour for each minute of the last hour, next to its context percentage (amber at 70%, red at 90%).
 - **Switch agents from the keyboard:** **Ctrl+Tab** goes to the next agent, **Ctrl+Shift+Tab** to the previous one, wrapping around. **Alt+↓ / Alt+↑** do the same, for browsers that keep Ctrl+Tab for themselves.
-- **Collapse** with the icon next to the Doorman logo or **Ctrl+B**: the roster becomes a slim rail with each agent's mark and a state dot. Hover the logo to expand it. The choice is saved.
+- **Collapse** with the icon next to the Doorman logo or **Ctrl+B**: the roster becomes a slim rail with each agent's mark and a state dot. Hover an agent's mark and a rounded card slides out with its name, state and what it's doing, so you don't need to open the roster; run the mouse down the rail and the cards ripple out and back like a wave. Hover the logo to expand the roster. The choice is saved.
 - The footer shows your plan usage (5-hour and weekly windows) and the **New agent** button.
 
 ### The header

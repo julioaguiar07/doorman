@@ -113,6 +113,16 @@ html[data-lado="fecha"]::view-transition-new(lado),html[data-lado="abre"]::view-
 .lista .pc{grid-column:3;margin-top:4px;font-size:11px;font-variant-numeric:tabular-nums;color:var(--side-ink-3);text-align:right;transition:opacity .2s}
 .lista [data-ctx="alto"] .pc{color:var(--luz-warn)}.lista [data-ctx="cheio"] .pc{color:var(--del-ink)}
 .recolhida .lista .faz,.recolhida .lista .pilula,.recolhida .lista .pulso,.recolhida .lista .pc{opacity:0;pointer-events:none}
+/* faixa recolhida: passar o mouse num agente estica uma pílula com nome e estado; cada uma tem a sua, então passar por todos forma uma onda */
+.onda{position:fixed;z-index:30;display:grid;grid-template-columns:36px auto;column-gap:11px;row-gap:1px;align-content:center;max-width:300px;padding:0 16px 0 6px;border-radius:11px;background:var(--side);color:var(--alu-1);box-shadow:0 0 0 1px var(--side-line),0 10px 28px var(--veu-5);pointer-events:none;
+  opacity:0;clip-path:inset(0 calc(100% - var(--de)) 0 0 round 11px);transition:clip-path .5s cubic-bezier(.4,0,.2,1) .08s,opacity .16s .5s,transform .5s cubic-bezier(.4,0,.2,1) .08s} /* recua mais devagar do que abre: é isso que desenha a onda */
+.onda.on{opacity:1;clip-path:inset(0 0 0 0 round 11px);transform:translateX(4px);transition:clip-path .34s cubic-bezier(.2,.8,.2,1),opacity .06s,transform .34s cubic-bezier(.2,.8,.2,1)}
+.onda .av{grid-row:1/3}
+.onda .l1{display:flex;align-items:center;gap:10px;min-width:0}
+.onda b{font-size:13px;font-weight:600;white-space:nowrap}
+.onda .faz{font-size:12px;color:var(--side-ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.onda[data-estado="esperando"] .faz{color:var(--luz-warn)}
+@media (prefers-reduced-motion:reduce){.onda,.onda.on{transition:none;transform:none}}
 .pe{display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px solid var(--line)}
 .dobra{display:grid;grid-template-rows:1fr;transition:opacity .2s}
 .recolhida .dobra{grid-template-rows:0fr;opacity:0}
@@ -1358,6 +1368,19 @@ async function vida(a){
     await roda(a,t.passos);
   }
 }
+// ===== onda da faixa recolhida =====
+const ONDA={}, PODE_ONDA=matchMedia('(hover:hover)');
+function ondaMostra(b){ const a=AGENTES.find(x=>x.nome===b.dataset.nome); if(!a) return; let p=ONDA[a.nome];
+  if(!p){ p=ONDA[a.nome]=document.createElement('div'); p.className='onda'; p.setAttribute('aria-hidden','true'); document.body.append(p); }
+  const r=b.getBoundingClientRect(); p.dataset.estado=b.dataset.estado;
+  p.innerHTML=`${avatar(a.nome)}<span class="l1"><b>${esc(a.nome)}</b><span class="pilula">${esc(b.children[2].textContent)}</span></span><span class="faz">${esc(b.children[3].textContent)}</span>`;
+  p.style.cssText=`left:${r.left}px;top:${r.top}px;height:${r.height}px;--de:${r.width}px`;
+  requestAnimationFrame(()=>p.classList.add('on')); }
+const ondaEsconde=(nome)=>ONDA[nome]?.classList.remove('on');
+$('lista').addEventListener('pointerover',(e)=>{ const b=e.target.closest('#lista>button'); if(b&&PODE_ONDA.matches&&$('app').classList.contains('recolhida')&&!b.contains(e.relatedTarget)) ondaMostra(b); });
+$('lista').addEventListener('pointerout',(e)=>{ const b=e.target.closest('#lista>button'); if(b&&!b.contains(e.relatedTarget)) ondaEsconde(b.dataset.nome); });
+$('lista').addEventListener('scroll',()=>Object.keys(ONDA).forEach(ondaEsconde),{passive:true});
+$('lista').addEventListener('click',()=>Object.keys(ONDA).forEach(ondaEsconde));
 </script>
 </body>
 </html>
