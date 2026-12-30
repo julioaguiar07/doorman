@@ -1537,7 +1537,7 @@ try{ if(localStorage.getItem('doorman.pato')) pato(true); }catch{}
 // ===== sons de fundo: tudo gerado pelo navegador (sem arquivos), cada som com seu volume; a mistura fica salva =====
 const AUD={ac:null,mestre:null,vivos:{}}, BUF={};
 function audio(){ if(!AUD.ac){ AUD.ac=new AudioContext(); AUD.mestre=AUD.ac.createGain(); AUD.mestre.gain.value=3.2; const c=AUD.ac.createDynamicsCompressor(); c.threshold.value=-14; c.ratio.value=6; c.attack.value=.01; c.release.value=.25; AUD.mestre.connect(c).connect(AUD.ac.destination); } return AUD.ac; } // ganho alto + compressor: fica alto no máximo sem estourar
-function buf(ac,tipo){ if(BUF[tipo]) return BUF[tipo]; const n=ac.sampleRate*6, b=ac.createBuffer(2,n,ac.sampleRate);
+function buf(ac,tipo){ if(BUF[tipo]) return BUF[tipo]; const n=ac.sampleRate*19, b=ac.createBuffer(2,n,ac.sampleRate); // laço longo: não dá para decorar
   for(let ch=0;ch<2;ch++){ const d=b.getChannelData(ch); let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0,u=0;
     for(let i=0;i<n;i++){ const w=Math.random()*2-1;
       if(tipo==='branco') d[i]=w*.5;
@@ -1548,13 +1548,14 @@ function buf(ac,tipo){ if(BUF[tipo]) return BUF[tipo]; const n=ac.sampleRate*6, 
 const mtof=(m)=>440*2**((m-69)/12), rnd=(a,b)=>a+Math.random()*(b-a);
 function novoSom(ac){ const g=ac.createGain(); g.gain.value=0; g.connect(AUD.mestre);
   const S={ac,g,fontes:[],parado:false,
-    ruido(tipo){ const s=ac.createBufferSource(); s.buffer=buf(ac,tipo); s.loop=true; s.start(0,rnd(0,5)); S.fontes.push(s); return s; },
+    ruido(tipo){ const s=ac.createBufferSource(); s.buffer=buf(ac,tipo); s.loop=true; s.start(0,rnd(0,18)); S.fontes.push(s);
+      S.cada(3000,8000,()=>s.playbackRate.setTargetAtTime(rnd(.93,1.07),ac.currentTime,2.5)); return s; }, // deriva lenta: o fundo nunca soa igual
     f(tipo,freq,q=.7){ const x=ac.createBiquadFilter(); x.type=tipo; x.frequency.value=freq; x.Q.value=q; return x; },
     ganho(v){ const x=ac.createGain(); x.gain.value=v; return x; },
     pan(){ const p=ac.createStereoPanner(); p.connect(g); return p; },
     cada(min,max,fn){ const passo=()=>{ if(S.parado) return; fn(); setTimeout(passo,rnd(min,max)); }; setTimeout(passo,rnd(0,max)); },
     rajada(dest,{dur=.01,freq=3000,tipo='highpass',q=.7,vol=.3,quando=0}){ const t=ac.currentTime+quando, s=ac.createBufferSource(), x=S.f(tipo,freq,q), e=ac.createGain();
-      s.buffer=buf(ac,'branco'); e.gain.setValueAtTime(vol,t); e.gain.exponentialRampToValueAtTime(.0001,t+dur); s.connect(x).connect(e).connect(dest); s.start(t,rnd(0,5),dur+.03); },
+      s.buffer=buf(ac,'branco'); e.gain.setValueAtTime(vol,t); e.gain.exponentialRampToValueAtTime(.0001,t+dur); s.connect(x).connect(e).connect(dest); s.start(t,rnd(0,18),dur+.03); },
     tom(dest,{f0,f1=f0,dur,vol,tipo='sine',quando=0,ataque=.01,lfo}){ const t=ac.currentTime+quando, o=ac.createOscillator(), e=ac.createGain();
       o.type=tipo; o.frequency.setValueAtTime(f0,t); if(f1!==f0) o.frequency.exponentialRampToValueAtTime(f1,t+dur); if(lfo) lfo.connect(o.detune);
       e.gain.setValueAtTime(.0001,t); e.gain.exponentialRampToValueAtTime(vol,t+ataque); e.gain.exponentialRampToValueAtTime(.0001,t+dur);
@@ -1584,7 +1585,7 @@ const SONS={
       bp.frequency.setTargetAtTime(350+x*700,t,1.5); gv.gain.setTargetAtTime(.2+x*.6,t,1.5); gf.gain.setTargetAtTime(.02+x*.1,t,1); }); },
   riacho(S){ S.ruido('marrom').connect(S.f('lowpass',700)).connect(S.ganho(.5)).connect(S.g); // água correndo grave + bolhas; sem ruído branco (chiava)
     S.ruido('rosa').connect(S.f('bandpass',900,.8)).connect(S.f('lowpass',1400)).connect(S.ganho(.08)).connect(S.g);
-    const p=S.pan(); S.cada(15,70,()=>{ p.pan.value=rnd(-.7,.7); const f=rnd(400,1100); S.tom(p,{f0:f,f1:f*rnd(1.6,2.4),dur:rnd(.02,.06),vol:rnd(.015,.06),ataque:.004}); }); },
+    const p=S.pan(); let ritmo=40; S.cada(4000,9000,()=>{ ritmo=rnd(15,90); }); S.cada(15,90,()=>{ if(Math.random()*90>ritmo+20) return; p.pan.value=rnd(-.7,.7); const f=rnd(400,1100); S.tom(p,{f0:f,f1:f*rnd(1.6,2.4),dur:rnd(.02,.06),vol:rnd(.015,.06),ataque:.004}); }); },
   lareira(S){ S.ruido('marrom').connect(S.f('lowpass',350)).connect(S.ganho(.5)).connect(S.g);
     const ch=S.ganho(.05); S.ruido('rosa').connect(S.f('bandpass',800,.5)).connect(ch).connect(S.g);
     S.cada(150,400,()=>ch.gain.setTargetAtTime(rnd(.02,.09),S.ac.currentTime,.1));
@@ -1604,13 +1605,13 @@ const SONS={
     S.ruido('rosa').connect(S.f('highpass',1500)).connect(S.ganho(.025)).connect(S.g);
     S.cada(80,600,()=>S.rajada(S.g,{dur:.003,freq:2500,vol:rnd(.02,.07)}));
     const lfo=ac.createOscillator(), prof=ac.createGain(); lfo.frequency.value=.35; prof.gain.value=7; lfo.connect(prof); lfo.start(); S.fontes.push(lfo);
-    const PROG=[[[53,57,60,64],[52,55,59,62],[50,53,57,60],[48,52,55,59]],[[50,53,57,60],[55,59,62,65],[48,52,55,59],[57,60,64,67]],[[57,60,64,67],[50,53,57,60],[55,59,62,65],[48,52,55,59]],[[53,57,60,64],[55,59,62,65],[52,55,59,62],[57,60,64,67]]];
-    const beat=60/74, passo=beat/4; let prox=ac.currentTime+.2, i=0, prog=PROG[0];
+    const PROG=[[[53,57,60,64],[52,55,59,62],[50,53,57,60],[48,52,55,59]],[[50,53,57,60],[55,59,62,65],[48,52,55,59],[57,60,64,67]],[[57,60,64,67],[50,53,57,60],[55,59,62,65],[48,52,55,59]],[[53,57,60,64],[55,59,62,65],[52,55,59,62],[57,60,64,67]],[[48,52,55,59],[45,48,52,55],[50,53,57,60],[55,59,62,65]],[[52,55,59,62],[57,60,64,67],[50,53,57,60],[55,58,62,65]],[[50,53,57,61],[55,59,62,65],[53,57,60,64],[52,55,58,62]],[[45,48,52,55],[53,57,60,64],[48,52,55,59],[55,59,62,65]]];
+    const beat=60/74, passo=beat/4; let prox=ac.currentTime+.2, i=0, prog=PROG[Math.floor(rnd(0,PROG.length))], tom=0, kicks=[0,10];
     const piano=(m,quando,dur,vol)=>{ S.tom(saida,{f0:mtof(m),dur,vol,quando,ataque:.012,lfo:prof}); S.tom(saida,{f0:mtof(m)*2.002,dur:dur*.5,vol:vol*.18,quando,ataque:.012,tipo:'triangle'}); };
     S.cada(120,120,()=>{ while(prox<ac.currentTime+.8){ const q=prox-ac.currentTime, s=i%16, bar=Math.floor(i/16);
-        if(s===0&&bar%4===0) prog=PROG[Math.floor(rnd(0,PROG.length))];
-        const ac0=prog[bar%4];
-        if(s===0||s===10||(s===7&&Math.random()<.4)) S.tom(saida,{f0:110,f1:42,dur:.35,vol:.45,ataque:.004,quando:q});
+        if(s===0&&bar%4===0){ prog=PROG[Math.floor(rnd(0,PROG.length))]; kicks=[[0,10],[0,7,10],[0,3,10],[0,8,11]][Math.floor(rnd(0,4))]; if(bar%8===0) tom=Math.floor(rnd(-3,4)); }
+        const ac0=prog[bar%4].map((m)=>m+tom);
+        if(kicks.includes(s)&&Math.random()<.95) S.tom(saida,{f0:110,f1:42,dur:.35,vol:.45,ataque:.004,quando:q});
         if(s===4||s===12){ S.rajada(saida,{dur:.18,freq:1800,tipo:'bandpass',q:.8,vol:.22,quando:q}); S.tom(saida,{f0:190,dur:.08,vol:.08,quando:q,tipo:'triangle'}); }
         if(s%2===0&&Math.random()<.85) S.rajada(S.g,{dur:.03,freq:7000,vol:rnd(.015,.035),quando:q});
         if(s===0||(s===8&&Math.random()<.5)) ac0.forEach((m,k)=>piano(m,q+k*.018,beat*(s?1.8:3.6),.045));
