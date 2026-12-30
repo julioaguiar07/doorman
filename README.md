@@ -61,7 +61,7 @@ It applies to terminals opened **after** installation, and only ever talks to `1
 
 - **Prompts:** every 2 s it asks Doorman whether you typed something for that session and delivers it as if typed in the terminal. Without the plugin, a sent message stays grey in the queue with a note explaining why. Right after the Doorman server starts, the first message can take up to 30 s while the plugin finds it again.
 - **Permissions:** "Do you want to…" prompts show up in Doorman with the full command or the diff of the edit, and **Allow**, **Always allow** (when Claude Code suggests a rule, such as `Bash(npm test:*)`, the same one its terminal offers) and **Deny**. The terminal keeps working as usual: whichever answer comes first wins. Questions (AskUserQuestion) stay in the terminal.
-- **Esc:** while a session is working (and only then), it asks Doorman once a second whether you pressed Esc on that agent, and if so ends the turn with Claude Code's own `$.turn.abort`, which also stops the tools running in it. Esc in Doorman still closes the slash-command picker, a line comment or an open window first.
+- **Esc:** while a session is working (and only then), it asks Doorman once a second whether you pressed Esc twice on that agent, and if so ends the turn with Claude Code's own `$.turn.abort`, which also stops the tools running in it. Esc in Doorman still closes the slash-command picker, a line comment or an open window first.
 - **Plan usage:** it records the 5-hour and weekly windows in `~/.doorman/usage/` after each turn, and the sidebar shows them.
 
 Coming from Habblaud? Doorman still speaks the protocol of its plugins, but install one or the other: with both, a permission prompt shows up twice. To switch, uninstall them first:
@@ -220,7 +220,7 @@ Press **Ctrl+K** (**⌘K** on macOS) or the search button. It searches all agent
 | **Ctrl+Tab**, **Alt+↓ / Alt+↑** | Next or previous agent. |
 | **Ctrl+K** | Search every conversation. |
 | **Ctrl+B** | Collapse or expand the roster. |
-| **Esc** | Stop the open agent. |
+| **Esc Esc** | Stop the open agent (twice within 1.5 s, so a stray Esc does nothing). |
 | **Enter / Shift+Enter / ↑** | Send, new line, repeat your last request. |
 
 There are a few easter eggs. If you get stuck, the browser console has a hint.
