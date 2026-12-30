@@ -133,7 +133,7 @@ html[data-lado="fecha"]::view-transition-new(lado),html[data-lado="abre"]::view-
 .etiqueta[data-estado="esperando"] .faz{color:var(--luz-warn)}
 @media (prefers-reduced-motion:reduce){.recolhida .lista .av,.etiqueta{transition:none}}
 .pe{display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px solid var(--line)}
-.jogo{flex:1 1 0;min-height:0;position:relative;margin:8px 0;border-radius:8px;outline-offset:-2px;cursor:pointer}
+.jogo{flex:1 1 0;min-height:0;position:relative;margin:8px 0;border-radius:8px;outline-offset:-2px}
 .jogo canvas{position:absolute;inset:0}
 .jogo-tela{position:absolute;left:8px;right:8px;bottom:8px;margin:0;font:400 11.5px/1.5 var(--mono);color:var(--side-ink-3);white-space:pre-wrap}
 .jogo:focus-visible{outline:2px solid var(--luz-1)}
@@ -656,7 +656,7 @@ html[data-pixel] .painel,html[data-pixel] .btn,html[data-pixel] .busca-btn,html[
     <button class="busca-btn" id="buscar" aria-keyshortcuts="Control+K"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><span class="txt">Buscar nas conversas</span><kbd class="txt">Ctrl K</kbd></button>
     <div class="titulo txt"><h2 id="time-titulo">Time</h2><span class="conta" id="conta"></span></div>
     <nav class="lista" id="lista" aria-labelledby="time-titulo"></nav>
-    <div class="jogo" id="jogo" tabindex="0" role="application" aria-label="Terminal" title="Enter roda, setas mexem, Esc some"><canvas aria-hidden="true"></canvas><pre class="jogo-tela"></pre></div>
+    <div class="jogo" id="jogo" tabindex="0" role="application" aria-label="Terminal"><canvas aria-hidden="true"></canvas><pre class="jogo-tela"></pre></div>
     <div class="pe">
       <div class="dobra"><div class="plano" id="plano" hidden></div></div>
       <button class="btn" id="novo"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg><span class="txt">Novo agente</span></button>
@@ -1638,15 +1638,17 @@ const disf={el:null,area:null,linha:null,txt:'',resto:'',n:0,auto:0,
   function continua(){ pausado=false; mostra(''); disf.liga(); passo(); }
   const DIRS={ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1],ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0]};
   box.addEventListener('keydown',(e)=>{ if(e.key==='Tab'||e.ctrlKey||e.metaKey||e.altKey) return; e.stopPropagation(); e.preventDefault(); // as teclas do jogo não viram atalhos do painel
-    if(e.key==='Escape'){ pausa(); vivo=false; mostra('$ node worm.js'); box.blur(); return; } // pânico: some tudo
+    if(e.key==='Escape'){ pausa(); vivo=false; mostra(''); c.clearRect(0,0,cv.width,cv.height); box.blur(); return; } // pânico: some tudo
     disf.digita(Math.floor(rnd(2,6)));
     if(e.key==='Enter'){ if(!vivo) comeca(); else if(pausado) continua(); return; }
     if(e.key===' '){ if(vivo) pausado?continua():pausa(); return; }
     const d=DIRS[e.code]; if(d&&vivo&&!pausado&&!(d[0]===-dir[0]&&d[1]===-dir[1])) prox=d; });
-  box.addEventListener('click',()=>{ if(!vivo) comeca(); else if(pausado) continua(); });
+  box.addEventListener('click',()=>{ if(vivo&&pausado) continua(); else if(!vivo&&tela.textContent) comeca(); });
+  let dig=''; addEventListener('keydown',(e)=>{ if(e.ctrlKey||e.metaKey||e.altKey||e.key.length!==1||e.target.closest?.('input,textarea,select,[contenteditable],.jogo')) return; // código secreto: digitar sudo
+    dig=(dig+e.key.toLowerCase()).slice(-4); if(dig!=='sudo') return; dig=''; box.focus(); comeca(); });
   box.addEventListener('blur',()=>pausa());
   setInterval(()=>{ const quem=AGENTES.find((a)=>a.estado==='esperando'); if(quem&&!esperaAntes&&vivo&&!pausado) pausa(T`${quem.nome} está esperando você`); esperaAntes=!!quem; },1000);
-  mostra('$ node worm.js'); }
+  mostra(''); }
 // ===== sons de fundo: tudo gerado pelo navegador (sem arquivos), cada som com seu volume; a mistura fica salva =====
 const AUD={ac:null,mestre:null,vivos:{}}, BUF={};
 function audio(){ if(!AUD.ac){ AUD.ac=new AudioContext(); AUD.mestre=AUD.ac.createGain(); AUD.mestre.gain.value=3.2; const c=AUD.ac.createDynamicsCompressor(); c.threshold.value=-14; c.ratio.value=6; c.attack.value=.01; c.release.value=.25; AUD.mestre.connect(c).connect(AUD.ac.destination); } return AUD.ac; } // ganho alto + compressor: fica alto no máximo sem estourar
@@ -1717,23 +1719,21 @@ const SONS={
   cafe(S){ const ac=S.ac; S.ruido('rosa').connect(S.f('lowpass',700)).connect(S.ganho(.2)).connect(S.g); // ruído de sala
     const sala=S.f('lowpass',2400), ir=ac.createBuffer(2,ac.sampleRate*1.3,ac.sampleRate), cv=ac.createConvolver();
     for(let ch=0;ch<2;ch++){ const d=ir.getChannelData(ch); for(let k=0;k<d.length;k++) d[k]=(Math.random()*2-1)*(1-k/d.length)**3; }
-    cv.buffer=ir; sala.connect(S.ganho(.9)).connect(S.g); sala.connect(cv).connect(S.ganho(.5)).connect(S.g);
-    // gente conversando: vozes sem palavras (vogais trocando no ritmo de sílabas), duas cochichando
+    cv.buffer=ir; sala.connect(S.ganho(.9)).connect(S.g); sala.connect(cv).connect(S.ganho(.5)).connect(S.g); const abafa=S.f('lowpass',1300); abafa.connect(sala);
+    // gente conversando: burburinho sem tom (ruído com formantes suaves no ritmo de sílabas), abafado; duas vozes cochichando mais perto
     const VOG=[[730,1090],[270,2290],[300,870],[530,1840],[570,840],[440,1020],[660,1700]];
     for(let v=0;v<6;v++){ const cochicho=v>=4, base=rnd(95,230), pn=ac.createStereoPanner(); pn.pan.value=rnd(-.9,.9);
-      let fonte; if(cochicho) fonte=S.ruido('branco'); else { fonte=ac.createOscillator(); fonte.type='sawtooth'; fonte.frequency.value=base; fonte.start(); S.fontes.push(fonte); }
-      const f1=S.f('bandpass',500,cochicho?4:6), f2=S.f('bandpass',1500,cochicho?5:8), env=S.ganho(0), vol=cochicho?rnd(.25,.45):rnd(.12,.3)/(1+v*.15);
-      fonte.connect(f1).connect(env); fonte.connect(f2).connect(S.ganho(.6)).connect(env); env.connect(pn).connect(sala);
+      const fonte=S.ruido(cochicho?'branco':'rosa'), f1=S.f('bandpass',500,2.5), f2=S.f('bandpass',1500,3), env=S.ganho(0), vol=cochicho?rnd(.18,.3):rnd(.5,.9)/(1+v*.15);
+      fonte.connect(f1).connect(env); fonte.connect(f2).connect(S.ganho(.5)).connect(env); env.connect(pn).connect(cochicho?sala:abafa);
       let falando=Math.random()<.5, fim=ac.currentTime+rnd(1,4);
       S.cada(110,260,()=>{ const t=ac.currentTime; if(t>fim){ falando=!falando; fim=t+(falando?rnd(2,7):rnd(1,6)); }
         if(!falando||Math.random()<.12){ env.gain.setTargetAtTime(0,t,.04); return; }
         const [a,b]=VOG[Math.floor(rnd(0,VOG.length))], k=base>160?1.15:1; f1.frequency.setTargetAtTime(a*k,t,.03); f2.frequency.setTargetAtTime(b*k,t,.03);
-        if(!cochicho) fonte.frequency.setTargetAtTime(base*rnd(.85,1.25),t,.05);
         env.gain.setTargetAtTime(vol,t,.025); env.gain.setTargetAtTime(vol*.3,t+.09,.04); }); }
     const jato=(freq,q,vol,dur,dest)=>{ const t=ac.currentTime, n=ac.createBufferSource(), e=ac.createGain(); n.buffer=buf(ac,'branco');
       e.gain.setValueAtTime(.0001,t); e.gain.exponentialRampToValueAtTime(vol,t+.3); e.gain.setValueAtTime(vol,t+dur-.4); e.gain.exponentialRampToValueAtTime(.0001,t+dur);
       n.connect(S.f('bandpass',freq,q)).connect(e).connect(dest); n.start(t,rnd(0,15),dur+.1); return e; };
-    S.cada(15000,40000,()=>{ const d=rnd(2,5); jato(3500,1,.12,d,sala); S.tom(sala,{f0:1800,f1:2600,dur:d,vol:.008,ataque:.3}); }); // vapor da máquina de espresso
+    S.cada(15000,40000,()=>{ const d=rnd(2,5); jato(3500,1,.06,d,sala); }); // vapor da máquina de espresso (sem o apito, que soava como vento passando)
     S.cada(25000,60000,()=>{ const d=rnd(3,6); jato(900,.8,.07,d,sala); S.tom(sala,{f0:120,f1:110,dur:d,vol:.03,ataque:.2,tipo:'sawtooth'}); }); // moedor
     S.cada(20000,50000,()=>{ const t=ac.currentTime, n=ac.createBufferSource(), f=S.f('bandpass',600,3), e=ac.createGain(); n.buffer=buf(ac,'branco'); // cadeira arrastando
       f.frequency.setValueAtTime(rnd(500,800),t); f.frequency.exponentialRampToValueAtTime(rnd(250,350),t+.45); e.gain.setValueAtTime(.0001,t); e.gain.exponentialRampToValueAtTime(.1,t+.05); e.gain.exponentialRampToValueAtTime(.0001,t+.5);
