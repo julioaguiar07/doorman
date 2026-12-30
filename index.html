@@ -1536,7 +1536,7 @@ addEventListener('keydown',(e)=>{ if(!(e.ctrlKey||e.metaKey)||!e.shiftKey||e.cod
 try{ if(localStorage.getItem('doorman.pato')) pato(true); }catch{}
 // ===== sons de fundo: tudo gerado pelo navegador (sem arquivos), cada som com seu volume; a mistura fica salva =====
 const AUD={ac:null,mestre:null,vivos:{}}, BUF={};
-function audio(){ if(!AUD.ac){ AUD.ac=new AudioContext(); AUD.mestre=AUD.ac.createGain(); AUD.mestre.gain.value=.8; AUD.mestre.connect(AUD.ac.destination); } return AUD.ac; }
+function audio(){ if(!AUD.ac){ AUD.ac=new AudioContext(); AUD.mestre=AUD.ac.createGain(); AUD.mestre.gain.value=3.2; const c=AUD.ac.createDynamicsCompressor(); c.threshold.value=-14; c.ratio.value=6; c.attack.value=.01; c.release.value=.25; AUD.mestre.connect(c).connect(AUD.ac.destination); } return AUD.ac; } // ganho alto + compressor: fica alto no máximo sem estourar
 function buf(ac,tipo){ if(BUF[tipo]) return BUF[tipo]; const n=ac.sampleRate*6, b=ac.createBuffer(2,n,ac.sampleRate);
   for(let ch=0;ch<2;ch++){ const d=b.getChannelData(ch); let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0,u=0;
     for(let i=0;i<n;i++){ const w=Math.random()*2-1;
@@ -1620,7 +1620,7 @@ const SONS={
 const LISTA_SONS=[['chuva','Chuva'],['praia','Praia'],['floresta','Floresta'],['vento','Vento nas árvores'],['riacho','Riacho'],['lareira','Lareira'],['cafe','Café'],['teclado','Teclado distante'],['lofi','Lo-fi']];
 let VOL={}; try{ VOL=JSON.parse(localStorage.getItem('doorman.sons')||'{}')||{}; }catch{}
 function aplicaSom(k){ const v=+VOL[k]||0, x=AUD.vivos[k];
-  if(v>0){ const ac=audio(); if(ac.state==='suspended') ac.resume(); let s=x; if(!s){ s=AUD.vivos[k]=novoSom(ac); SONS[k](s); } s.g.gain.setTargetAtTime((v/100)**2,ac.currentTime,.3); }
+  if(v>0){ const ac=audio(); if(ac.state==='suspended') ac.resume(); let s=x; if(!s){ s=AUD.vivos[k]=novoSom(ac); SONS[k](s); } s.g.gain.setTargetAtTime((v/100)**1.5,ac.currentTime,.3); }
   else if(x){ x.g.gain.setTargetAtTime(0,AUD.ac.currentTime,.15); setTimeout(()=>{ if(!(+VOL[k]>0)&&AUD.vivos[k]===x){ x.para(); delete AUD.vivos[k]; } },900); }
   $('som-btn').setAttribute('aria-pressed',String(Object.values(VOL).some((n)=>n>0))); }
 function salvaSons(){ try{ localStorage.setItem('doorman.sons',JSON.stringify(VOL)); }catch{} }
