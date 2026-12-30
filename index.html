@@ -1619,26 +1619,26 @@ const disf={el:null,area:null,linha:null,txt:'',resto:'',n:0,auto:0,
   const mede=()=>{ const r=box.getBoundingClientRect(), d=devicePixelRatio||1; W=Math.floor(r.width/CEL); H=Math.floor((r.height-18)/CEL);
     cv.width=r.width*d; cv.height=r.height*d; cv.style.width=r.width+'px'; cv.style.height=r.height+'px'; c.setTransform(d,0,0,d,0,0);
     box.dataset.pequeno=String(H<8||W<8); };
-  new ResizeObserver(()=>{ mede(); if(vivo&&comida) desenha(); }).observe(box);
+  new ResizeObserver(()=>{ mede(); if(vivo&&comida) desenhaJogo(); }).observe(box);
   const COMIDAS=['{','}',';','(',')','$','#','&','<','>'];
   const poe=()=>{ do{ comida={x:Math.floor(rnd(0,W)),y:Math.floor(rnd(0,H)),ch:COMIDAS[Math.floor(rnd(0,COMIDAS.length))]}; }while(cob.some((p)=>p.x===comida.x&&p.y===comida.y)); };
-  function desenha(){ const r=box.getBoundingClientRect(); c.clearRect(0,0,r.width,r.height);
+  function desenhaJogo(){ const r=box.getBoundingClientRect(); c.clearRect(0,0,r.width,r.height);
     c.font=`11px ${cor('--mono')}`; c.textBaseline='top'; c.fillStyle=cor('--side-ink-3'); c.fillText(`// ${pts}   best ${recorde}`,2,2);
     c.save(); c.translate(0,18); c.fillStyle=cor('--side-veu'); c.fillRect(0,0,W*CEL,H*CEL);
     c.font=`bold 12px ${cor('--mono')}`; c.fillStyle=cor('--luz-ok'); if(comida) c.fillText(comida.ch,comida.x*CEL+2,comida.y*CEL);
     cob.forEach((p,i)=>{ c.fillStyle=i?cor('--side-ink-3'):cor('--luz-1'); c.fillRect(p.x*CEL+1,p.y*CEL+1,CEL-2,CEL-2); }); c.restore(); }
   function passo(){ if(!vivo||pausado) return; dir=prox; const h={x:cob[0].x+dir[0],y:cob[0].y+dir[1]};
     if(h.x<0||h.y<0||h.x>=W||h.y>=H||cob.some((p)=>p.x===h.x&&p.y===h.y)){ vivo=false; if(pts>recorde){ recorde=pts; try{ localStorage.setItem('doorman.worm',String(pts)); }catch{} }
-      desenha(); mostra(t('Segmentation fault (core dumped)')+'\n'+t('Enter roda de novo')); return; }
+      desenhaJogo(); mostra(t('Segmentation fault (core dumped)')+'\n'+t('Enter roda de novo')); return; }
     cob.unshift(h); if(h.x===comida.x&&h.y===comida.y){ pts++; poe(); disf.digita(8); } else cob.pop();
-    desenha(); timer=setTimeout(passo,Math.max(65,140-pts*3)); }
+    desenhaJogo(); timer=setTimeout(passo,Math.max(65,140-pts*3)); }
   function comeca(){ mede(); if(box.dataset.pequeno==='true') return; const x=Math.floor(W/2), y=Math.floor(H/2);
     cob=[{x,y},{x:x-1,y},{x:x-2,y}]; dir=prox=[1,0]; pts=0; vivo=true; pausado=false; poe(); mostra(''); disf.liga(); clearTimeout(timer); passo(); }
   function pausa(txt){ if(!vivo) return; pausado=true; clearTimeout(timer); disf.desliga(); mostra(txt||t('Pausado. Enter continua')); }
   function continua(){ pausado=false; mostra(''); disf.liga(); passo(); }
   const DIRS={ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1],ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0]};
   box.addEventListener('keydown',(e)=>{ if(e.key==='Tab'||e.ctrlKey||e.metaKey||e.altKey) return; e.stopPropagation(); e.preventDefault(); // as teclas do jogo não viram atalhos do painel
-    if(e.key==='Escape'){ pausa(); vivo=false; mostra(''); c.clearRect(0,0,cv.width,cv.height); box.blur(); return; } // pânico: some tudo
+    if(e.key==='Escape'){ pausa(); vivo=false; disf.desliga(); mostra(''); c.clearRect(0,0,cv.width,cv.height); box.blur(); return; } // pânico: some tudo
     disf.digita(Math.floor(rnd(2,6)));
     if(e.key==='Enter'){ if(!vivo) comeca(); else if(pausado) continua(); return; }
     if(e.key===' '){ if(vivo) pausado?continua():pausa(); return; }
@@ -1646,7 +1646,7 @@ const disf={el:null,area:null,linha:null,txt:'',resto:'',n:0,auto:0,
   box.addEventListener('click',()=>{ if(vivo&&pausado) continua(); else if(!vivo&&tela.textContent) comeca(); });
   let dig=''; addEventListener('keydown',(e)=>{ if(e.ctrlKey||e.metaKey||e.altKey||e.key.length!==1||e.target.closest?.('input,textarea,select,[contenteditable],.jogo')) return; // código secreto: digitar sudo
     dig=(dig+e.key.toLowerCase()).slice(-4); if(dig!=='sudo') return; dig=''; box.focus(); comeca(); });
-  box.addEventListener('blur',()=>pausa());
+  box.addEventListener('blur',()=>{ if(vivo) pausa(); else disf.desliga(); });
   setInterval(()=>{ const quem=AGENTES.find((a)=>a.estado==='esperando'); if(quem&&!esperaAntes&&vivo&&!pausado) pausa(T`${quem.nome} está esperando você`); esperaAntes=!!quem; },1000);
   mostra(''); }
 // ===== sons de fundo: tudo gerado pelo navegador (sem arquivos), cada som com seu volume; a mistura fica salva =====
