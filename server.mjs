@@ -226,7 +226,10 @@ export function saidaDe(conteudo) {
 }
 function terminou(s, b, d) {
   const tc = s.testando.get(b.tool_use_id);
-  if (tc) { s.testando.delete(b.tool_use_id); s.testes = { cmd: curto(tc, 160), ok: !b.is_error, quando: Date.parse(d?.timestamp) || Date.now() }; }
+  if (tc) { // seguidas: falhas do mesmo comando em sequência (3 viram "funciona na minha máquina")
+    s.testando.delete(b.tool_use_id); const cmd = curto(tc, 160), ant = s.testes, ok = !b.is_error;
+    s.testes = { cmd, ok, quando: Date.parse(d?.timestamp) || Date.now(), seguidas: ok ? 0 : ant && !ant.ok && ant.cmd === cmd ? ant.seguidas + 1 : 1 };
+  }
   const espera = s.rodando.get(b.tool_use_id); if (!espera) return;
   s.rodando.delete(b.tool_use_id);
   const i = s.term.indexOf(espera), ls = saidaDe(b.content);

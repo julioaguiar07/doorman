@@ -223,6 +223,8 @@ Press **Ctrl+K** (**⌘K** on macOS) or the search button. It searches all agent
 | **Esc** | Stop the open agent. |
 | **Enter / Shift+Enter / ↑** | Send, new line, repeat your last request. |
 
+There are a few easter eggs. If you get stuck, the browser console has a hint.
+
 ### On your phone (same Wi-Fi)
 
 Start the server with `DOORMAN_CELULAR=1` and Doorman also listens on your local network. The phone icon at the top right shows the address and a 10-character code. Open the address in the phone's browser and type the code (or open the full link, which already carries it). The phone keeps the key in a cookie, so you only type it once. No app to install.
