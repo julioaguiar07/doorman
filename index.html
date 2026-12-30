@@ -1581,10 +1581,11 @@ const disf={el:null,area:null,linha:null,cmd:'',feito:0,gen:null,rajada:0,auto:0
     this.linha.firstChild.innerHTML=`<b class="hk-p">root@lab:~#</b> ${realca(this.cmd.slice(0,this.feito))}${pronto?'':'<span class="cursor">▌</span>'}`;
     if(pronto){ this.cmd=''; this.rajada=Math.floor(rnd(12,60)); } this.area.scrollTop=this.area.scrollHeight; } };
 { const box=$('jogo'), cv=box.querySelector('canvas'), tela=box.querySelector('.jogo-tela'), c=cv.getContext('2d'), CEL=12;
-  let modo='', W=0,H=0,LW=0,LH=0, vivo=false,pausado=false,timer=0,pts=0,esperaAntes=false;
+  let modo='', t0=0, pausouEm=0, W=0,H=0,LW=0,LH=0, vivo=false,pausado=false,timer=0,pts=0,esperaAntes=false;
   let cob=[],dir=[1,0],prox=[1,0],comida=null; // cobrinha
   let pal=[],alvo=null,vidas=3,erro=0,proxPal=0; // digitação
   const REC={cobra:'doorman.worm',digita:'doorman.digita'}, recorde=()=>+(localStorage.getItem(REC[modo])||0);
+  const seg=()=>(performance.now()-t0)/1000;
   const cor=(v)=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
   const mostra=(txt)=>{ tela.textContent=txt; tela.hidden=!txt; };
   const limpa=()=>c.clearRect(0,0,LW,LH);
@@ -1607,18 +1608,18 @@ const disf={el:null,area:null,linha:null,cmd:'',feito:0,gen:null,rajada:0,auto:0
     if(modo==='cobra'){ dir=prox; const h={x:cob[0].x+dir[0],y:cob[0].y+dir[1]};
       if(h.x<0||h.y<0||h.x>=W||h.y>=H||cob.some((p)=>p.x===h.x&&p.y===h.y)) return morre('Segmentation fault (core dumped)');
       cob.unshift(h); if(h.x===comida.x&&h.y===comida.y){ pts++; poe(); disf.digita(8); } else cob.pop();
-      desenhaJogo(); timer=setTimeout(passo,Math.max(65,140-pts*3)); return; }
+      desenhaJogo(); timer=setTimeout(passo,Math.max(70,140-pts*3-seg()*.5)); return; }
     const agora=performance.now(); c.font=`12px ${cor('--mono')}`;
-    if(agora>proxPal){ const txt=pick(PALAVRAS), w=c.measureText(txt).width; pal.push({txt,x:rnd(2,Math.max(3,LW-w-2)),y:20,feito:0}); proxPal=agora+Math.max(650,2100-pts*45); }
-    const v=.45+pts*.02; for(const p of pal) p.y+=v;
+    if(agora>proxPal){ const txt=pick(PALAVRAS), w=c.measureText(txt).width; pal.push({txt,x:rnd(2,Math.max(3,LW-w-2)),y:20,feito:0}); proxPal=agora+Math.max(850,2100-pts*35-seg()*8); }
+    const v=Math.min(1.4,.45+pts*.015+seg()*.006); // acelera com o tempo e os acertos, mas trava num ritmo que dá para digitar (~85 palavras/min) for(const p of pal) p.y+=v;
     const caiu=pal.filter((p)=>p.y>LH-14); if(caiu.length){ pal=pal.filter((p)=>!caiu.includes(p)); if(caiu.includes(alvo)) alvo=null; vidas-=caiu.length; if(vidas<=0) return morre('Kernel panic: not syncing'); }
     desenhaJogo(); timer=setTimeout(passo,33); }
-  function comeca(m){ if(m) modo=m; mede(); if(box.dataset.pequeno==='true'||!modo) return; pts=0; vivo=true; pausado=false; clearTimeout(timer);
+  function comeca(m){ if(m) modo=m; mede(); if(box.dataset.pequeno==='true'||!modo) return; pts=0; t0=performance.now(); vivo=true; pausado=false; clearTimeout(timer);
     if(modo==='cobra'){ const x=Math.floor(W/2), y=Math.floor(H/2); cob=[{x,y},{x:x-1,y},{x:x-2,y}]; dir=prox=[1,0]; poe(); }
     else { pal=[]; alvo=null; vidas=3; proxPal=0; }
     mostra(''); disf.liga(); passo(); }
-  function pausa(txt){ if(!vivo) return; pausado=true; clearTimeout(timer); disf.desliga(); mostra(txt||t('Pausado. Enter continua')); }
-  function continua(){ pausado=false; mostra(''); disf.liga(); passo(); }
+  function pausa(txt){ if(!vivo) return; pausado=true; pausouEm=performance.now(); clearTimeout(timer); disf.desliga(); mostra(txt||t('Pausado. Enter continua')); }
+  function continua(){ pausado=false; t0+=performance.now()-pausouEm; mostra(''); disf.liga(); passo(); }
   function sai(){ vivo=false; pausado=false; clearTimeout(timer); disf.desliga(); mostra(''); limpa(); modo=''; box.blur(); }
   function tecla(k){ // digitação: trava na palavra mais baixa que começa com a letra
     if(!alvo){ alvo=pal.filter((p)=>p.txt[0]===k).sort((a,b)=>b.y-a.y)[0]||null; if(!alvo){ erro=6; return; } alvo.feito=0; }
