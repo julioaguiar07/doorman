@@ -5,11 +5,11 @@
 //   ~/.claude/sessions/<pid>.json             quem está aberto, em que pasta e o status (busy, idle, waiting...)
 //   ~/.claude/projects/<pasta>/<sessão>.jsonl  a conversa: texto, ferramentas, edições, subagentes
 // e fala o mesmo protocolo dos plugins do Habblaud (MIT), para mandar mensagens e responder permissões:
-//   POST /api/mod/inbox, /api/mod/inbox/ack   plugin habblaud-mensagens busca o que você digitou e entrega à sessão
+//   POST /api/mod/inbox, /api/mod/inbox/ack   plugin doorman busca o que você digitou e entrega à sessão
 //   GET  /api/comandos?pasta=...              skills e comandos "/" do usuário, do projeto e dos plugins (para a caixa de mensagem)
 //   POST /api/anexo                           grava um anexo do chat numa pasta temporária (a sessão lê pelo caminho)
-//   POST /api/permissions, GET .../:id/wait   hook habblaud-permissoes espera você aprovar ou recusar pelo prédio
-//   POST /api/mod/parar                       plugin doorman-parar (deste repositório) pergunta se você apertou Esc
+//   POST /api/permissions, GET .../:id/wait   hook de permissão do plugin doorman espera você aprovar ou recusar
+//   POST /api/mod/parar                       plugin doorman pergunta se você apertou Esc
 // Sem esses plugins a torre funciona igual, só que para ver: mandar e aprovar continuam no terminal.
 //
 // Segurança: escuta só em 127.0.0.1, recusa Host que não seja local (DNS rebinding) e POST sem JSON (formulário
@@ -22,7 +22,7 @@ import { fileURLToPath } from 'node:url';
 import { randomUUID, randomBytes, timingSafeEqual } from 'node:crypto';
 
 const RAIZ = dirname(fileURLToPath(import.meta.url));
-const PORTA = Number(process.env.DOORMAN_PORT || 4747); // 4747 é a porta que os plugins do Habblaud procuram
+const PORTA = Number(process.env.DOORMAN_PORT || 4747); // 4747 é a porta que o plugin doorman procura (os do Habblaud também)
 const CLAUDE = (process.env.CLAUDE_CONFIG_DIR || '').split(',')[0].trim() || join(homedir(), '.claude');
 const INICIO_MAX = 1_500_000; // na primeira leitura de uma conversa grande, só o fim
 const ANEXOS = join(tmpdir(), 'doorman-anexos'), ANEXO_MAX = 20 * 1024 * 1024; // anexos do chat: a sessão lê pelo caminho
@@ -351,7 +351,7 @@ const entregando = new Map(); // id -> {session, text, quando}
 const pedidos = new Map();  // id da permissão -> {session, tool, input, decisao, visto}
 let paginaVista = 0;
 const paradas = new Map(); // sessionId -> quando você apertou Esc na página
-const vigia = new Map();   // sessionId -> última pergunta do plugin doorman-parar (só pergunta enquanto a sessão trabalha)
+const vigia = new Map();   // sessionId -> última pergunta de Esc do plugin doorman (só pergunta enquanto a sessão trabalha)
 // 45 s: depois de o Doorman reiniciar, o plugin só volta a perguntar a cada 30 s até reencontrá-lo
 const temPlugin = (id) => Date.now() - (presenca.get(id) || 0) < 45_000;
 
@@ -362,11 +362,13 @@ function textoPedido(tool, i) {
   return `Quer usar ${curto(tool.replace(/^mcp__/, '').replace(/__/g, ' '))}`;
 }
 
-// Uso do plano (5 h e semana), gravado pelo mod do Habblaud a cada turno em ~/.habblaud/usage/<conta>.json
+// Uso do plano (5 h e semana), gravado pelo plugin doorman a cada turno em ~/.doorman/usage/<conta>.json
+// (o mod do Habblaud grava o mesmo formato em ~/.habblaud/usage: vale o mais recente dos dois)
 function uso() {
-  const dir = process.env.HABBLAUD_USAGE_DIR || join(homedir(), '.habblaud', 'usage');
+  const ler = (dir) => { try { return JSON.parse(readFileSync(join(dir, basename(CLAUDE) + '.json'), 'utf8')); } catch { return null; } };
+  const ds = [ler(process.env.DOORMAN_USAGE_DIR || join(homedir(), '.doorman', 'usage')), ler(process.env.HABBLAUD_USAGE_DIR || join(homedir(), '.habblaud', 'usage'))];
+  const d = ds.filter(Boolean).sort((a, b) => (b.fetchedAt || 0) - (a.fetchedAt || 0))[0];
   try {
-    const d = JSON.parse(readFileSync(join(dir, basename(CLAUDE) + '.json'), 'utf8'));
     const j = (x) => x && { pct: Math.round(x.utilization), volta: x.resets_at * 1000 };
     return { cinco: j(d.five_hour), semana: j(d.seven_day), em: d.fetchedAt };
   } catch { return null; }
@@ -563,13 +565,14 @@ export const servidor = createServer(async (req, res) => {
       }
       if (dada || cookie) erros.n++;
       res.writeHead(401, { 'content-type': 'text/html; charset=utf-8' });
-      return res.end(`<!doctype html><html lang="pt-BR"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Doorman</title>
+      const pt = /^pt/i.test(req.headers['accept-language'] || ''), L = (a, b) => (pt ? a : b); // inglês, ou português se o celular estiver em português
+      return res.end(`<!doctype html><html lang="${L('pt-BR', 'en')}"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Doorman</title>
 <body style="font:18px/1.4 system-ui;margin:0;padding:32px 24px;background:#121315;color:#f4f4f2"><h1 style="font-size:24px;margin:0 0 8px">Doorman</h1>
-<p style="margin:0 0 20px;color:#b8b8b4">Digite o código que aparece no botão do celular, no topo do Doorman do computador.</p>
-<form method="get"><input name="c" autofocus required autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="10" aria-label="Código" placeholder="Código"
+<p style="margin:0 0 20px;color:#b8b8b4">${L('Digite o código que aparece no botão do celular, no topo do Doorman do computador.', 'Type the code shown under the phone button at the top of Doorman on your computer.')}</p>
+<form method="get"><input name="c" autofocus required autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="10" aria-label="${L('Código', 'Code')}" placeholder="${L('Código', 'Code')}"
 style="box-sizing:border-box;width:100%;font:600 26px ui-monospace,monospace;letter-spacing:.12em;padding:14px 16px;border-radius:12px;border:1px solid #45464a;background:#1d1d1f;color:#f4f4f2">
-<button style="margin-top:14px;width:100%;font:600 18px system-ui;padding:14px;border:0;border-radius:12px;background:#f4f4f2;color:#121315">Entrar</button></form>
-${erros.n >= 20 ? '<p style="color:#ffb547">Muitas tentativas erradas. Tente de novo daqui a uma hora.</p>' : dada ? '<p style="color:#ffb547">Código errado.</p>' : ''}</body></html>`);
+<button style="margin-top:14px;width:100%;font:600 18px system-ui;padding:14px;border:0;border-radius:12px;background:#f4f4f2;color:#121315">${L('Entrar', 'Enter')}</button></form>
+${erros.n >= 20 ? `<p style="color:#ffb547">${L('Muitas tentativas erradas. Tente de novo daqui a uma hora.', 'Too many wrong tries. Try again in an hour.')}</p>` : dada ? `<p style="color:#ffb547">${L('Código errado.', 'Wrong code.')}</p>` : ''}</body></html>`);
     }
   }
   if (req.method === 'POST' && !String(req.headers['content-type']).startsWith('application/json')) return json(res, 415, { erro: 'json' });
@@ -615,7 +618,7 @@ ${erros.n >= 20 ? '<p style="color:#ffb547">Muitas tentativas erradas. Tente de 
     ped.decisao = r === 'sim' ? 'allow' : 'deny'; return json(res, 200, {});
   }
 
-  if (p === '/api/parar' && req.method === 'POST') { // Esc na página: o plugin doorman-parar interrompe o turno
+  if (p === '/api/parar' && req.method === 'POST') { // Esc na página: o plugin doorman interrompe o turno
     const { id } = await corpo(req); if (!id) return json(res, 400, {});
     paradas.set(id, Date.now());
     return json(res, 200, { plugin: Date.now() - (vigia.get(id) || 0) < 5_000 });
@@ -627,7 +630,7 @@ ${erros.n >= 20 ? '<p style="color:#ffb547">Muitas tentativas erradas. Tente de 
     return json(res, 200, { parar: !!t && Date.now() - t < 10_000 }); // Esc velho (o turno já tinha acabado) não para o próximo
   }
 
-  // plugin habblaud-mensagens
+  // plugin doorman (mensagens)
   if (p === '/api/mod/inbox' && req.method === 'POST') {
     const { session } = await corpo(req); if (!session) return json(res, 200, { messages: [] });
     presenca.set(session, Date.now());
@@ -641,7 +644,7 @@ ${erros.n >= 20 ? '<p style="color:#ffb547">Muitas tentativas erradas. Tente de 
     return json(res, 200, { ok: true });
   }
 
-  // hook habblaud-permissoes
+  // hook de permissão do plugin doorman
   if (p === '/api/permissions' && req.method === 'POST') {
     const b = await corpo(req);
     // Pergunta (AskUserQuestion) fica no terminal; sem a página aberta, o pedido não tem quem responda
@@ -667,6 +670,6 @@ ${erros.n >= 20 ? '<p style="color:#ffb547">Muitas tentativas erradas. Tente de 
 });
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  servidor.on('error', (e) => { console.error(e.code === 'EADDRINUSE' ? `A porta ${PORTA} já está em uso (o Doorman já está aberto?).` : e.message); process.exit(1); });
-  servidor.listen(PORTA, CELULAR ? '0.0.0.0' : '127.0.0.1', () => console.log(`Doorman em http://127.0.0.1:${PORTA} (lendo ${CLAUDE})${CELULAR ? `; no celular: ${ipsLocais().map((ip) => `http://${ip}:${PORTA}`).join(' ')}` : ''}`));
+  servidor.on('error', (e) => { console.error(e.code === 'EADDRINUSE' ? `Port ${PORTA} is already in use (is Doorman already running?).` : e.message); process.exit(1); });
+  servidor.listen(PORTA, CELULAR ? '0.0.0.0' : '127.0.0.1', () => console.log(`Doorman on http://127.0.0.1:${PORTA} (reading ${CLAUDE})${CELULAR ? `; on your phone: ${ipsLocais().map((ip) => `http://${ip}:${PORTA}`).join(' ')}` : ''}`));
 }

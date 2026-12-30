@@ -4,9 +4,9 @@
   "description": "Plugins for Doorman, the local panel for your Claude Code sessions.",
   "plugins": [
     {
-      "name": "doorman-parar",
-      "source": "./plugins/doorman-parar",
-      "description": "Esc in the Doorman page stops the running turn of that session, like Esc in the terminal.",
+      "name": "doorman",
+      "source": "./plugins/doorman",
+      "description": "Connects your sessions to Doorman: send prompts, approve permissions, stop with Esc and see plan usage from the Doorman page.",
       "category": "productivity"
     }
   ]

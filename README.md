@@ -12,7 +12,7 @@ Doorman puts the whole team on one screen. Every open terminal becomes an agent 
 - **Local and dependency-free.** One HTML file and one Node server (`node server.mjs`), no `npm install`. It listens on `127.0.0.1` only (unless you turn on phone access) and never sends anything off your machine.
 - **Demo included.** Open `index.html` as a plain file and it runs a simulated team, so you can try it without any sessions.
 
-> The interface is currently in Brazilian Portuguese (state labels, buttons and hints). An English interface is on the roadmap, and i18n contributions are welcome.
+> The interface follows your browser's language: English by default, Brazilian Portuguese when the browser is set to Portuguese. To add a language, add a dictionary next to `EN` at the top of the script in `index.html`.
 
 ## Why orchestration needs its own screen
 
@@ -48,29 +48,35 @@ call "C:\path\to\doorman\abrir-doorman.bat"
 
 To stop, close the **Doorman (servidor)** window, or press `Ctrl+C` in the terminal running `node`.
 
-### Send prompts and approve permissions from Doorman
+### The plugin: send prompts, approve permissions, stop with Esc
 
-Watching agents needs nothing else. To **send prompts** and **answer permission requests** from the page, Doorman speaks the protocol of the Claude Code plugins from [Habblaud](https://github.com/marmottajr/habblaud) (MIT), which talk to port 4747:
-
-```bash
-claude plugin marketplace add marmottajr/habblaud
-claude plugin install habblaud-mensagens@habblaud    # delivers what you type in Doorman to the session, as if typed in the terminal
-claude plugin install habblaud-permissoes@habblaud   # "Do you want to…" prompts show up in Doorman with Allow and Deny
-claude plugin install habblaud@habblaud              # records plan usage (5-hour and weekly), shown in the sidebar
-```
-
-The plugins apply to sessions opened **after** installation. Without them, a sent message stays grey in the queue with a note explaining why, and approvals stay in the terminal. Right after the Doorman server starts, the first message can take up to 30 s while the plugin finds it again. The terminal keeps working as usual: whichever answer comes first wins.
-
-### Stop an agent with Esc
-
-Press **Esc** in Doorman while the open agent is working and it stops, like Esc in its terminal. This needs one small plugin from this repository:
+Watching agents needs nothing else. To **send prompts**, **answer permission requests**, **stop an agent with Esc** and see your **plan usage** from the page, install the Doorman plugin for Claude Code, from this repository:
 
 ```bash
 claude plugin marketplace add julioaguiar07/doorman
-claude plugin install doorman-parar@doorman
+claude plugin install doorman@doorman
 ```
 
-While a session is working (and only then), the plugin asks Doorman once a second, on 127.0.0.1, whether you pressed Esc on that agent, and if so ends the turn with Claude Code's own `$.turn.abort`, which also stops the tools running in it. Like the Habblaud plugins, it applies to terminals opened after installing. Without it, Esc shows a note telling you to press Esc in the terminal. Esc still closes the slash-command picker, a line comment or an open window first.
+It applies to terminals opened **after** installation, and only ever talks to `127.0.0.1`. What it does in each session:
+
+- **Prompts:** every 2 s it asks Doorman whether you typed something for that session and delivers it as if typed in the terminal. Without the plugin, a sent message stays grey in the queue with a note explaining why. Right after the Doorman server starts, the first message can take up to 30 s while the plugin finds it again.
+- **Permissions:** "Do you want to…" prompts show up in Doorman with Allow and Deny. The terminal keeps working as usual: whichever answer comes first wins. Questions (AskUserQuestion) stay in the terminal.
+- **Esc:** while a session is working (and only then), it asks Doorman once a second whether you pressed Esc on that agent, and if so ends the turn with Claude Code's own `$.turn.abort`, which also stops the tools running in it. Esc in Doorman still closes the slash-command picker, a line comment or an open window first.
+- **Plan usage:** it records the 5-hour and weekly windows in `~/.doorman/usage/` after each turn, and the sidebar shows them.
+
+Coming from Habblaud? Doorman still speaks the protocol of its plugins, but install one or the other: with both, a permission prompt shows up twice. To switch, uninstall them first:
+
+```bash
+claude plugin uninstall habblaud-mensagens@habblaud
+claude plugin uninstall habblaud-permissoes@habblaud
+claude plugin uninstall habblaud@habblaud
+```
+
+The old `doorman-parar` plugin is now part of `doorman` (`claude plugin uninstall doorman-parar@doorman` if you had it). The old `doorman-parar` plugin is now part of `doorman`.
+
+### Desktop notifications
+
+When Doorman is in the background, it tells you when an agent **needs you** (with the permission it is asking for) or **finishes** (with the start of its answer). The browser asks for permission the first time you click in Doorman. Clicking the notification brings Doorman forward on that agent. They only work on the computer (`127.0.0.1`), not over the phone link.
 
 ### Name and order your agents (optional)
 
@@ -120,7 +126,7 @@ Without it, Doorman guesses: 1M when the model id asks for `[1m]`, 400k once a s
 - A one-line team summary ("4 working, 1 done, 2 waiting for you, 1 idle").
 - **Today's scoreboard:** prompts you sent, commands run and files edited today, across all terminals, for the whole day: long conversations are counted from their first line of today, not just from the part Doorman displays. Terminals closed after Doorman saw them keep counting. The same numbers appear in the timeline and the day retrospective.
 - In the agent header, the **context meter** with the exact count on hover ("333k of 1M tokens"). It drops right after a `/compact`, without waiting for the next reply.
-- Next to it, the **cache timer** ("Cache 42 min", then "Cache frio"). Every model call refreshes the conversation's prompt cache for 5 minutes or 1 hour (Doorman reads which one from the usage data). While it is warm, each new message rereads the whole context at a tenth of the price; once it goes cold, the next message pays full price to write it again. It turns amber in the last 2 minutes, so you know when to batch your next request instead of sending it later. When the cache is cold and the conversation fills 40% or more of the context window, an amber hint above the message box suggests `/compact` first: the next message rereads everything at full price anyway, so compacting then costs little, and every message after it rereads a much shorter summary.
+- Next to it, the **cache timer** ("Cache 42 min", then "Cache cold"). Every model call refreshes the conversation's prompt cache for 5 minutes or 1 hour (Doorman reads which one from the usage data). While it is warm, each new message rereads the whole context at a tenth of the price; once it goes cold, the next message pays full price to write it again. It turns amber in the last 2 minutes, so you know when to batch your next request instead of sending it later. When the cache is cold and the conversation fills 40% or more of the context window, an amber hint above the message box suggests `/compact` first: the next message rereads everything at full price anyway, so compacting then costs little, and every message after it rereads a much shorter summary.
 
 ### Today's timeline
 
@@ -180,7 +186,7 @@ Press **Ctrl+K** (**⌘K** on macOS) or the search button. It searches all agent
 - **Your tab stays put.** The panel never switches tabs on its own. When the agent touches another file or runs a command, that tab gets a **blue dot** and you open it when you want. Each tab remembers where you scrolled. If the tab you're reading changes out of view, a pill offers to take you there ("Linhas novas no Terminal", "Este arquivo mudou").
 - **Code toolbar:** file path, line count and changed lines, plus **next change**, **wrap long lines** and **copy path** (on the Terminal tab, **go to end**). Tabs show the file's language (TS, PY, SQL…). Binary files (images, PDFs) never become code tabs.
 - **Edits appear as they land:** when the agent edits the file you're viewing, the new lines are typed out in front of you (about a second and a half), then the panel settles. Claude Code writes each edit in one go, so this is a short replay of what just changed, not a delay; with reduce motion on, the lines simply appear.
-- **Comment on a line:** hover a line and click the **+** on the left, write your note and press **Mandar ao agente** (or Ctrl+Enter). The agent receives the file, line number and line text along with your comment. Esc cancels. This is the fastest way to steer an agent mid-task: point at the exact line instead of describing it.
+- **Comment on a line:** hover a line and click the **+** on the left, write your note and press **Send to agent** (or Ctrl+Enter). The agent receives the file, line number and line text along with your comment. Esc cancels. This is the fastest way to steer an agent mid-task: point at the exact line instead of describing it.
 - **Drag the divider** between the conversation and the code to resize; double-click resets it, arrow keys adjust it when focused. The width is saved.
 
 ![Commenting on a code line: the note goes straight to the agent with the file and line](docs/code-comment.png)
@@ -239,7 +245,7 @@ Below 1100 px wide (a split screen, a laptop with the window side by side) the r
 - **Subagents:** each one writes its own conversation to `<session>/subagents/agent-<id>.jsonl`; the `.meta.json` beside it names the Agent call it came from and says when it finished or was stopped. Doorman reads it the same way, only what was appended.
 - **Replay:** read on demand from the last 6 MB of the conversation file, up to 800 steps.
 - **X-ray:** read on demand from the agent's folder, your `~/.claude` folder, enabled plugins and `~/.claude.json` (only MCP server names are taken from it). It only looks at folders of open sessions.
-- **Messages and approvals** follow the protocol of the [Habblaud](https://github.com/marmottajr/habblaud) plugins, which also inspired reading sessions this way.
+- **Messages, approvals, Esc and plan usage** go through the plugin in `plugins/doorman`, which follows the protocol of the [Habblaud](https://github.com/marmottajr/habblaud) plugins (MIT). Habblaud also inspired reading sessions this way.
 
 ## Privacy and security
 
@@ -253,7 +259,7 @@ The page is a single file, `index.html`; the server is `server.mjs`.
 
 | Setting | How |
 | --- | --- |
-| Port | `DOORMAN_PORT=5000 node server.mjs`. Habblaud's plugins look for 4747; with another port, also set `HABBLAUD_PORT` in Claude Code's `settings.json`. |
+| Port | `DOORMAN_PORT=5000 node server.mjs`. The plugin looks for 4747; with another port, also set `DOORMAN_PORT` in the `env` of Claude Code's `settings.json`. |
 | Context window | `DOORMAN_CONTEXTO=1000000` (see above). |
 | Phone on the same Wi-Fi | `DOORMAN_CELULAR=1` (see *On your phone*). Off by default. |
 | Claude config folder | `CLAUDE_CONFIG_DIR=/path/to/.claude` |
@@ -268,7 +274,7 @@ doorman/
 ├── index.html            the whole page (HTML, CSS and JavaScript)
 ├── server.mjs            local server: reads Claude Code sessions and talks to the plugins
 ├── server.test.mjs       quick test (node server.test.mjs)
-├── plugins/doorman-parar the Claude Code plugin that makes Esc in Doorman stop a session (listed in .claude-plugin/marketplace.json)
+├── plugins/doorman       the Claude Code plugin: prompts, permissions, Esc and plan usage (listed in .claude-plugin/marketplace.json)
 ├── agentes.exemplo.json  template for agentes.json (agent names and order)
 ├── abrir-doorman.bat     starts the server and opens Doorman as an app on Windows
 ├── brand/                app icon, light and dark logos (SVG and PNG) and the 16/32 px mark; palette in brand/README.txt
@@ -287,11 +293,13 @@ doorman/
 - [x] TV mode and day retrospective.
 - [x] Dark theme, and the latest messages of each agent in TV mode.
 - [x] Subagents as live mini chats under their agent, and Esc to stop an agent.
-- [ ] Desktop notification and a counter in the window title when an agent finishes or needs you.
+- [x] Desktop notification when an agent finishes or needs you.
+- [x] English interface (Portuguese when the browser is in Portuguese).
+- [x] One Doorman plugin for prompts, permissions, Esc and plan usage.
+- [ ] A counter in the window title when an agent needs you.
 - [ ] Jump to the next agent waiting for you (Alt+↓) and approve with the keyboard.
 - [ ] Review everything an agent changed in its folder before letting it commit.
 - [ ] Open the current file in your editor at the changed line.
-- [ ] English interface.
 
 ## License
 

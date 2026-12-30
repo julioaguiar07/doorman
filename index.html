@@ -553,7 +553,7 @@ html[data-lado="fecha"]::view-transition-new(lado),html[data-lado="abre"]::view-
 </style>
 </head>
 <body>
-<noscript><p style="padding:24px">O Doorman precisa de JavaScript ligado para mostrar os agentes.</p></noscript>
+<noscript><p style="padding:24px">Doorman needs JavaScript turned on to show your agents.</p></noscript>
 <div class="app" id="app">
   <aside class="side" aria-label="Time">
     <div class="brand"><i><svg width="26" height="26" viewBox="34 20 252 290" aria-hidden="true"><path d="M160 159 L183 171 L183 273.86 L160 287 Z" fill="var(--marca)"/><path d="M160 31 L272 95 L272 223 L183 299 L183 171 L272 95 M272 95 L160 159 L48 95 L160 31 M48 95 L48 223 L160 287 L160 159 M160 287 L183 273.86" fill="none" stroke="currentColor" stroke-width="17" stroke-linejoin="round" stroke-linecap="round"/></svg></i><span class="txt">Doorman</span><button class="recolher" id="recolher" aria-keyshortcuts="Control+B" aria-expanded="true" aria-label="Recolher a lista do time"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="2"/><path d="M6 2.5v11"/></svg></button></div>
@@ -599,13 +599,27 @@ html[data-lado="fecha"]::view-transition-new(lado),html[data-lado="abre"]::view-
 <dialog class="rx rp" id="replay" aria-labelledby="rp-titulo"></dialog>
 
 <script>
+// ===== idioma: inglês por padrão, português quando o navegador está em português. O texto em português é a chave do dicionário EN =====
+const PT=/^pt\b/i.test(navigator.language||''), LOC=PT?'pt-BR':'en-US';
+const EN={"Time": "Team","Recolher a lista do time": "Collapse the team list","Buscar nas conversas": "Search conversations","Novo agente": "New agent","Abrir a lista do time": "Open the team list","Placar de hoje": "Today's score","Retrospectiva do dia": "Daily recap","Linha do tempo de hoje": "Today's timeline","Mudar para o tema escuro": "Switch to dark theme","Mudar para o tema claro": "Switch to light theme","Tema claro": "Light theme","Tema escuro": "Dark theme","Abrir no celular": "Open on your phone","Modo TV": "TV mode","Modo TV: o time em tela cheia, para um segundo monitor": "TV mode: the whole team full screen, for a second monitor","Agente aberto": "Open agent","Replay da conversa": "Conversation replay","Replay: reveja passo a passo o que o agente fez": "Replay: step through what the agent did","Raio-X do agente": "Agent X-ray","Raio-X: o que este agente carrega e quanto gastou hoje": "X-ray: what this agent loads and what it spent today","Mostrar": "Show","Conversa": "Conversation","Código": "Code","Largura do código": "Code width","Mensagem": "Message","Comandos": "Commands","Anexar arquivo ou foto": "Attach a file or photo","Anexar arquivo ou foto (ou cole uma imagem com Ctrl+V)": "Attach a file or photo (or paste an image with Ctrl+V)","Escreva o pedido": "Write your request","Enviar": "Send","envia,": "sends,","quebra a linha,": "adds a line,","repete o último pedido": "repeats your last request","Buscar em todas as conversas": "Search all conversations","Setas escolhem, Enter abre a mesa na mensagem, Esc fecha.": "Arrows choose, Enter opens the message, Esc closes.","Doorman: o time dos seus agentes": "Doorman: your agent team","Suporte": "Support","Dados": "Data","Busca": "Search","Rastreio": "Tracking","Ocorrências": "Incidents","Estoque": "Stock","Financeiro": "Finance","Guia de instalação revisado e publicado.": "Install guide reviewed and published.","Chamado aberto pelo gestor tem que ir pro topo da fila.": "Tickets opened by a manager must go to the top of the queue.","Vou dar peso dobrado ao prazo quando o chamado vier do gestor.": "I'll double the deadline weight when the ticket comes from a manager.","Vendas por cliente só deste mês.": "Sales by customer, this month only.","Feito em <code>normalizar.ts</code>. Os dois lados da busca passam pela mesma limpeza.": "Done in <code>normalizar.ts</code>. Both sides of the search go through the same cleanup.","O que mudou": "What changed","Testes passaram. Posso fazer commit e push?": "Tests pass. Can I commit and push?","A busca do caderno tem que ignorar acento.": "Notebook search must ignore accents.","Corrige a posição que some quando a placa vem vazia.": "Fix the position that disappears when the plate is empty.","Posso fazer commit e push das 3 alterações?": "Can I commit and push the 3 changes?","As ocorrências de ontem aparecem com a data de hoje.": "Yesterday's incidents show today's date.","Sem trabalho em andamento.": "No work in progress.","achar onde a busca compara texto": "find where search compares text","ver os testes que já existem": "look at the existing tests","achar onde a data é lida": "find where the date is read","revisar o filtro": "review the filter","checar a consulta": "check the query","achar as duas fontes de estoque": "find both stock sources","banco, 412 linhas": "database, 412 rows","banco": "database","banco financeiro": "finance database","Mostra o prazo restante no card do chamado.": "Show the time left on the ticket card.","Quantos pedidos por região em novembro?": "How many orders per region in November?","Agora o total por cliente da última semana.": "Now the total per customer for last week.","Atualiza o gráfico de vendas do README com dezembro.": "Update the README sales chart with December.","Mostra o responsável no detalhe da ocorrência.": "Show the owner in the incident details.","Compara o estoque do sistema com o da planilha.": "Compare system stock with the spreadsheet.","Confere o total de despesas de novembro.": "Check November's total expenses.","Trabalhando": "Working","Pronto": "Done","Precisa de você": "Needs you","Livre": "Idle","Esperando": "Waiting","agora": "just now","há {0} min": "{0} min ago","há {0} h{1}": "{0} h{1} ago","{0} de {1} tokens": "{0} of {1} tokens","Contexto: {0}{1}": "Context: {0}{1}",". Perto do limite, o Claude Code resume a conversa e detalhes antigos podem se perder.": ". Near the limit, Claude Code summarizes the conversation and older details can get lost.","Contexto": "Context","Contexto usado": "Context used","Subagente {0}: {1}. Clique para ver o que ele está fazendo.": "Subagent {0}: {1}. Click to see what it is doing.",". Contexto {0}%": ". Context {0}%",". As barrinhas mostram a atividade de cada minuto da última hora": ". The bars show activity for each minute of the last hour","{0} esperando": "{0} waiting","{0} trabalhando{1}{2}, {3} livres": "{0} working{1}{2}, {3} idle",", {0} pronto{1}": ", {0} done",", <b>{0} esperando você</b>": ", <b>{0} waiting for you</b>","Pasta {0}{1}": "Folder {0}{1}",", conversa \"{0}\"": ", conversation \"{0}\"","{0} (mudou desde a última vez que você viu)": "{0} (changed since you last looked)","Nenhum arquivo aberto ainda. Quando o agente ler, editar ou rodar algo, aparece aqui.": "No file open yet. When the agent reads, edits or runs something, it shows up here.","Comentar a linha {0}": "Comment on line {0}","Comentário para {0} na linha {1}": "Comment for {0} on line {1}","Comentário": "Comment","Ex.: isso não, usa a função que já existe": "E.g. not this, use the function that already exists","Cancelar": "Cancel","Mandar ao agente": "Send to agent","{0} comandos": "{0} commands","{0} linhas": "{0} lines","{0} alteradas": "{0} changed","Ir à próxima alteração": "Go to the next change","Quebrar linhas longas": "Wrap long lines","Ir ao fim": "Go to the end","Copiar caminho": "Copy path","Linhas novas no Terminal": "New lines in Terminal","Este arquivo mudou, ver a alteração": "This file changed, see the change","Copiado": "Copied","No arquivo {0}, linha {1}:": "In file {0}, line {1}:","Subagente": "Subagent","trabalhando": "working","parado": "stopped","pronto": "done","{0}, {1} passos": "{0}, {1} steps","Começando…": "Starting…","Pergunta para você": "A question for you","Ainda não": "Not yet","Pode subir": "Go ahead","Permitir": "Allow","Recusar": "Deny","Falar com {0}": "Talk to {0}","Mensagem para {0}": "Message to {0}","Você aprovou.": "You approved.","Você pediu para esperar.": "You asked to wait.","Subido.": "Pushed.","Parado": "Stopped","Você apertou Esc. Mande a próxima mensagem quando quiser.": "You pressed Esc. Send the next message whenever you like.","Agente": "Agent","escolher pasta": "choose a folder","Agente novo. Escolha a pasta e mande o primeiro pedido.": "New agent. Choose the folder and send the first request.","Ficou na fila: esta sessão ainda não respondeu ao Doorman. Se a mensagem não sair do cinza em 1 minuto, o terminal não tem o plugin doorman (veja \"Plugin\" no README; vale para terminais abertos depois de instalar).": "Queued: this session hasn't answered Doorman yet. If the message is still grey after a minute, that terminal doesn't have the doorman plugin (see \"Plugin\" in the README; it applies to terminals opened after installing).","Na fila": "Queued","O servidor do Doorman não respondeu. Ele está aberto?": "The Doorman server didn't answer. Is it running?","Não deu para mandar": "Couldn't send","Entendido, vou ajustar.": "Got it, adjusting.","{0} passa de 20 MB.": "{0} is over 20 MB.","O arquivo": "The file","Anexo grande demais": "Attachment too large","Tirar {0}": "Remove {0}","Resume a conversa para liberar contexto": "Summarize the conversation to free context","Mostra o uso do contexto": "Show context usage","Começa uma conversa nova": "Start a new conversation","Troca o modelo": "Switch model","Abre os arquivos de memória": "Open memory files","Cria o CLAUDE.md do projeto": "Create the project's CLAUDE.md","Revisa um pull request": "Review a pull request","Versão, modelo e conta": "Version, model and account","Gerencia os subagentes": "Manage subagents","Gerencia os servidores MCP": "Manage MCP servers","Ajuda do Claude Code": "Claude Code help","só no terminal": "terminal only","Revisa o diff antes do commit": "Review the diff before committing","Sobe para produção": "Deploy to production","Gera o relatório da semana": "Build the weekly report","sua": "yours","projeto": "project","projeto (local)": "project (local)","deste projeto": "this project","sua pasta": "your folder","pasta do projeto": "project folder","Nenhum comando com esse nome.": "No command with that name.","Tab ou Enter completa. Skills rodam daqui. Os marcados \"só no terminal\" são do próprio Claude Code: ao enviar, eu copio para você colar no terminal.": "Tab or Enter completes. Skills run from here. The ones marked \"terminal only\" belong to Claude Code itself: when you send one, I copy it for you to paste in the terminal.","Veja os anexos.": "See the attachments.","O /{0} é um comando do próprio Claude Code e só funciona digitado no terminal. Copiei para você: abra o terminal de {1} e cole com Ctrl+V.": "/{0} is a Claude Code command and only works typed in the terminal. I copied it for you: open {1}'s terminal and paste with Ctrl+V.","Só no terminal": "Terminal only","Use a skill {0}{1}": "Use the {0} skill{1}"," com: {0}": " with: {0}","Anexos (abra com a ferramenta Read):": "Attachments (open with the Read tool):","Não deu para mandar os anexos. O servidor do Doorman está aberto?": "Couldn't send the attachments. Is the Doorman server running?","Anexos:": "Attachments:","Nenhum terminal do Claude Code aberto": "No Claude Code terminal open","Nenhum terminal aberto": "No terminal open","Abra um terminal do Claude Code e ele aparece na lista.": "Open a Claude Code terminal and it shows up in the list.","Hoje": "Today","pedido": "request","pedidos": "requests","comando": "command","comandos": "commands","arquivo editado": "file edited","arquivos editados": "files edited","Contagem de exemplo": "Sample count","Pedidos que você mandou, comandos rodados e arquivos editados hoje, em todos os terminais": "Requests you sent, commands run and files edited today, across all terminals","5 horas": "5 hours","Semana": "Week","Janela de 5 horas renova às {0}{1}": "5-hour window resets at {0}{1}"," (exemplo)": " (sample)","Cache frio": "Cache cold","a conversa toda": "the whole conversation","O cache desta conversa expirou. A próxima mensagem relê {0} sem desconto (lido do cache sai a um décimo do preço), então junte o que puder num pedido só.": "This conversation's cache expired. The next message rereads {0} at full price (cache reads cost a tenth), so batch what you can into one request.","Enquanto o cache vale, cada mensagem relê {0} com desconto. Cada resposta renova o prazo de {1}.": "While the cache is warm, each message rereads {0} at a discount. Each answer renews the {1} window.","1 hora": "1-hour","5 minutos": "5-minute","Cache frio com a conversa em {0}%: mande <b>/compact</b> antes do próximo pedido e cada mensagem depois sai bem mais barata.": "Cache cold with the conversation at {0}%: send <b>/compact</b> before your next request and every message after it costs much less.","Antes de cada ferramenta": "Before each tool","Depois de cada ferramenta": "After each tool","Ao abrir a conversa": "When the conversation opens","Ao fechar a conversa": "When the conversation closes","A cada pedido seu": "On each of your requests","Ao terminar cada resposta": "When each answer ends","Ao abrir um subagente": "When a subagent starts","Ao terminar um subagente": "When a subagent ends","Nos pedidos de permissão": "On permission requests","Nas notificações": "On notifications","Antes de compactar": "Before compacting","Fechar": "Close","Raio-X de {0}": "X-ray of {0}","pasta {0}": "folder {0}","Contexto: instruções {0}, skills {1}, resto {2}, livre {3}": "Context: instructions {0}, skills {1}, rest {2}, free {3}","Instruções e memória": "Instructions and memory","Lista de skills": "Skill list","Sistema, ferramentas e conversa": "System, tools and conversation","Estimativa: instruções e skills contadas pelo tamanho dos arquivos, cerca de 4 caracteres por token. O detalhe exato sai no /context do terminal.": "Estimate: instructions and skills counted by file size, about 4 characters per token. The exact breakdown is in /context in the terminal.","Gasto de hoje": "Today's spend","Lido do cache": "Cache reads","Gravado no cache": "Cache writes","Entrada nova": "New input","Resposta": "Answer","Chamadas": "Calls","Nenhuma chamada ao modelo hoje.": "No model calls today.","Peso de cada agente no gasto do time hoje": "Each agent's share of the team's spend today","Pesos pelos preços da API: a resposta vale 5 vezes a entrada, gravar no cache 1,25 a 2 vezes e ler do cache um décimo. Subagentes não entram na conta.": "Weights from API prices: output costs 5 times input, cache writes 1.25 to 2 times, and cache reads a tenth. Subagents are not counted.","Instruções carregadas": "Loaded instructions","arquivo": "file","arquivos": "files","importado por": "imported by","Nenhum CLAUDE.md nesta pasta, nas de cima ou na sua pasta do Claude.": "No CLAUDE.md in this folder, its parents or your Claude folder.","Memória automática: {0} arquivos, índice de {1} tokens carregado em toda conversa.": "Auto memory: {0} files, a {1}-token index loaded in every conversation.","Skills e comandos": "Skills and commands","{0}, cerca de {1} tokens só na lista": "{0}, about {1} tokens for the list alone","Servidores MCP": "MCP servers","Nenhum servidor MCP configurado nesta máquina.": "No MCP server configured on this machine.","Conectores do claude.ai não aparecem aqui.": "claude.ai connectors are not shown here.","{0}, rodam sozinhos em momentos da conversa": "{0}, run on their own at points in the conversation",", quando {0}": ", when {0}","Nenhum hook configurado.": "No hooks configured.","Não consegui ler a configuração deste agente. Reinicie o servidor do Doorman se ele é de antes desta versão.": "Couldn't read this agent's configuration. Restart the Doorman server if it's older than this version.","Raio-X indisponível": "X-ray unavailable","Não consegui montar a retrospectiva. Reinicie o servidor do Doorman se ele é de antes desta versão.": "Couldn't build the recap. Restart the Doorman server if it's older than this version.","Retrospectiva indisponível": "Recap unavailable","Não consegui ler a linha do tempo. Reinicie o servidor do Doorman se ele é de antes desta versão.": "Couldn't read the timeline. Restart the Doorman server if it's older than this version.","Linha do tempo indisponível": "Timeline unavailable","Não achei o que rever nesta conversa. Se o servidor do Doorman é de antes desta versão, reinicie.": "Found nothing to replay in this conversation. If the Doorman server is older than this version, restart it.","Replay indisponível": "Replay unavailable","Pensando": "Thinking","Precisa da sua resposta": "Needs your answer","Terminou, confira a resposta": "Done, check the answer","Parado {0}": "Idle {0}","Sem atividade ainda": "No activity yet","Nenhuma mensagem ainda": "No messages yet","Você": "You","arraste ou use as setas para mover; Shift e setas mudam o tamanho": "drag or use the arrow keys to move; Shift and arrows resize","contexto {0}%": "context {0}%","{0} {1} você": "{0} {1}","agentes esperando": "agents waiting for you","agente esperando": "agent waiting for you","{0} trabalhando, {1} prontos, {2} livres": "{0} working, {1} done, {2} idle","Arraste para mover, puxe as bordas para o tamanho": "Drag to move, pull the edges to resize","Restaurar": "Reset","Bloquear": "Lock","Desbloquear para arrumar": "Unlock to arrange","Sair do modo TV": "Leave TV mode","Sair (Esc)": "Leave (Esc)","Seu dia com o time": "Your day with the team",", com dados de exemplo": ", with sample data","Nenhuma atividade hoje ainda.": "No activity today yet.","de agentes trabalhando": "of agents working","pedido seu": "request from you","pedidos seus": "requests from you","comando rodado": "command run","comandos rodados": "commands run","Quem mais trabalhou": "Worked the most","Maior trecho sem parar": "Longest unbroken stretch","{0}, de {1} a {2}": "{0}, from {1} to {2}","Mais gente ao mesmo tempo": "Most agents at once","{0} agentes às {1}": "{0} agents at {1}","Seus pedidos": "Your requests","o primeiro às {0}, o último às {1}": "first at {0}, last at {1}","Esperaram você": "Waited for you","{0} somando todos os agentes": "{0} across all agents","Hora a hora": "Hour by hour","minutos de trabalho de cada agente, na cor dele": "each agent's working minutes, in its colour","Minutos de trabalho por hora": "Working minutes per hour","sem atividade": "no activity","Copiar resumo": "Copy summary","Meu dia com o time ({0}): {1} de agentes trabalhando, {2} pedidos, {3} arquivos editados e {4} comandos. Quem mais trabalhou: {5} ({6}).{7}{8}": "My day with the team ({0}): {1} of agents working, {2} requests, {3} files edited and {4} commands. Worked the most: {5} ({6}).{7}{8}"," Maior trecho sem parar: {0}, {1}.": " Longest unbroken stretch: {0}, {1}."," Agentes esperaram por mim {0}.": " Agents waited for me {0}.","Pelo navegador do celular, no mesmo Wi-Fi deste computador": "In your phone's browser, on the same Wi-Fi as this computer","Reinicie o servidor do Doorman: ele é de antes desta versão.": "Restart the Doorman server: it is older than this version.","O acesso pelo celular está desligado. Para ligar, acrescente esta linha no atalho que abre o Doorman, antes da linha <code>call</code>, e abra o Doorman de novo:": "Phone access is off. To turn it on, add this line to the shortcut that opens Doorman, before the <code>call</code> line, and open Doorman again:","Na primeira vez, o Windows pergunta se o Node pode usar a rede: permita só em redes privadas.": "The first time, Windows asks whether Node may use the network: allow it on private networks only.","Este computador não está em nenhuma rede agora.": "This computer is not on any network right now.","No navegador do celular, abra o endereço e digite o código. Depois da primeira vez, o celular fica lembrado.": "In your phone's browser, open the address and type the code. After the first time, the phone is remembered.","Endereço": "Address","Ou abra o link completo, que já leva o código:": "Or open the full link, which already carries the code:","Copiar link": "Copy link","O código no fim é a chave: quem tiver este link e estiver no seu Wi-Fi consegue mandar pedidos aos agentes. Não compartilhe. Se o celular não abrir, a rede do Windows precisa estar como privada.": "The code at the end is the key: anyone with this link on your Wi-Fi can send requests to your agents. Do not share it. If the phone cannot open it, the Windows network must be set to private.","{0} de agentes trabalhando": "{0} of agents working",", agentes esperaram você {0}": ", agents waited for you {0}","Agora": "Now","{0} trabalhando de {1} a {2} ({3}). Clique para rever.": "{0} working from {1} to {2} ({3}). Click to replay.","{0}, {1} a {2}, rever": "{0}, {1} to {2}, replay","Esperando você de {0} a {1}": "Waiting for you from {0} to {1}","Pedido seu às {0}": "Your request at {0}",", esperou {0}": ", waited {0}","Trabalhando, na cor do agente (clique para rever)": "Working, in the agent's colour (click to replay)","Esperando você": "Waiting for you","Pedido seu": "Your request","O tempo esperando você conta só enquanto o Doorman está aberto.": "Time waiting for you only counts while Doorman is open.","Editou {0}": "Edited {0}","Escreveu {0}": "Wrote {0}","Você pediu": "You asked","Rodou um comando": "Ran a command","Passo {0} de {1}, às {2}": "Step {0} of {1}, at {2}","Pausar": "Pause","Reproduzir": "Play","Replay de {0}": "Replay of {0}","{0} passos desde {1}. Setas andam um passo, espaço toca e pausa.": "{0} steps since {1}. Arrows move one step, space plays and pauses.","Passos": "Steps","Passo": "Step","Velocidade": "Speed",", você": ", you","Nada encontrado nas conversas abertas.": "Nothing found in open conversations.","Digite para procurar em todas as conversas.": "Type to search all conversations.","Este terminal ainda não tem o plugin doorman (veja \"Plugin\" no README; vale para terminais abertos depois de instalar). Por enquanto, aperte Esc no terminal dele.": "This terminal doesn't have the doorman plugin yet (see \"Plugin\" in the README; it applies to terminals opened after installing). For now, press Esc in its terminal.","O agente interrompe o que estava fazendo em até 1 segundo.": "The agent stops what it was doing within 1 second.","Parando": "Stopping","O Esc não chegou ao agente": "Esc didn't reach the agent","Abrir a lista (Ctrl B)": "Open the list (Ctrl B)","Recolher a lista (Ctrl B)": "Collapse the list (Ctrl B)","{0} precisa de você": "{0} needs you","{0} terminou": "{0} is done"};
+const t=(s)=>PT?s:(EN[s]??s);
+function T(s,...v){ const k=s.reduce((a,x,i)=>a+'{'+(i-1)+'}'+x); return t(k).replace(/\{(\d+)\}/g,(_,i)=>v[i]); } // T`há ${m} min` procura "há {0} min"
+const VERBO_EN={Leu:'Read',Editou:'Edited',Rodou:'Ran',Consultou:'Looked up',Chamou:'Called',Usou:'Used',Buscou:'Searched',Escreveu:'Wrote'};
+const verbo=(v)=>PT?v:(VERBO_EN[v]||v);
+// textos que o servidor monta em português: passos ("Leu x"), pedidos de permissão ("Quer rodar: x") e o terminal
+const SERV=[[/^Quer rodar: /,'Wants to run: '],[/^Quer editar /,'Wants to edit '],[/^Quer abrir /,'Wants to open '],[/^Quer usar /,'Wants to use '],[/^Chamou o subagente /,'Called subagent '],[/^(Leu|Editou|Rodou|Consultou|Chamou|Usou|Escreveu|Buscou) /,(m,v)=>VERBO_EN[v]+' '],[/^rodando…$/,'running…'],[/^\(sem saída\)$/,'(no output)'],[/^… mais (\d+) linhas$/,'… $1 more lines']];
+const srv=(s)=>{ if(PT||typeof s!=='string') return s; for(const [re,x] of SERV) if(re.test(s)) return s.replace(re,x); return t(s); };
+if(!PT){ document.documentElement.lang='en'; document.title=t(document.title);
+  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT); for(let n;(n=w.nextNode());){ const k=n.nodeValue.trim(); if(k&&EN[k]) n.nodeValue=n.nodeValue.replace(k,EN[k]); }
+  document.querySelectorAll('[title],[aria-label],[placeholder]').forEach((el)=>{ for(const at of ['title','aria-label','placeholder']){ const v=el.getAttribute(at); if(v&&EN[v]) el.setAttribute(at,EN[v]); } }); }
+
 // ===== dados simulados no formato de eventos do Claude Code (texto, tool_use, pergunta) =====
 // shortcut: tudo aqui é simulado; trocar FEED por eventos reais das sessões quando ligarmos o backend
 const QUIETO = matchMedia('(prefers-reduced-motion: reduce)');
 const AGENTES = [
-  { id:'docs', nome:'Docs', pasta:'docs', estado:'livre', arquivos:{}, fio:[
-    {t:'texto', v:'Guia de instalação revisado e publicado.'} ]},
-  { id:'suporte', nome:'Suporte', pasta:'helpdesk', estado:'trabalhando', ativo:'src/lib/fila.ts',
+  { id:'docs', nome:t('Docs'), pasta:'docs', estado:'livre', arquivos:{}, fio:[
+    {t:'texto', v:t('Guia de instalação revisado e publicado.')} ]},
+  { id:'suporte', nome:t('Suporte'), pasta:'helpdesk', estado:'trabalhando', ativo:'src/lib/fila.ts',
     arquivos:{'src/lib/fila.ts':[
       "import { calcularSLA } from './sla';",
       "",
@@ -615,8 +629,8 @@ const AGENTES = [
       "    .sort((a, b) => a.prazo - b.prazo);",
       "}"]},
     roteiro:[{t:'passo',verbo:'Leu',alvo:'src/lib/sla.ts'},{t:'edit',arq:'src/lib/fila.ts',em:4,tira:0,poe:["    // chamado do gestor fura a fila","    .map((c) => (c.gestor ? { ...c, prazo: c.prazo / 2 } : c))"]},{t:'passo',verbo:'Rodou',alvo:'npm test'}],
-    fio:[{t:'voce',v:'Chamado aberto pelo gestor tem que ir pro topo da fila.'},{t:'texto',v:'Vou dar peso dobrado ao prazo quando o chamado vier do gestor.'}]},
-  { id:'dados', nome:'Dados', pasta:'analytics', estado:'trabalhando', ativo:'vendas_por_cliente.sql',
+    fio:[{t:'voce',v:t('Chamado aberto pelo gestor tem que ir pro topo da fila.')},{t:'texto',v:t('Vou dar peso dobrado ao prazo quando o chamado vier do gestor.')}]},
+  { id:'dados', nome:t('Dados'), pasta:'analytics', estado:'trabalhando', ativo:'vendas_por_cliente.sql',
     arquivos:{'vendas_por_cliente.sql':[
       "-- vendas por cliente no mês",
       "SELECT c.nome, sum(p.valor) AS total",
@@ -624,9 +638,9 @@ const AGENTES = [
       "JOIN cliente c USING (id_cliente)",
       "GROUP BY 1",
       "ORDER BY total DESC;"]},
-    roteiro:[{t:'edit',arq:'vendas_por_cliente.sql',em:4,tira:0,poe:["WHERE p.data >= date_trunc('month', now())"]},{t:'passo',verbo:'Consultou',alvo:'banco, 412 linhas'}],
-    fio:[{t:'voce',v:'Vendas por cliente só deste mês.'}]},
-  { id:'busca', nome:'Busca', pasta:'notas-app', estado:'trabalhando', ativo:'src/busca/normalizar.ts',
+    roteiro:[{t:'edit',arq:'vendas_por_cliente.sql',em:4,tira:0,poe:["WHERE p.data >= date_trunc('month', now())"]},{t:'passo',verbo:'Consultou',alvo:t('banco, 412 linhas')}],
+    fio:[{t:'voce',v:t('Vendas por cliente só deste mês.')}]},
+  { id:'busca', nome:t('Busca'), pasta:'notas-app', estado:'trabalhando', ativo:'src/busca/normalizar.ts',
     arquivos:{'src/busca/normalizar.ts':[
       "// tira acento e caixa antes de comparar",
       "import { termos } from './caderno';",
@@ -643,37 +657,36 @@ const AGENTES = [
       "test('ignora acento', () => {",
       "  expect(buscar('manutencao')).toContain('Manutenção');",
       "});"]},
-    roteiro:[{t:'subs',lista:[{nome:'Explore',tarefa:'achar onde a busca compara texto',passos:[{verbo:'Leu',alvo:'src/busca/caderno.ts'},{verbo:'Leu',alvo:'src/busca/normalizar.ts'},{verbo:'Leu',alvo:'src/busca/index.ts'}]},{nome:'Explore',tarefa:'ver os testes que já existem',passos:[{verbo:'Leu',alvo:'src/busca/busca.test.ts'},{verbo:'Rodou',alvo:'npm test -- busca'}]}]},{t:'edit',arq:'src/busca/normalizar.ts',em:4,tira:1,poe:["  return t.normalize('NFD')","    .replace(/[\\u0300-\\u036f]/g, '')","    .toLowerCase();"]},{t:'passo',verbo:'Rodou',alvo:'npm test'},
-      {t:'texto',v:'Feito em <code>normalizar.ts</code>. Os dois lados da busca passam pela mesma limpeza.'},
-      {t:'cartao',titulo:'O que mudou',linhas:['"manutencao" acha "Manutenção"','"Sao Luis" acha "São Luís"']},
-      {t:'pede',v:'Testes passaram. Posso fazer commit e push?'}],
-    fio:[{t:'voce',v:'A busca do caderno tem que ignorar acento.'}]},
-  { id:'rastreio', nome:'Rastreio', pasta:'rastreio-entregas', estado:'esperando', ativo:'rastreio/posicao.py',
+    roteiro:[{t:'subs',lista:[{nome:t('Explore'),tarefa:t('achar onde a busca compara texto'),passos:[{verbo:'Leu',alvo:'src/busca/caderno.ts'},{verbo:'Leu',alvo:'src/busca/normalizar.ts'},{verbo:'Leu',alvo:'src/busca/index.ts'}]},{nome:t('Explore'),tarefa:t('ver os testes que já existem'),passos:[{verbo:'Leu',alvo:'src/busca/busca.test.ts'},{verbo:'Rodou',alvo:'npm test -- busca'}]}]},{t:'edit',arq:'src/busca/normalizar.ts',em:4,tira:1,poe:["  return t.normalize('NFD')","    .replace(/[\\u0300-\\u036f]/g, '')","    .toLowerCase();"]},{t:'passo',verbo:'Rodou',alvo:'npm test'},
+      {t:'texto',v:t('Feito em <code>normalizar.ts</code>. Os dois lados da busca passam pela mesma limpeza.')},
+      {t:'cartao',titulo:t('O que mudou'),linhas:['"manutencao" acha "Manutenção"','"Sao Luis" acha "São Luís"']},
+      {t:'pede',v:t('Testes passaram. Posso fazer commit e push?')}],
+    fio:[{t:'voce',v:t('A busca do caderno tem que ignorar acento.')}]},
+  { id:'rastreio', nome:t('Rastreio'), pasta:'rastreio-entregas', estado:'esperando', ativo:'rastreio/posicao.py',
     arquivos:{'rastreio/posicao.py':[
       "def ultima_posicao(placa):",
       "    if not placa:",
       "        return None",
       "    return db.buscar(placa)"]},
-    fio:[{t:'voce',v:'Corrige a posição que some quando a placa vem vazia.'},{t:'passo',verbo:'Editou',alvo:'rastreio/posicao.py'},{t:'pede',v:'Posso fazer commit e push das 3 alterações?'}]},
-  { id:'ocorrencias', nome:'Ocorrências', pasta:'ocorrencias', estado:'trabalhando', ativo:'src/ocorrencias.ts',
+    fio:[{t:'voce',v:t('Corrige a posição que some quando a placa vem vazia.')},{t:'passo',verbo:'Editou',alvo:'rastreio/posicao.py'},{t:'pede',v:t('Posso fazer commit e push das 3 alterações?')}]},
+  { id:'ocorrencias', nome:t('Ocorrências'), pasta:'ocorrencias', estado:'trabalhando', ativo:'src/ocorrencias.ts',
     arquivos:{'src/ocorrencias.ts':["export async function listarOcorrencias(filtro: Filtro) {","  const linhas = await db.consulta(SQL_OCORRENCIAS, filtro);","  return linhas.map(paraOcorrencia);","}"]},
-    roteiro:[{t:'subs',lista:[{nome:'Explore',tarefa:'achar onde a data é lida',passos:[{verbo:'Leu',alvo:'src/ocorrencias.ts'},{verbo:'Leu',alvo:'src/db.ts'}]},{nome:'revisor-codigo',tarefa:'revisar o filtro',passos:[{verbo:'Leu',alvo:'src/filtro.ts'},{verbo:'Leu',alvo:'src/ocorrencias.ts'}]},{nome:'revisor-seguranca',tarefa:'checar a consulta',passos:[{verbo:'Leu',alvo:'sql/ocorrencias.sql'}]}]},
+    roteiro:[{t:'subs',lista:[{nome:t('Explore'),tarefa:t('achar onde a data é lida'),passos:[{verbo:'Leu',alvo:'src/ocorrencias.ts'},{verbo:'Leu',alvo:'src/db.ts'}]},{nome:t('revisor-codigo'),tarefa:t('revisar o filtro'),passos:[{verbo:'Leu',alvo:'src/filtro.ts'},{verbo:'Leu',alvo:'src/ocorrencias.ts'}]},{nome:t('revisor-seguranca'),tarefa:t('checar a consulta'),passos:[{verbo:'Leu',alvo:'sql/ocorrencias.sql'}]}]},
       {t:'edit',arq:'src/ocorrencias.ts',em:2,tira:0,poe:["  // datas do banco vêm sem fuso","  linhas.forEach((l) => (l.data = new Date(l.data + 'T00:00:00-03:00')));"]},{t:'passo',verbo:'Rodou',alvo:'npm test'}],
-    fio:[{t:'voce',v:'As ocorrências de ontem aparecem com a data de hoje.'}]},
-  { id:'estoque', nome:'Estoque', pasta:'estoque', estado:'livre', arquivos:{}, fio:[{t:'texto',v:'Sem trabalho em andamento.'}]},
-  { id:'financeiro', nome:'Financeiro', pasta:'financeiro', estado:'livre', arquivos:{}, fio:[{t:'texto',v:'Sem trabalho em andamento.'}]},
+    fio:[{t:'voce',v:t('As ocorrências de ontem aparecem com a data de hoje.')}]},
+  { id:'estoque', nome:t('Estoque'), pasta:'estoque', estado:'livre', arquivos:{}, fio:[{t:'texto',v:t('Sem trabalho em andamento.')}]},
+  { id:'financeiro', nome:t('Financeiro'), pasta:'financeiro', estado:'livre', arquivos:{}, fio:[{t:'texto',v:t('Sem trabalho em andamento.')}]},
 ];
 const TAREFAS = {
-  suporte:[{voce:'Mostra o prazo restante no card do chamado.',passos:[{t:'passo',verbo:'Leu',alvo:'src/components/CardChamado.tsx'},{t:'edit',arq:'src/components/CardChamado.tsx',em:0,tira:0,poe:["export function Prazo({ horas }: { horas: number }) {","  const cor = horas < 4 ? 'urgente' : 'normal';","  return <span className={cor}>{horas} h restantes</span>;","}"]},{t:'passo',verbo:'Rodou',alvo:'npm run build'}]}],
-  dados:[{voce:'Quantos pedidos por região em novembro?',passos:[{t:'edit',arq:'pedidos_por_regiao.sql',em:0,tira:0,poe:["SELECT r.nome, count(*) AS pedidos","FROM pedido p","JOIN regiao r USING (id_regiao)","WHERE p.data >= '2026-11-01' AND p.data < '2026-12-01'","GROUP BY 1 ORDER BY 2 DESC;"]},{t:'passo',verbo:'Consultou',alvo:'banco'}]},
-          {voce:'Agora o total por cliente da última semana.',passos:[{t:'edit',arq:'vendas_por_cliente.sql',em:4,tira:0,poe:["WHERE p.data >= now() - interval '7 days'"]},{t:'passo',verbo:'Consultou',alvo:'banco'}]}],
-  docs:[{voce:'Atualiza o gráfico de vendas do README com dezembro.',passos:[{t:'passo',verbo:'Leu',alvo:'dados/vendas.csv'},{t:'edit',arq:'graficos/vendas.py',em:0,tira:0,poe:["import pandas as pd","","df = pd.read_csv('dados/vendas.csv')","df = df[df['mes'] >= '2026-12']","total = df.groupby('regiao')['valor'].sum()"]},{t:'passo',verbo:'Rodou',alvo:'python graficos/vendas.py'}]}],
-  ocorrencias:[{voce:'Mostra o responsável no detalhe da ocorrência.',passos:[{t:'edit',arq:'src/ocorrencias.ts',em:0,tira:0,poe:["// responsável vem do cadastro de equipes"]},{t:'passo',verbo:'Rodou',alvo:'npm run build'}]}],
-  estoque:[{voce:'Compara o estoque do sistema com o da planilha.',passos:[{t:'subs',lista:[{nome:'Explore',tarefa:'achar as duas fontes de estoque',passos:[{verbo:'Leu',alvo:'src/fontes/sistema.ts'},{verbo:'Leu',alvo:'src/fontes/planilha.ts'}]}]},{t:'edit',arq:'src/estoque.ts',em:0,tira:0,poe:["export const diferenca = (f: number, c: number) =>","  Math.abs(f - c) > 10 ? 'conferir' : 'ok';"]}]}],
-  financeiro:[{voce:'Confere o total de despesas de novembro.',passos:[{t:'edit',arq:'consultas/despesas.sql',em:0,tira:0,poe:["SELECT conta, sum(valor) AS total","FROM lancamento","WHERE competencia = '2026-11'","GROUP BY conta;"]},{t:'passo',verbo:'Consultou',alvo:'banco financeiro'}]}],
+  suporte:[{voce:t('Mostra o prazo restante no card do chamado.'),passos:[{t:'passo',verbo:'Leu',alvo:'src/components/CardChamado.tsx'},{t:'edit',arq:'src/components/CardChamado.tsx',em:0,tira:0,poe:["export function Prazo({ horas }: { horas: number }) {","  const cor = horas < 4 ? 'urgente' : 'normal';","  return <span className={cor}>{horas} h restantes</span>;","}"]},{t:'passo',verbo:'Rodou',alvo:'npm run build'}]}],
+  dados:[{voce:t('Quantos pedidos por região em novembro?'),passos:[{t:'edit',arq:'pedidos_por_regiao.sql',em:0,tira:0,poe:["SELECT r.nome, count(*) AS pedidos","FROM pedido p","JOIN regiao r USING (id_regiao)","WHERE p.data >= '2026-11-01' AND p.data < '2026-12-01'","GROUP BY 1 ORDER BY 2 DESC;"]},{t:'passo',verbo:'Consultou',alvo:t('banco')}]},
+          {voce:t('Agora o total por cliente da última semana.'),passos:[{t:'edit',arq:'vendas_por_cliente.sql',em:4,tira:0,poe:["WHERE p.data >= now() - interval '7 days'"]},{t:'passo',verbo:'Consultou',alvo:t('banco')}]}],
+  docs:[{voce:t('Atualiza o gráfico de vendas do README com dezembro.'),passos:[{t:'passo',verbo:'Leu',alvo:'dados/vendas.csv'},{t:'edit',arq:'graficos/vendas.py',em:0,tira:0,poe:["import pandas as pd","","df = pd.read_csv('dados/vendas.csv')","df = df[df['mes'] >= '2026-12']","total = df.groupby('regiao')['valor'].sum()"]},{t:'passo',verbo:'Rodou',alvo:'python graficos/vendas.py'}]}],
+  ocorrencias:[{voce:t('Mostra o responsável no detalhe da ocorrência.'),passos:[{t:'edit',arq:'src/ocorrencias.ts',em:0,tira:0,poe:["// responsável vem do cadastro de equipes"]},{t:'passo',verbo:'Rodou',alvo:'npm run build'}]}],
+  estoque:[{voce:t('Compara o estoque do sistema com o da planilha.'),passos:[{t:'subs',lista:[{nome:t('Explore'),tarefa:t('achar as duas fontes de estoque'),passos:[{verbo:'Leu',alvo:'src/fontes/sistema.ts'},{verbo:'Leu',alvo:'src/fontes/planilha.ts'}]}]},{t:'edit',arq:'src/estoque.ts',em:0,tira:0,poe:["export const diferenca = (f: number, c: number) =>","  Math.abs(f - c) > 10 ? 'conferir' : 'ok';"]}]}],
+  financeiro:[{voce:t('Confere o total de despesas de novembro.'),passos:[{t:'edit',arq:'consultas/despesas.sql',em:0,tira:0,poe:["SELECT conta, sum(valor) AS total","FROM lancamento","WHERE competencia = '2026-11'","GROUP BY conta;"]},{t:'passo',verbo:'Consultou',alvo:t('banco financeiro')}]}],
 };
-const ESTADO_TXT = {trabalhando:'trabalhando', pronto:'pronto, confira', esperando:'esperando você', livre:'livre'};
-const SELO_TXT = {trabalhando:'Trabalhando', pronto:'Pronto', esperando:'Precisa de você', livre:'Livre'};
+const SELO_TXT = {trabalhando:t('Trabalhando'), pronto:t('Pronto'), esperando:t('Precisa de você'), livre:t('Livre')};
 let sel = AGENTES.find(a=>a.id==='busca');
 const $ = (id)=>document.getElementById(id);
 const esc = (s)=>s.replace(/[&<>]/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
@@ -709,6 +722,7 @@ function escolhe(a){ if(!a) return; if($('app').classList.contains('sobreposta')
 const prontoAte=new Map(), antes=new Map();
 function vista(a){
   const ant=antes.get(a.id); antes.set(a.id,a.estado);
+  if(ant&&ant!==a.estado&&(a.estado==='esperando'||(ant==='trabalhando'&&a.estado==='livre'))) avisaSistema(a,a.estado);
   if(ant==='trabalhando' && a.estado==='livre') prontoAte.set(a.id, Date.now()+60000);
   if(a.estado!=='livre') prontoAte.delete(a.id);
   return a.vista = prontoAte.get(a.id)>Date.now() ? 'pronto' : a.estado;
@@ -717,36 +731,36 @@ function vista(a){
 const MARCAS=['<circle cx="8" cy="8" r="5"/>','<circle cx="8" cy="8" r="4.2" fill="none" stroke="currentColor" stroke-width="2.4"/>','<path d="M8 2.5l5.5 5.5L8 13.5 2.5 8z"/>','<path d="M8 2.8l5.6 10H2.4z"/>','<rect x="3.2" y="3" width="3.4" height="10" rx="1"/><rect x="9.4" y="3" width="3.4" height="10" rx="1"/>','<path d="M3 9a5 5 0 0110 0z"/><rect x="3" y="10.5" width="10" height="2.4" rx="1"/>','<path d="M6.6 2.5h2.8v4.1h4.1v2.8H9.4v4.1H6.6V9.4H2.5V6.6h4.1z"/>','<circle cx="4" cy="8" r="1.9"/><circle cx="8" cy="8" r="1.9"/><circle cx="12" cy="8" r="1.9"/>'];
 function marca(nome){ let h=7; for(const ch of String(nome)) h=(h*31+ch.charCodeAt(0))>>>0; return {cor:`var(--ag-${h%8+1})`, svg:`<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">${MARCAS[(h>>>3)%8]}</svg>`}; }
 const avatar=(nome)=>{ const m=marca(nome); return `<i class="av" style="--c:${m.cor}" aria-hidden="true">${m.svg}</i>`; };
-const ha=(ms)=>{ const m=Math.round(ms/6e4); return m<1?'agora':m<60?`há ${m} min`:`há ${Math.floor(m/60)} h${m%60?` ${m%60} min`:''}`; };
+const ha=(ms)=>{ const m=Math.round(ms/6e4); return m<1?t('agora'):m<60?T`há ${m} min`:T`há ${Math.floor(m/60)} h${m%60?` ${m%60} min`:''}`; };
 // pulso: atividade de cada minuto da última hora, em barrinhas na cor do agente
 function pulso(at){ if(!at) return ''; const max=Math.max(3,...at); return `<svg class="pulso" viewBox="0 0 60 14" preserveAspectRatio="none" aria-hidden="true">${at.map((v,k)=>v?`<rect x="${k+.15}" y="${14-Math.max(2,Math.sqrt(v/max)*14)}" width=".7" height="${Math.max(2,Math.sqrt(v/max)*14)}" rx=".3"/>`:`<rect class="zero" x="${k+.15}" y="13" width=".7" height="1"/>`).join('')}</svg>`; }
-const GERUNDIO={Leu:'Lendo',Editou:'Editando',Rodou:'Rodando',Consultou:'Consultando',Buscou:'Buscando'};
+const GERUNDIO=PT?{Leu:'Lendo',Editou:'Editando',Rodou:'Rodando',Consultou:'Consultando',Buscou:'Buscando'}:{Leu:'Reading',Editou:'Editing',Rodou:'Running',Consultou:'Looking up',Buscou:'Searching',Chamou:'Calling',Usou:'Using'};
 // o passo em andamento, em poucas palavras ("Editando fila.ts")
-function agora(a){ const p=[...(a.fio||[])].reverse().find(m=>m.t==='passo'&&m.agora); return p ? `${GERUNDIO[p.verbo]||p.verbo} ${String(p.alvo||'').split(/[\\/]/).pop()}` : ''; }
+function agora(a){ const p=[...(a.fio||[])].reverse().find(m=>m.t==='passo'&&m.agora); return p ? `${GERUNDIO[p.verbo]||verbo(p.verbo)} ${String(p.alvo||'').split(/[\\/]/).pop()}` : ''; }
 // contexto: quanto da janela do modelo a conversa já ocupa (perto do fim, o Claude Code compacta e resume)
-const mil=(n)=>n<1e3?String(n):n>=1e6?`${(n/1e6).toLocaleString('pt-BR',{maximumFractionDigits:1})} mi`:`${Math.round(n/1e3)} mil`;
+const mil=(n)=>n<1e3?String(n):n>=1e6?`${(n/1e6).toLocaleString(LOC,{maximumFractionDigits:1})}${PT?' mi':'M'}`:`${Math.round(n/1e3)}${PT?' mil':'k'}`;
 function ctxInfo(a){ const c=a.contexto; if(!c||!c.janela) return null; const frac=Math.min(1,c.usado/c.janela), pct=Math.round(frac*100);
-  return {frac,pct,nivel:pct>=90?'cheio':pct>=70?'alto':'',txt:`${mil(c.usado)} de ${mil(c.janela)} tokens`}; }
+  return {frac,pct,nivel:pct>=90?'cheio':pct>=70?'alto':'',txt:T`${mil(c.usado)} de ${mil(c.janela)} tokens`}; }
 function desenhaCtx(a){ const el=$('ctx'), c=ctxInfo(a); el.hidden=!c; if(!c) return; el.dataset.nivel=c.nivel;
-  el.title=`Contexto: ${c.txt}${c.nivel?'. Perto do limite, o Claude Code resume a conversa e detalhes antigos podem se perder.':''}`;
-  el.innerHTML=`<span>Contexto</span><span class="medidor" role="meter" aria-label="Contexto usado" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${c.pct}"><i style="transform:scaleX(${c.frac})"></i></span><span>${c.pct}%</span>`; }
+  el.title=T`Contexto: ${c.txt}${c.nivel?t('. Perto do limite, o Claude Code resume a conversa e detalhes antigos podem se perder.'):''}`;
+  el.innerHTML=`<span>${t('Contexto')}</span><span class="medidor" role="meter" aria-label="${t('Contexto usado')}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${c.pct}"><i style="transform:scaleX(${c.frac})"></i></span><span>${c.pct}%</span>`; }
 function desenhaTorre(){ // lista do time, resumo e placar
   const lista=$('lista');
   const itens=lista.querySelectorAll(':scope>button');
   if(itens.length!==AGENTES.length || [...itens].some((b,k)=>b.dataset.nome!==AGENTES[k].nome)){ itens.forEach(b=>b.remove()); AGENTES.forEach((a,k)=>{ const b=document.createElement('button'); b.dataset.nome=a.nome; b.innerHTML=`${avatar(a.nome)}<b></b><span class="pilula"></span><span class="faz"></span><span class="pulso-c"></span><span class="pc"></span><span class="subs"></span>`; b.style.setProperty('--c',marca(a.nome).cor); b.onclick=(e)=>{ escolhe(AGENTES[k]); const l=e.target.closest('.sub-l'); if(l) abreSub(l.dataset.sub); }; lista.appendChild(b); }); }
   const botoes=lista.querySelectorAll(':scope>button');
   AGENTES.forEach((a,k)=>{ const b=botoes[k], v=vista(a); b.dataset.estado=v; b.setAttribute('aria-current',a===sel);
-    const faz=v==='trabalhando'?agora(a)||'Pensando':v==='esperando'?'Precisa da sua resposta':v==='pronto'?'Terminou, confira a resposta':a.ultimo?`Parado ${ha(Date.now()-a.ultimo)}`:'Sem atividade ainda';
-    b.children[1].textContent=a.nome; b.children[2].textContent=SELO_TXT[v]==='Precisa de você'?'Esperando':SELO_TXT[v]; b.children[3].textContent=faz;
+    const faz=fazDe(a,v);
+    b.children[1].textContent=a.nome; b.children[2].textContent=v==='esperando'?t('Esperando'):SELO_TXT[v]; b.children[3].textContent=faz;
     const at=a.atividade, sig=at?at.join(','):''; if(b.children[4].dataset.sig!==sig){ b.children[4].dataset.sig=sig; b.children[4].innerHTML=pulso(at); }
     const c=ctxInfo(a); b.dataset.ctx=c?c.nivel:''; b.children[5].textContent=c?`${c.pct}%`:'';
-    const sh=(a.subs||[]).map(x=>`<span class="sub-l" data-sub="${escA(x.id)}" title="Subagente ${escA(x.nome)}: ${escA(x.faz)}. Clique para ver o que ele está fazendo."><b>${esc(x.nome)}</b><span>${esc(x.faz)}</span></span>`).join(''); if(b.children[6].innerHTML!==sh) b.children[6].innerHTML=sh;
-    b.title=`${a.nome}: ${faz}${c?`. Contexto ${c.pct}%`:''}${at?'. As barrinhas mostram a atividade de cada minuto da última hora':''}`; });
+    const sh=(a.subs||[]).map(x=>`<span class="sub-l" data-sub="${escA(x.id)}" title="${T`Subagente ${escA(x.nome)}: ${escA(srv(x.faz))}. Clique para ver o que ele está fazendo.`}"><b>${esc(x.nome)}</b><span>${esc(srv(x.faz))}</span></span>`).join(''); if(b.children[6].innerHTML!==sh) b.children[6].innerHTML=sh;
+    b.title=`${a.nome}: ${faz}${c?T`. Contexto ${c.pct}%`:''}${at?t('. As barrinhas mostram a atividade de cada minuto da última hora'):''}`; });
   $('conta').textContent=AGENTES.length||'';
   const n=(e)=>AGENTES.filter(a=>a.vista===e).length, w=n('esperando'), p=n('pronto');
   mostraPlacar(PLACAR || placarDemo());
-  $('time-nome').textContent=sel?.nome||'Time'; const te=$('time-espera'); te.hidden=!w; te.textContent=w?`${w} esperando`:''; // botão do time no celular
-  $('resumo').innerHTML=`${n('trabalhando')} trabalhando${p?`, ${p} pronto${p>1?'s':''}`:''}${w?`, <b>${w} esperando você</b>`:''}, ${n('livre')} livres`;
+  $('time-nome').textContent=sel?.nome||t('Time'); const te=$('time-espera'); te.hidden=!w; te.textContent=w?T`${w} esperando`:''; // botão do time no celular
+  $('resumo').innerHTML=T`${n('trabalhando')} trabalhando${p?T`, ${p} pronto${p>1?'s':''}`:''}${w?T`, <b>${w} esperando você</b>`:''}, ${n('livre')} livres`;
   if(sel){ const s=$('selo'); s.dataset.estado=sel.vista||sel.estado; s.textContent=SELO_TXT[s.dataset.estado]; desenhaCtx(sel); desenhaCache(); }
   if($('tv').open) desenhaTV();
 }
@@ -761,16 +775,16 @@ const LING={ts:'TS',tsx:'TSX',js:'JS',mjs:'JS',cjs:'JS',jsx:'JSX',py:'PY',sql:'S
 const lingua=(k)=>k==='Terminal'?'':LING[(k.split('.').pop()||'').toLowerCase()]||'';
 function desenhaCodigo(digitando){
   const a=sel;
-  $('nome').textContent=a.nome; $('sub').textContent=`Pasta ${a.pasta}${a.sessao&&a.sessao!==a.nome?`, conversa "${a.sessao}"`:''}`;
+  $('nome').textContent=a.nome; $('sub').textContent=T`Pasta ${a.pasta}${a.sessao&&a.sessao!==a.nome?T`, conversa "${a.sessao}"`:''}`;
   const s=$('selo'); s.dataset.estado=a.vista||a.estado; s.textContent=SELO_TXT[s.dataset.estado];
   const abas=$('abas'); abas.innerHTML='';
   Object.keys(a.linhas).forEach((k)=>{ const b=document.createElement('button'); b.className='aba'; b.role='tab'; const lg=lingua(k), novo=a.novas?.has(k);
-    b.innerHTML=(lg?`<span class="lg">${lg}</span>`:'')+esc(k.split(/[\\/]/).pop()); b.title=novo?`${k} (mudou desde a última vez que você viu)`:k; if(novo) b.dataset.novo='';
+    b.innerHTML=(lg?`<span class="lg">${lg}</span>`:'')+esc(k.split(/[\\/]/).pop()); b.title=novo?T`${k} (mudou desde a última vez que você viu)`:k; if(novo) b.dataset.novo='';
     b.setAttribute('aria-selected',k===a.aba); b.onclick=()=>{ a.aba=k; a.escolheu=true; a.novas?.delete(k); comentando=null; desenhaCodigo(); }; abas.appendChild(b); });
   if (a.mais||a.menos) abas.insertAdjacentHTML('beforeend',`<span class="delta"><span class="a">+${a.mais}</span><span class="d">−${a.menos}</span></span>`);
   const f=$('fonte'), bar=$('codbar'), ls=a.linhas[a.aba];
   if(document.activeElement?.closest?.('.coment')) return; // escrevendo um comentário: não redesenha embaixo de você
-  if(!ls){ f.dataset.chave=''; f.dataset.lugar=''; bar.hidden=true; $('novidade').hidden=true; f.innerHTML=`<div class="vazio">Nenhum arquivo aberto ainda. Quando o agente ler, editar ou rodar algo, aparece aqui.</div>`; f.style.display='flex'; return; }
+  if(!ls){ f.dataset.chave=''; f.dataset.lugar=''; bar.hidden=true; $('novidade').hidden=true; f.innerHTML=`<div class="vazio">${t('Nenhum arquivo aberto ainda. Quando o agente ler, editar ou rodar algo, aparece aqui.')}</div>`; f.style.display='flex'; return; }
   f.style.display='block'; let n=0;
   const term=a.aba==='Terminal', podeComentar=!term, com=comentando&&comentando.id===a.id&&comentando.aba===a.aba?comentando.j:-1;
   const an=DIGITA&&DIGITA.id===a.id&&DIGITA.aba===a.aba&&!term?DIGITA:null; if(an) digitando=an.ordem[an.k]; // edição chegando: as linhas novas aparecem sendo digitadas
@@ -779,9 +793,9 @@ function desenhaCodigo(digitando){
   const html=ls.map((l,j)=>{ const pa=an?an.ordem.indexOf(j):-1; if(pa>an?.k) return ''; if(pa>=0&&pa===an.k) l={...l,txt:l.txt.slice(0,an.c)};
     const termo=TERM.test(l.tipo); if(l.tipo!=='del'&&!termo)n++; const num=l.n??n;
     const no=l.tipo==='cmd'?'$':termo?'':l.tipo==='del'?'−':l.tipo==='add'?num+' +':num;
-    const botao=podeComentar&&l.tipo!=='del'?`<button class="comenta" data-j="${j}" data-no="${num}" aria-label="Comentar a linha ${num}">+</button>`:'';
-    let h=`<div class="ln ${l.tipo}">${botao}<span class="no">${no}</span><span>${/^cmd/.test(l.tipo)||!termo?realca(l.txt):esc(l.txt)}${digitando===j?'<span class="cursor"></span>':''}</span></div>`;
-    if(j===com) h+=`<form class="coment" data-j="${j}"><b>Comentário para ${esc(a.nome)} na linha ${num}</b><textarea aria-label="Comentário" placeholder="Ex.: isso não, usa a função que já existe"></textarea><div class="botoes"><button type="button" class="btn" data-cancela>Cancelar</button><button class="btn cheio">Mandar ao agente</button></div></form>`;
+    const botao=podeComentar&&l.tipo!=='del'?`<button class="comenta" data-j="${j}" data-no="${num}" aria-label="${T`Comentar a linha ${num}`}">+</button>`:'';
+    let h=`<div class="ln ${l.tipo}">${botao}<span class="no">${no}</span><span>${/^cmd/.test(l.tipo)||!termo?realca(l.txt):esc(srv(l.txt))}${digitando===j?'<span class="cursor"></span>':''}</span></div>`;
+    if(j===com) h+=`<form class="coment" data-j="${j}" data-no="${num}"><b>${T`Comentário para ${esc(a.nome)} na linha ${num}`}</b><textarea aria-label="${t('Comentário')}" placeholder="${t('Ex.: isso não, usa a função que já existe')}"></textarea><div class="botoes"><button type="button" class="btn" data-cancela>${t('Cancelar')}</button><button class="btn cheio">${t('Mandar ao agente')}</button></div></form>`;
     return h; }).join('');
   const mesmoLugar=f.dataset.lugar===lugar, noFim=f.scrollHeight-f.scrollTop-f.clientHeight<40, mudou=mesmoLugar&&f.dataset.sig!==String(sig), rolagem=f.scrollTop;
   f.innerHTML=html; f.dataset.chave=chave; f.dataset.lugar=lugar; f.dataset.sig=sig;
@@ -791,15 +805,15 @@ function desenhaCodigo(digitando){
   const partes=a.aba.split(/[\\/]/), base=partes.pop(), muda=ls.filter(l=>l.tipo==='add'||l.tipo==='del').length;
   bar.hidden=false;
   bar.innerHTML=`<span class="caminho" title="${esc(a.aba)}"><bdi>${partes.length?esc(partes.join('/'))+'/':''}<b>${esc(base)}</b></bdi></span>`
-    +`<span class="meta">${term?`<span>${ls.filter(l=>l.tipo==='cmd').length} comandos</span>`:`<span>${n} linhas</span>${muda?`<span>${muda} alteradas</span>`:''}`}</span>`
-    +`<span class="acoes">${muda&&!term?`<button class="cb" data-acao="mudanca" title="Ir à próxima alteração" aria-label="Ir à próxima alteração">${ICO.muda}</button>`:''}<button class="cb" data-acao="quebra" aria-pressed="${!!layout.quebra}" title="Quebrar linhas longas" aria-label="Quebrar linhas longas">${ICO.quebra}</button>`
-    +(term?`<button class="cb" data-acao="fim" title="Ir ao fim" aria-label="Ir ao fim">${ICO.fim}</button>`:`<button class="cb" data-acao="copia" title="Copiar caminho" aria-label="Copiar caminho">${ICO.copia}</button>`)+'</span>';
+    +`<span class="meta">${term?`<span>${T`${ls.filter(l=>l.tipo==='cmd').length} comandos`}</span>`:`<span>${T`${n} linhas`}</span>${muda?`<span>${T`${muda} alteradas`}</span>`:''}`}</span>`
+    +`<span class="acoes">${muda&&!term?`<button class="cb" data-acao="mudanca" title="${t('Ir à próxima alteração')}" aria-label="${t('Ir à próxima alteração')}">${ICO.muda}</button>`:''}<button class="cb" data-acao="quebra" aria-pressed="${!!layout.quebra}" title="${t('Quebrar linhas longas')}" aria-label="${t('Quebrar linhas longas')}">${ICO.quebra}</button>`
+    +(term?`<button class="cb" data-acao="fim" title="${t('Ir ao fim')}" aria-label="${t('Ir ao fim')}">${ICO.fim}</button>`:`<button class="cb" data-acao="copia" title="${t('Copiar caminho')}" aria-label="${t('Copiar caminho')}">${ICO.copia}</button>`)+'</span>';
   const mexeu=f.querySelector('.ln.add,.ln.del'), alvo=(el)=>el.offsetTop-f.offsetTop-80;
   if(mesmoLugar){ // a aba que você está lendo mudou: fica onde está e avisa
     if(term&&noFim){ f.scrollTop=f.scrollHeight; return; }
     f.scrollTop=rolagem;
     const foraDaVista=mexeu&&(alvo(mexeu)+80<f.scrollTop||alvo(mexeu)+80>f.scrollTop+f.clientHeight);
-    if(mudou&&(digitando===undefined||an)&&(term||foraDaVista)) novidade(term?'Linhas novas no Terminal':'Este arquivo mudou, ver a alteração');
+    if(mudou&&(digitando===undefined||an)&&(term||foraDaVista)) novidade(t(term?'Linhas novas no Terminal':'Este arquivo mudou, ver a alteração'));
     return;
   }
   $('novidade').hidden=true;
@@ -828,7 +842,7 @@ $('codbar').addEventListener('click',(e)=>{ const b=e.target.closest('[data-acao
   if(b.dataset.acao==='mudanca') vaiParaMudanca(true);
   if(b.dataset.acao==='fim') f.scrollTo({top:f.scrollHeight,behavior:QUIETO.matches?'auto':'smooth'});
   if(b.dataset.acao==='quebra'){ layout.quebra=!layout.quebra; aplicaLayout(); f.classList.toggle('quebra',layout.quebra); b.setAttribute('aria-pressed',layout.quebra); }
-  if(b.dataset.acao==='copia') navigator.clipboard?.writeText(sel.aba).then(()=>{ b.innerHTML=ICO.ok; b.title='Copiado'; setTimeout(()=>{ b.innerHTML=ICO.copia; b.title='Copiar caminho'; },1500); });
+  if(b.dataset.acao==='copia') navigator.clipboard?.writeText(sel.aba).then(()=>{ b.innerHTML=ICO.ok; b.title=t('Copiado'); setTimeout(()=>{ b.innerHTML=ICO.copia; b.title=t('Copiar caminho'); },1500); });
 });
 $('novidade').addEventListener('click',()=>{ const f=$('fonte'); $('novidade').hidden=true; if(sel.aba==='Terminal') f.scrollTo({top:f.scrollHeight,behavior:QUIETO.matches?'auto':'smooth'}); else vaiParaMudanca(false); });
 $('fonte').addEventListener('scroll',()=>{ const f=$('fonte'); if(f.dataset.lugar) rolagens.set(f.dataset.lugar,f.scrollTop); if(sel?.aba==='Terminal'&&f.scrollHeight-f.scrollTop-f.clientHeight<40) $('novidade').hidden=true; },{passive:true});
@@ -839,9 +853,9 @@ $('fonte').addEventListener('click',(e)=>{
 });
 $('fonte').addEventListener('submit',(e)=>{
   e.preventDefault(); const form=e.target, txt=form.querySelector('textarea').value.trim(); if(!txt) return;
-  const l=sel.linhas[sel.aba][+form.dataset.j], num=form.querySelector('b').textContent.replace(/.*linha /,'');
+  const l=sel.linhas[sel.aba][+form.dataset.j], num=form.dataset.no;
   document.activeElement?.blur(); comentando=null; // o foco pode estar no botão: sem tirar, o redesenho acha que você ainda escreve
-  envia(`No arquivo ${sel.aba}, linha ${num}:\n> ${l.txt.trim()}\n\n${txt}`);
+  envia(`${T`No arquivo ${sel.aba}, linha ${num}:`}\n> ${l.txt.trim()}\n\n${txt}`);
   desenhaCodigo();
 });
 $('fonte').addEventListener('keydown',(e)=>{ if(e.key==='Escape'&&e.target.closest('.coment')){ comentando=null; e.target.blur(); desenhaCodigo(); } if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&e.target.closest('.coment')) e.target.closest('form').requestSubmit(); });
@@ -851,10 +865,10 @@ const ICONE = {Leu:'<path d="M2 3h5v10H2zM9 3h5v10H9z"/>', Editou:'<path d="M3 1
 function item(m){
   if(m.t==='voce') return `<div class="voce${m.pendente?' pendente':''}">${esc(m.v)}</div>`;
   if(m.t==='texto') return `<div class="texto">${m.v}</div>`;
-  if(m.t==='passo') return `<div class="passo${m.agora?' agora':''}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">${ICONE[m.verbo]||ICONE.Rodou}</svg>${m.verbo}<span class="alvo">${esc(m.alvo)}</span></div>`;
-  if(m.t==='sub') return `<details class="subag" data-sub="${escA(subChave(m))}" data-ativo="${!!m.ativo}"${(subAberto.has(subChave(m))?subAberto.get(subChave(m)):m.ativo)?' open':''}><summary><svg class="seta" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 2l4 4-4 4"/></svg><span>Subagente <b>${esc(m.nome)}</b></span><span class="st">${m.ativo?'trabalhando':`${m.parado?'parado':'pronto'}, ${m.passos.filter(p=>p.t==='passo').length} passos`}</span><span class="tarefa">${esc(m.tarefa)}</span></summary><div class="passos">${m.passos.length?m.passos.map(item).join(''):'<span class="vazio">Começando…</span>'}</div></details>`;
-  if(m.t==='cartao') return `<div class="cartao"><b>${m.titulo}</b>${m.linhas.map(l=>`<div>${esc(l)}</div>`).join('')}</div>`;
-  if(m.t==='pede') return `<div class="pede"><span>${esc(m.v)}</span>${m.respondido?`<em style="font-style:normal;color:var(--ink-3)">${m.respondido}</em>`:`<div class="botoes"><button class="btn nao" data-r="nao">${m.nao||'Ainda não'}</button><button class="btn sim" data-r="sim">${m.sim||'Pode subir'}</button></div>`}</div>`;
+  if(m.t==='passo') return `<div class="passo${m.agora?' agora':''}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">${ICONE[m.verbo]||ICONE.Rodou}</svg>${verbo(m.verbo)}<span class="alvo">${esc(m.alvo)}</span></div>`;
+  if(m.t==='sub') return `<details class="subag" data-sub="${escA(subChave(m))}" data-ativo="${!!m.ativo}"${(subAberto.has(subChave(m))?subAberto.get(subChave(m)):m.ativo)?' open':''}><summary><svg class="seta" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 2l4 4-4 4"/></svg><span>${t('Subagente')} <b>${esc(m.nome)}</b></span><span class="st">${m.ativo?t('trabalhando'):T`${t(m.parado?'parado':'pronto')}, ${m.passos.filter(p=>p.t==='passo').length} passos`}</span><span class="tarefa">${esc(m.tarefa)}</span></summary><div class="passos">${m.passos.length?m.passos.map(item).join(''):`<span class="vazio">${t('Começando…')}</span>`}</div></details>`;
+  if(m.t==='cartao') return `<div class="cartao"><b>${t(m.titulo)}</b>${m.linhas.map(l=>`<div>${esc(t(l))}</div>`).join('')}</div>`;
+  if(m.t==='pede') return `<div class="pede"><span>${esc(srv(m.v))}</span>${m.respondido?`<em style="font-style:normal;color:var(--ink-3)">${m.respondido}</em>`:`<div class="botoes"><button class="btn nao" data-r="nao">${t(m.nao||'Ainda não')}</button><button class="btn sim" data-r="sim">${t(m.sim||'Pode subir')}</button></div>`}</div>`;
   return '';
 }
 // subagente: o que você abriu ou fechou fica assim; sem escolha sua, aberto enquanto trabalha
@@ -868,13 +882,13 @@ function desenhaFio(){
   f.querySelectorAll('.pede button[data-r]').forEach((b)=>b.onclick=()=>responde(sel,b.dataset.r,b));
   const subsFio=sel.fio.filter(m=>m.t==='sub'); f.querySelectorAll('details.subag').forEach((d,k)=>d.addEventListener('toggle',()=>{ const c=subChave(subsFio[k]); if(subAberto.has(c)||d.open!==!!subsFio[k].ativo) subAberto.set(c,d.open); }));
   if(noFim) f.scrollTop=f.scrollHeight;
-  $('rotulo').textContent=`Falar com ${sel.nome}`; $('msg').placeholder=`Mensagem para ${sel.nome}`;
+  $('rotulo').textContent=T`Falar com ${sel.nome}`; $('msg').placeholder=T`Mensagem para ${sel.nome}`;
 }
 function responde(a,r,b){
   if(REAL){ const p=[...a.fio].reverse().find(m=>m.t==='pede'); if(p){ b.closest('.botoes').querySelectorAll('button').forEach(x=>x.disabled=true); api('/api/permissao',{id:p.id,r}); } return; }
   const p=[...a.fio].reverse().find(m=>m.t==='pede'&&!m.respondido); if(!p)return;
-  p.respondido = r==='sim' ? 'Você aprovou.' : 'Você pediu para esperar.';
-  if(r==='sim'){ a.fio.push({t:'passo',verbo:'Rodou',alvo:'git commit && git push'}); a.fio.push({t:'texto',v:'Subido.'}); }
+  p.respondido = t(r==='sim' ? 'Você aprovou.' : 'Você pediu para esperar.');
+  if(r==='sim'){ a.fio.push({t:'passo',verbo:'Rodou',alvo:'git commit && git push'}); a.fio.push({t:'texto',v:t('Subido.')}); }
   a.estado='livre'; desenha();
 }
 function desenha(){ desenhaTorre(); desenhaCodigo(); desenhaFio(); }
@@ -916,26 +930,26 @@ async function subagente(a,d,atraso){
   await dorme(800); m.ativo=false; a.subs=a.subs.filter(x=>x!==sb); desenhaTorre(); if(a===sel)desenhaFio();
 }
 $('novo').addEventListener('click',()=>{
-  const n=AGENTES.length+1, a={id:'novo'+n, nome:'Agente '+n, pasta:'escolher pasta', estado:'livre', arquivos:{}, linhas:{}, fio:[{t:'texto',v:'Agente novo. Escolha a pasta e mande o primeiro pedido.'}], mais:0, menos:0};
+  const n=AGENTES.length+1, a={id:'novo'+n, nome:t('Agente')+' '+n, pasta:t('escolher pasta'), estado:'livre', arquivos:{}, linhas:{}, fio:[{t:'texto',v:t('Agente novo. Escolha a pasta e mande o primeiro pedido.')}], mais:0, menos:0};
   AGENTES.push(a); sel=a; desenha();
 });
 // manda um pedido ao agente aberto (da caixa de mensagem ou de um comentário na linha)
 function envia(v, devolve){
   prontoAte.delete(sel.id); avisos.delete(sel.id);
   if(REAL){
-    api('/api/mensagem',{id:sel.id,texto:v}).then((r)=>r.json()).then((d)=>{ atualiza(); if(!d.plugin) aviso('Ficou na fila: esta sessão ainda não respondeu ao Doorman. Se a mensagem não sair do cinza em 1 minuto, a sessão não tem o plugin de mensagens (veja "Mandar mensagens" no README).','Na fila'); }).catch(()=>{ devolve?.(); aviso('O servidor do Doorman não respondeu. Ele está aberto?'); });
+    api('/api/mensagem',{id:sel.id,texto:v}).then((r)=>r.json()).then((d)=>{ atualiza(); if(!d.plugin) aviso('Ficou na fila: esta sessão ainda não respondeu ao Doorman. Se a mensagem não sair do cinza em 1 minuto, o terminal não tem o plugin doorman (veja "Plugin" no README; vale para terminais abertos depois de instalar).','Na fila'); }).catch(()=>{ devolve?.(); aviso('O servidor do Doorman não respondeu. Ele está aberto?'); });
     return;
   }
   const a=sel; a.fio.push({t:'voce',v}); a.estado='trabalhando'; desenha();
-  roda(a,[{t:'passo',verbo:'Leu',alvo:a.pasta},{t:'texto',v:'Entendido, vou ajustar.'}]);
+  roda(a,[{t:'passo',verbo:'Leu',alvo:a.pasta},{t:'texto',v:t('Entendido, vou ajustar.')}]);
 }
 // ===== anexos: clipe, Ctrl+V de imagem copiada ou arrastar para o painel =====
 let anexos=[]; // {arquivo, url}
 const ANEXO_MAX=20*1024*1024;
-function anexa(lista){ for(const arq of lista){ if(arq.size>ANEXO_MAX){ aviso(`${arq.name||'O arquivo'} passa de 20 MB.`,'Anexo grande demais'); continue; }
+function anexa(lista){ for(const arq of lista){ if(arq.size>ANEXO_MAX){ aviso(T`${arq.name||t('O arquivo')} passa de 20 MB.`,'Anexo grande demais'); continue; }
   anexos.push({arquivo:arq, url:arq.type.startsWith('image/')?URL.createObjectURL(arq):''}); } mostraAnexos(); $('msg').focus(); }
 function mostraAnexos(){ const c=$('anexos'); c.hidden=!anexos.length;
-  c.innerHTML=anexos.map((x,k)=>`<span class="anexo">${x.url?`<img src="${x.url}" alt="">`:`<i class="ic">${esc((x.arquivo.name.split('.').pop()||'').slice(0,4).toUpperCase())}</i>`}<span title="${esc(x.arquivo.name)}">${esc(x.arquivo.name)}</span><button type="button" data-k="${k}" aria-label="Tirar ${esc(x.arquivo.name)}">×</button></span>`).join(''); }
+  c.innerHTML=anexos.map((x,k)=>`<span class="anexo">${x.url?`<img src="${x.url}" alt="">`:`<i class="ic">${esc((x.arquivo.name.split('.').pop()||'').slice(0,4).toUpperCase())}</i>`}<span title="${esc(x.arquivo.name)}">${esc(x.arquivo.name)}</span><button type="button" data-k="${k}" aria-label="${T`Tirar ${esc(x.arquivo.name)}`}">×</button></span>`).join(''); }
 $('anexos').addEventListener('click',(e)=>{ const b=e.target.closest('[data-k]'); if(!b) return; const [x]=anexos.splice(+b.dataset.k,1); if(x.url) URL.revokeObjectURL(x.url); mostraAnexos(); });
 $('clipe').addEventListener('click',()=>$('arquivo').click());
 $('arquivo').addEventListener('change',(e)=>{ anexa([...e.target.files]); e.target.value=''; });
@@ -947,7 +961,7 @@ painel.addEventListener('dragleave',(e)=>{ if(!painel.contains(e.relatedTarget))
 painel.addEventListener('drop',(e)=>{ if(!e.dataTransfer.files.length) return; e.preventDefault(); painel.classList.remove('soltando'); anexa([...e.dataTransfer.files]); });
 const base64=(arq)=>new Promise((ok,erro)=>{ const r=new FileReader(); r.onload=()=>ok(String(r.result).split(',')[1]); r.onerror=erro; r.readAsDataURL(arq); });
 // ===== comandos "/": digite / na caixa e escolha um comando do Claude Code ou uma skill =====
-const NATIVOS=[['compact','Resume a conversa para liberar contexto'],['context','Mostra o uso do contexto'],['clear','Começa uma conversa nova'],['model','Troca o modelo'],['memory','Abre os arquivos de memória'],['init','Cria o CLAUDE.md do projeto'],['review','Revisa um pull request'],['status','Versão, modelo e conta'],['agents','Gerencia os subagentes'],['mcp','Gerencia os servidores MCP'],['help','Ajuda do Claude Code']].map(([nome,desc])=>({nome,desc,origem:'só no terminal',nativo:true}));
+const NATIVOS=[['compact','Resume a conversa para liberar contexto'],['context','Mostra o uso do contexto'],['clear','Começa uma conversa nova'],['model','Troca o modelo'],['memory','Abre os arquivos de memória'],['init','Cria o CLAUDE.md do projeto'],['review','Revisa um pull request'],['status','Versão, modelo e conta'],['agents','Gerencia os subagentes'],['mcp','Gerencia os servidores MCP'],['help','Ajuda do Claude Code']].map(([nome,desc])=>({nome,desc:t(desc),origem:t('só no terminal'),nativo:true}));
 const DEMO_CMD=[{nome:'revisar',desc:'Revisa o diff antes do commit',origem:'sua'},{nome:'deploy',desc:'Sobe para produção',origem:'projeto'},{nome:'relatorio',desc:'Gera o relatório da semana',origem:'sua'}];
 const comandos=new Map(); // pasta -> lista
 let paleta={itens:[],i:0};
@@ -958,8 +972,8 @@ async function abrePaleta(){ const m=/^\/(\S*)$/.exec($('msg').value); const p=$
   const q=m[1].toLowerCase(), todos=await listaComandos(); if(!/^\/(\S*)$/.test($('msg').value)) return;
   const achou=todos.filter(c=>c.nome.toLowerCase().includes(q)).sort((a,b)=>(b.nome.toLowerCase().startsWith(q))-(a.nome.toLowerCase().startsWith(q))).slice(0,60);
   paleta={itens:achou,i:0}; p.hidden=false;
-  p.innerHTML=(achou.length?achou.map((c,k)=>`<button type="button" class="cmd" role="option" data-k="${k}" aria-selected="${k===0}"><b>/${esc(c.nome)}</b><span class="desc">${esc(c.desc||'')}</span><span class="org">${esc(c.origem)}</span></button>`).join(''):'<p class="vazio-cmd">Nenhum comando com esse nome.</p>')
-    +'<p class="nota-cmd">Tab ou Enter completa. Skills rodam daqui. Os marcados "só no terminal" são do próprio Claude Code: ao enviar, eu copio para você colar no terminal.</p>'; }
+  p.innerHTML=(achou.length?achou.map((c,k)=>`<button type="button" class="cmd" role="option" data-k="${k}" aria-selected="${k===0}"><b>/${esc(c.nome)}</b><span class="desc">${esc(t(c.desc||''))}</span><span class="org">${esc(t(c.origem))}</span></button>`).join(''):`<p class="vazio-cmd">${t('Nenhum comando com esse nome.')}</p>`)
+    +`<p class="nota-cmd">${t('Tab ou Enter completa. Skills rodam daqui. Os marcados "só no terminal" são do próprio Claude Code: ao enviar, eu copio para você colar no terminal.')}</p>`; }
 function marcaPaleta(i){ const bs=$('paleta').querySelectorAll('.cmd'); if(!bs.length) return; paleta.i=(i+bs.length)%bs.length; bs.forEach((b,k)=>b.setAttribute('aria-selected',k===paleta.i)); bs[paleta.i].scrollIntoView({block:'nearest'}); }
 function completa(k){ const c=paleta.itens[k]; if(!c) return; $('msg').value='/'+c.nome+' '; $('paleta').hidden=true; ajustaCaixa(); $('msg').focus(); }
 $('paleta').addEventListener('pointerdown',(e)=>e.preventDefault()); // não tira o foco da caixa
@@ -979,19 +993,19 @@ $('msg').addEventListener('keydown',(e)=>{ const m=$('msg');
   if(e.key==='ArrowUp'&&!m.value){ const h=historico.get(sel?.id); if(h?.length){ e.preventDefault(); m.value=h.at(-1); ajustaCaixa(); m.setSelectionRange(m.value.length,m.value.length); } } });
 $('form').addEventListener('submit',async (e)=>{
   e.preventDefault(); const v=$('msg').value.trim(), lista=anexos; if(!v&&!lista.length)return;
-  let texto=v||'Veja os anexos.';
+  let texto=v||t('Veja os anexos.');
   // "/algo": comando do Claude Code não roda por mensagem (o Claude Code descarta); skill vira pedido em texto, que o agente sempre executa
   const cmd=/^\/([\w:.-]+)(?:\s+([\s\S]*))?$/.exec(v), conhecidos=comandos.get(sel.pasta)||NATIVOS, achado=cmd&&conhecidos.find(c=>c.nome===cmd[1]);
-  if(achado?.nativo){ navigator.clipboard?.writeText(v).catch(()=>{}); aviso(`O /${cmd[1]} é um comando do próprio Claude Code e só funciona digitado no terminal. Copiei para você: abra o terminal de ${sel.nome} e cole com Ctrl+V.`,'Só no terminal'); return; }
-  if(achado) texto=`Use a skill ${cmd[1]}${cmd[2]?.trim()?` com: ${cmd[2].trim()}`:'.'}`;
+  if(achado?.nativo){ navigator.clipboard?.writeText(v).catch(()=>{}); aviso(T`O /${cmd[1]} é um comando do próprio Claude Code e só funciona digitado no terminal. Copiei para você: abra o terminal de ${sel.nome} e cole com Ctrl+V.`,'Só no terminal'); return; }
+  if(achado) texto=T`Use a skill ${cmd[1]}${cmd[2]?.trim()?T` com: ${cmd[2].trim()}`:'.'}`;
   if(lista.length){
     if(REAL){ // grava cada anexo no servidor e manda os caminhos junto do pedido; o agente abre com a ferramenta Read
       $('enviar').disabled=true;
       try{ const caminhos=[]; for(const x of lista){ const r=await api('/api/anexo',{nome:x.arquivo.name,dados:await base64(x.arquivo)}); if(!r.ok) throw 0; caminhos.push((await r.json()).caminho); }
-        texto+=`\n\nAnexos (abra com a ferramenta Read):\n${caminhos.map(c=>'- '+c).join('\n')}`; }
+        texto+=`\n\n${t('Anexos (abra com a ferramenta Read):')}\n${caminhos.map(c=>'- '+c).join('\n')}`; }
       catch{ $('enviar').disabled=false; aviso('Não deu para mandar os anexos. O servidor do Doorman está aberto?'); return; }
       $('enviar').disabled=false;
-    } else texto+=`\n\nAnexos: ${lista.map(x=>x.arquivo.name).join(', ')}`;
+    } else texto+=`\n\n${t('Anexos:')} ${lista.map(x=>x.arquivo.name).join(', ')}`;
   }
   if(v){ const h=historico.get(sel.id)||historico.set(sel.id,[]).get(sel.id); h.push(v); }
   lista.forEach(x=>x.url&&URL.revokeObjectURL(x.url)); anexos=[]; mostraAnexos(); $('msg').value=''; ajustaCaixa();
@@ -1021,7 +1035,7 @@ async function atualiza(){
     AGENTES.push(n); }
   const novos=AGENTES.map(a=>a.id).join('|');
   sel=AGENTES.find(a=>a.id===sel?.id) || AGENTES[0];
-  if(!sel){ ids=''; desenhaTorre(); $('resumo').textContent='Nenhum terminal do Claude Code aberto'; $('nome').textContent='Nenhum terminal aberto'; $('sub').textContent='Abra um terminal do Claude Code e ele aparece na lista.'; plano(d.uso); return; }
+  if(!sel){ ids=''; desenhaTorre(); $('resumo').textContent=t('Nenhum terminal do Claude Code aberto'); $('nome').textContent=t('Nenhum terminal aberto'); $('sub').textContent=t('Abra um terminal do Claude Code e ele aparece na lista.'); plano(d.uso); return; }
   ids=novos;
   PLACAR=d.placar||null; desenha(); plano(d.uso);
 }
@@ -1031,32 +1045,32 @@ function placarDemo(){ let pedidos=0, comandos=0, arquivos=0; AGENTES.forEach(a=
 function mostraPlacar(p){
   const o=$('placar'); if(!p){ o.hidden=true; return; }
   const item=(v,um,varios)=>`<span><b>${v}</b>${v===1?um:varios}</span>`;
-  const html=`<span class="hoje">Hoje</span>${item(p.pedidos,'pedido','pedidos')}${item(p.comandos,'comando','comandos')}${item(p.arquivos,'arquivo editado','arquivos editados')}`;
+  const html=`<span class="hoje">${t('Hoje')}</span>${item(p.pedidos,t('pedido'),t('pedidos'))}${item(p.comandos,t('comando'),t('comandos'))}${item(p.arquivos,t('arquivo editado'),t('arquivos editados'))}`;
   if(o.dataset.html!==html){ const subiu=o.dataset.html!==undefined; o.dataset.html=html; o.innerHTML=html; if(subiu&&!QUIETO.matches){ o.classList.remove('pulou'); void o.offsetWidth; o.classList.add('pulou'); } }
-  o.title=p.demo?'Contagem de exemplo':'Pedidos que você mandou, comandos rodados e arquivos editados hoje, em todos os terminais';
+  o.title=t(p.demo?'Contagem de exemplo':'Pedidos que você mandou, comandos rodados e arquivos editados hoje, em todos os terminais');
   o.hidden=false;
 }
 // ===== uso do plano no topo (5 horas e semana) =====
 function plano(u){
   const o=$('plano'); if(!u||!u.cinco){ o.hidden=true; return; }
   const lin=(rot,x)=>x?`<span>${rot}<span class="barra ${x.pct>=95?'estouro':x.pct>=80?'alto':''}"><i style="transform:scaleX(${Math.min(100,x.pct)/100})"></i></span><b>${x.pct}%</b></span>`:'';
-  o.innerHTML=lin('5 horas',u.cinco)+lin('Semana',u.semana);
-  o.title=`Janela de 5 horas renova às ${new Date(u.cinco.volta).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}${u.demo?' (exemplo)':''}`;
+  o.innerHTML=lin(t('5 horas'),u.cinco)+lin(t('Semana'),u.semana);
+  o.title=T`Janela de 5 horas renova às ${new Date(u.cinco.volta).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'})}${u.demo?t(' (exemplo)'):''}`;
   o.hidden=false;
 }
 // ===== cache e gasto: cada resposta renova o cache da conversa; frio, a próxima mensagem relê tudo sem desconto =====
 const PESO={entrada:1,gravou5:1.25,gravou1h:2,leu:.1,saida:5}; // preços relativos da API, entrada = 1
 const custo=(g)=>g?Object.keys(PESO).reduce((t,k)=>t+(g[k]||0)*PESO[k],0):0;
 function cacheInfo(a){ const c=a?.cache; if(!c) return null; const resta=c.ate-Date.now();
-  if(resta<=0) return {nivel:'frio',txt:'Cache frio'};
+  if(resta<=0) return {nivel:'frio',txt:t('Cache frio')};
   const m=Math.floor(resta/6e4), s=Math.floor(resta/1e3)%60;
   return {nivel:resta<12e4?'fim':'',txt:`Cache ${m>=2?`${m} min`:`${m}:${String(s).padStart(2,'0')}`}`}; }
-function textoCache(a,c){ const tam=a.contexto?`${mil(a.contexto.usado)} tokens`:'a conversa toda';
-  return c.nivel==='frio'?`O cache desta conversa expirou. A próxima mensagem relê ${tam} sem desconto (lido do cache sai a um décimo do preço), então junte o que puder num pedido só.`
-    :`Enquanto o cache vale, cada mensagem relê ${tam} com desconto. Cada resposta renova o prazo de ${a.cache.ttl>=36e5?'1 hora':'5 minutos'}.`; }
+function textoCache(a,c){ const tam=a.contexto?`${mil(a.contexto.usado)} tokens`:t('a conversa toda');
+  return c.nivel==='frio'?T`O cache desta conversa expirou. A próxima mensagem relê ${tam} sem desconto (lido do cache sai a um décimo do preço), então junte o que puder num pedido só.`
+    :T`Enquanto o cache vale, cada mensagem relê ${tam} com desconto. Cada resposta renova o prazo de ${t(a.cache.ttl>=36e5?'1 hora':'5 minutos')}.`; }
 // cache frio + conversa grande: compactar agora sai mais barato, a releitura cheia vai acontecer de qualquer jeito
 function desenhaFrio(c){ const x=sel&&ctxInfo(sel), on=c?.nivel==='frio'&&x&&x.pct>=40, el=$('frio'); el.hidden=!on;
-  if(on) el.innerHTML=`Cache frio com a conversa em ${x.pct}%: mande <b>/compact</b> antes do próximo pedido e cada mensagem depois sai bem mais barata.`; }
+  if(on) el.innerHTML=T`Cache frio com a conversa em ${x.pct}%: mande <b>/compact</b> antes do próximo pedido e cada mensagem depois sai bem mais barata.`; }
 function desenhaCache(){ const el=$('cache'), c=cacheInfo(sel); desenhaFrio(c); el.hidden=!c; if(!c) return; el.dataset.nivel=c.nivel; el.textContent=c.txt; el.title=textoCache(sel,c); }
 setInterval(desenhaCache,1000);
 
@@ -1066,22 +1080,22 @@ const EVENTOS={PreToolUse:'Antes de cada ferramenta',PostToolUse:'Depois de cada
 const raioxDemo=(a)=>({instrucoes:[{caminho:'~/.claude/CLAUDE.md',tokens:1240,de:'sua pasta'},{caminho:a.pasta+'/CLAUDE.md',tokens:2310,de:'pasta do projeto'},{caminho:'docs/arquitetura.md',tokens:5120,de:'CLAUDE.md'}],memoria:{tokens:1800,arquivos:12},skills:{total:58,tokens:3900,porOrigem:{sua:14,'plugin vercel':38,projeto:6}},mcps:[{nome:'github',origem:'sua'},{nome:'postgres',origem:'deste projeto'}],hooks:[{evento:'PostToolUse',quando:'Edit|Write',origem:'projeto',comando:'npx prettier --write "$FILE"'},{evento:'Stop',quando:'',origem:'sua',comando:'notify-send "Claude terminou"'}],contexto:a.contexto,modelo:'claude-opus-5-5'});
 function htmlRaiox(a,r){
   const nomeArq=(p)=>esc(p.split(/[\\/]/).pop()), soma=r.instrucoes.reduce((t,f)=>t+f.tokens,0), ins=soma+r.memoria.tokens, sk=r.skills.tokens, c=r.contexto||a.contexto;
-  let h=`<header><div><h2 id="rx-titulo">Raio-X de ${esc(a.nome)}</h2><p>${r.modelo?esc(r.modelo)+', ':''}pasta ${esc(a.pasta)}</p></div><form method="dialog"><button class="ico-btn" aria-label="Fechar"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></form></header>`;
+  let h=`<header><div><h2 id="rx-titulo">${T`Raio-X de ${esc(a.nome)}`}</h2><p>${r.modelo?esc(r.modelo)+', ':''}${T`pasta ${esc(a.pasta)}`}</p></div><form method="dialog"><button class="ico-btn" aria-label="${t('Fechar')}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></form></header>`;
   if(c){ const resto=Math.max(0,c.usado-ins-sk), pc=(n)=>`${(n/c.janela*100).toFixed(2)}%`;
-    h+=`<section><div class="t"><h3>Contexto</h3><span>${mil(c.usado)} de ${mil(c.janela)} tokens</span></div>
-      <div class="pilha" role="img" aria-label="Contexto: instruções ${mil(ins)}, skills ${mil(sk)}, resto ${mil(resto)}, livre ${mil(Math.max(0,c.janela-c.usado))}"><i class="p-ins" style="width:${pc(ins)}"></i><i class="p-sk" style="width:${pc(sk)}"></i><i class="p-rs" style="width:${pc(resto)}"></i></div>
-      <p class="leg"><span class="p-ins">Instruções e memória <b>${mil(ins)}</b></span><span class="p-sk">Lista de skills <b>${mil(sk)}</b></span><span class="p-rs">Sistema, ferramentas e conversa <b>${mil(resto)}</b></span><span class="p-livre">Livre <b>${mil(Math.max(0,c.janela-c.usado))}</b></span></p>
-      <p class="nota">Estimativa: instruções e skills contadas pelo tamanho dos arquivos, cerca de 4 caracteres por token. O detalhe exato sai no /context do terminal.</p></section>`; }
+    h+=`<section><div class="t"><h3>${t('Contexto')}</h3><span>${T`${mil(c.usado)} de ${mil(c.janela)} tokens`}</span></div>
+      <div class="pilha" role="img" aria-label="${T`Contexto: instruções ${mil(ins)}, skills ${mil(sk)}, resto ${mil(resto)}, livre ${mil(Math.max(0,c.janela-c.usado))}`}"><i class="p-ins" style="width:${pc(ins)}"></i><i class="p-sk" style="width:${pc(sk)}"></i><i class="p-rs" style="width:${pc(resto)}"></i></div>
+      <p class="leg"><span class="p-ins">${t('Instruções e memória')} <b>${mil(ins)}</b></span><span class="p-sk">${t('Lista de skills')} <b>${mil(sk)}</b></span><span class="p-rs">${t('Sistema, ferramentas e conversa')} <b>${mil(resto)}</b></span><span class="p-livre">${PT?'Livre':'Free'} <b>${mil(Math.max(0,c.janela-c.usado))}</b></span></p>
+      <p class="nota">${t('Estimativa: instruções e skills contadas pelo tamanho dos arquivos, cerca de 4 caracteres por token. O detalhe exato sai no /context do terminal.')}</p></section>`; }
   const g=a.gasto, ci=cacheInfo(a), time=AGENTES.map(x=>({x,v:custo(x.gasto)})).filter(o=>o.v).sort((p,q)=>q.v-p.v), max=time[0]?.v||1, tot=time.reduce((t,o)=>t+o.v,0);
-  h+=`<section><div class="t"><h3>Gasto de hoje</h3>${ci?`<span>${esc(ci.txt)}</span>`:''}</div>`+(g?`<div class="tipos"><span>Lido do cache<b>${mil(g.leu)}</b></span><span>Gravado no cache<b>${mil(g.gravou5+g.gravou1h)}</b></span><span>Entrada nova<b>${mil(g.entrada)}</b></span><span>Resposta<b>${mil(g.saida)}</b></span><span>Chamadas<b>${g.chamadas}</b></span></div>`:'<p class="nota">Nenhuma chamada ao modelo hoje.</p>')
+  h+=`<section><div class="t"><h3>${t('Gasto de hoje')}</h3>${ci?`<span>${esc(ci.txt)}</span>`:''}</div>`+(g?`<div class="tipos"><span>${t('Lido do cache')}<b>${mil(g.leu)}</b></span><span>${t('Gravado no cache')}<b>${mil(g.gravou5+g.gravou1h)}</b></span><span>${t('Entrada nova')}<b>${mil(g.entrada)}</b></span><span>${PT?'Resposta':'Output'}<b>${mil(g.saida)}</b></span><span>${t('Chamadas')}<b>${g.chamadas}</b></span></div>`:`<p class="nota">${t('Nenhuma chamada ao modelo hoje.')}</p>`)
     +(ci?`<p class="nota">${esc(textoCache(a,ci))}</p>`:'')
-    +(time.length>1?`<h4>Peso de cada agente no gasto do time hoje</h4><div class="ranking">${time.map(o=>`<span${o.x===a?' class="eu"':''}><b>${esc(o.x.nome)}</b><span class="tr"><i style="transform:scaleX(${o.v/max})"></i></span><span class="pc">${Math.round(o.v/tot*100)}%</span></span>`).join('')}</div><p class="nota">Pesos pelos preços da API: a resposta vale 5 vezes a entrada, gravar no cache 1,25 a 2 vezes e ler do cache um décimo. Subagentes não entram na conta.</p>`:'')+'</section>';
+    +(time.length>1?`<h4>${t('Peso de cada agente no gasto do time hoje')}</h4><div class="ranking">${time.map(o=>`<span${o.x===a?' class="eu"':''}><b>${esc(o.x.nome)}</b><span class="tr"><i style="transform:scaleX(${o.v/max})"></i></span><span class="pc">${Math.round(o.v/tot*100)}%</span></span>`).join('')}</div><p class="nota">${t('Pesos pelos preços da API: a resposta vale 5 vezes a entrada, gravar no cache 1,25 a 2 vezes e ler do cache um décimo. Subagentes não entram na conta.')}</p>`:'')+'</section>';
   const maxF=Math.max(1,...r.instrucoes.map(f=>f.tokens));
-  h+=`<section><div class="t"><h3>Instruções carregadas</h3><span>${r.instrucoes.length} ${r.instrucoes.length===1?'arquivo':'arquivos'}, ${mil(soma)} tokens</span></div>`+(r.instrucoes.length?`<ul class="arqs">${[...r.instrucoes].sort((p,q)=>q.tokens-p.tokens).map(f=>`<li title="${escA(f.caminho)}"><b>${nomeArq(f.caminho)}</b><span>${/pasta/.test(f.de)?esc(f.de):'importado por '+esc(f.de)}</span><span class="tr"><i style="transform:scaleX(${f.tokens/maxF})"></i></span><span class="n">${mil(f.tokens)}</span></li>`).join('')}</ul>`:'<p class="nota">Nenhum CLAUDE.md nesta pasta, nas de cima ou na sua pasta do Claude.</p>')
-    +(r.memoria.arquivos?`<p class="nota">Memória automática: ${r.memoria.arquivos} arquivos, índice de ${mil(r.memoria.tokens)} tokens carregado em toda conversa.</p>`:'')+'</section>';
-  h+=`<section><div class="t"><h3>Skills e comandos</h3><span>${r.skills.total}, cerca de ${mil(sk)} tokens só na lista</span></div><p class="chips">${Object.entries(r.skills.porOrigem).map(([o,n])=>`<span>${esc(o)}: <b>${n}</b></span>`).join('')}</p></section>`;
-  h+=`<section><div class="t"><h3>Servidores MCP</h3><span>${r.mcps.length}</span></div>`+(r.mcps.length?`<p class="chips">${r.mcps.map(m=>`<span title="${escA(m.origem)}">${esc(m.nome)}</span>`).join('')}</p>`:'<p class="nota">Nenhum servidor MCP configurado nesta máquina.</p>')+'<p class="nota">Conectores do claude.ai não aparecem aqui.</p></section>';
-  h+=`<section><div class="t"><h3>Hooks</h3><span>${r.hooks.length}, rodam sozinhos em momentos da conversa</span></div>`+(r.hooks.length?`<ul class="ganchos">${r.hooks.map(k=>`<li><span><b>${esc(EVENTOS[k.evento]||k.evento)}</b>${k.quando?`, quando ${esc(k.quando)}`:''}, ${esc(k.origem)}</span><code>${esc(k.comando)}</code></li>`).join('')}</ul>`:'<p class="nota">Nenhum hook configurado.</p>')+'</section>';
+  h+=`<section><div class="t"><h3>${t('Instruções carregadas')}</h3><span>${r.instrucoes.length} ${t(r.instrucoes.length===1?'arquivo':'arquivos')}, ${mil(soma)} tokens</span></div>`+(r.instrucoes.length?`<ul class="arqs">${[...r.instrucoes].sort((p,q)=>q.tokens-p.tokens).map(f=>`<li title="${escA(f.caminho)}"><b>${nomeArq(f.caminho)}</b><span>${/pasta/.test(f.de)?esc(t(f.de)):t('importado por')+' '+esc(f.de)}</span><span class="tr"><i style="transform:scaleX(${f.tokens/maxF})"></i></span><span class="n">${mil(f.tokens)}</span></li>`).join('')}</ul>`:`<p class="nota">${t('Nenhum CLAUDE.md nesta pasta, nas de cima ou na sua pasta do Claude.')}</p>`)
+    +(r.memoria.arquivos?`<p class="nota">${T`Memória automática: ${r.memoria.arquivos} arquivos, índice de ${mil(r.memoria.tokens)} tokens carregado em toda conversa.`}</p>`:'')+'</section>';
+  h+=`<section><div class="t"><h3>${t('Skills e comandos')}</h3><span>${T`${r.skills.total}, cerca de ${mil(sk)} tokens só na lista`}</span></div><p class="chips">${Object.entries(r.skills.porOrigem).map(([o,n])=>`<span>${esc(t(o))}: <b>${n}</b></span>`).join('')}</p></section>`;
+  h+=`<section><div class="t"><h3>${t('Servidores MCP')}</h3><span>${r.mcps.length}</span></div>`+(r.mcps.length?`<p class="chips">${r.mcps.map(m=>`<span title="${escA(t(m.origem))}">${esc(m.nome)}</span>`).join('')}</p>`:`<p class="nota">${t('Nenhum servidor MCP configurado nesta máquina.')}</p>`)+`<p class="nota">${t('Conectores do claude.ai não aparecem aqui.')}</p></section>`;
+  h+=`<section><div class="t"><h3>Hooks</h3><span>${T`${r.hooks.length}, rodam sozinhos em momentos da conversa`}</span></div>`+(r.hooks.length?`<ul class="ganchos">${r.hooks.map(k=>`<li><span><b>${esc(t(EVENTOS[k.evento]||k.evento))}</b>${k.quando?T`, quando ${esc(k.quando)}`:''}, ${esc(t(k.origem))}</span><code>${esc(k.comando)}</code></li>`).join('')}</ul>`:`<p class="nota">${t('Nenhum hook configurado.')}</p>`)+'</section>';
   return h;
 }
 async function abreRaiox(){ const a=sel, dlg=$('raiox'); if(!a||dlg.open) return; let r=null;
@@ -1092,11 +1106,11 @@ $('rx-btn').onclick=abreRaiox;
 
 // ===== modo TV: o time em tela cheia, quem precisa de você primeiro =====
 const ORDEM_TV={esperando:0,pronto:1,trabalhando:2,livre:3};
-function fazDe(a,v){ return v==='trabalhando'?agora(a)||'Pensando':v==='esperando'?'Precisa da sua resposta':v==='pronto'?'Terminou, confira a resposta':a.ultimo?`Parado ${ha(Date.now()-a.ultimo)}`:'Sem atividade ainda'; }
+function fazDe(a,v){ return v==='trabalhando'?agora(a)||t('Pensando'):v==='esperando'?t('Precisa da sua resposta'):v==='pronto'?t('Terminou, confira a resposta'):a.ultimo?T`Parado ${ha(Date.now()-a.ultimo)}`:t('Sem atividade ainda'); }
 // as últimas mensagens da conversa (suas e do agente), para acompanhar de longe
 function msgsTV(a){ const ms=(a.ultimas||(a.fio||[]).filter(m=>m.t==='voce'||m.t==='texto')).slice(-14); // o cartão mostra as que couberem, as mais novas embaixo
-  if(!ms.length) return '<ul class="tv-msgs"><li class="vazio">Nenhuma mensagem ainda</li></ul>';
-  return `<ul class="tv-msgs">${ms.map(m=>`<li${m.t==='voce'?' class="eu"':''}><span>${m.t==='voce'?'Você':'Agente'}</span><span>${esc((m.t==='voce'?m.v:puro(m.v)).replace(/\s+/g,' ').trim().slice(0,240))}</span></li>`).join('')}</ul>`; }
+  if(!ms.length) return `<ul class="tv-msgs"><li class="vazio">${t('Nenhuma mensagem ainda')}</li></ul>`;
+  return `<ul class="tv-msgs">${ms.map(m=>`<li${m.t==='voce'?' class="eu"':''}><span>${t(m.t==='voce'?'Você':'Agente')}</span><span>${esc((m.t==='voce'?m.v:puro(m.v)).replace(/\s+/g,' ').trim().slice(0,240))}</span></li>`).join('')}</ul>`; }
 // arrumação livre do modo TV: cada cartão tem lugar e tamanho em fração da área (vale em qualquer tela), guardados por nome
 const TV_KEY='doorman.tv', TV_GAP=20, TV_MIN={w:240,h:160}, TV_IMA=10;
 const tvLe=()=>{ try{ const o=JSON.parse(localStorage.getItem(TV_KEY)||'{}'); return {pos:o.pos||{},z:o.z||[]}; }catch{ return {pos:{},z:[]}; } };
@@ -1111,8 +1125,8 @@ function desenhaTV(forca){ const dlg=$('tv'), n=(e)=>AGENTES.filter(a=>a.vista==
   const st=(a)=>ORDEM_TV[a.vista||a.estado], ags=[...AGENTES].sort((p,q)=>st(p)-st(q));
   const area=dlg.querySelector('.tv-grade'), W=area?.clientWidth||innerWidth-88, H=area?.clientHeight||innerHeight-170, pad=tvPadrao(ags.map(a=>a.nome),W,H);
   const cards=ags.map(a=>{ const v=a.vista||a.estado, c=ctxInfo(a), p=tvArr.pos[a.nome]||pad[a.nome], z=tvArr.z.indexOf(a.nome)+1;
-    return `<div class="tv-card" data-estado="${v}" data-nome="${escA(a.nome)}" ${tvEditando?`tabindex="0" aria-label="${escA(a.nome)}: arraste ou use as setas para mover; Shift e setas mudam o tamanho"`:''} style="--c:${marca(a.nome).cor};left:${(p.x*100).toFixed(3)}%;top:${(p.y*100).toFixed(3)}%;width:${(p.w*100).toFixed(3)}%;height:${(p.h*100).toFixed(3)}%;z-index:${z}">${avatar(a.nome)}<b><span>${esc(a.nome)}</span><span class="pilula">${v==='esperando'?'Esperando':SELO_TXT[v]}</span></b><span class="faz">${esc(fazDe(a,v))}</span>${msgsTV(a)}<div class="base">${pulso(a.atividade)||'<span></span>'}<span class="pc">${c?`contexto ${c.pct}%`:''}</span></div>${['n','s','e','w','nw','ne','sw'].map(d=>`<span class="tv-borda" data-d="${d}" aria-hidden="true"></span>`).join('')}<span class="tv-borda" data-d="se" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M10.5 4.5l-6 6M10.5 8.5l-2 2"/></svg></span></div>`; }).join('');
-  const html=`<div class="tv-topo"><div><h2>${w?`${w} ${w>1?'agentes esperando':'agente esperando'} você`:'Time'}</h2><p>${n('trabalhando')} trabalhando, ${n('pronto')} prontos, ${n('livre')} livres</p></div><div class="tv-trava">${tvEditando?'<p>Arraste para mover, puxe as bordas para o tamanho</p><button class="btn" id="tv-restaura">Restaurar</button>':''}<button class="btn" id="tv-trava" aria-pressed="${tvEditando}">${tvEditando?'Bloquear':'Desbloquear para arrumar'}</button></div><span class="tv-hora" id="tv-hora"></span><form method="dialog"><button class="ico-btn" aria-label="Sair do modo TV" title="Sair (Esc)"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></form></div><div class="tv-grade">${cards}<i class="tv-guia x"></i><i class="tv-guia y"></i></div>`;
+    return `<div class="tv-card" data-estado="${v}" data-nome="${escA(a.nome)}" ${tvEditando?`tabindex="0" aria-label="${escA(a.nome)}: ${t('arraste ou use as setas para mover; Shift e setas mudam o tamanho')}"`:''} style="--c:${marca(a.nome).cor};left:${(p.x*100).toFixed(3)}%;top:${(p.y*100).toFixed(3)}%;width:${(p.w*100).toFixed(3)}%;height:${(p.h*100).toFixed(3)}%;z-index:${z}">${avatar(a.nome)}<b><span>${esc(a.nome)}</span><span class="pilula">${v==='esperando'?t('Esperando'):SELO_TXT[v]}</span></b><span class="faz">${esc(fazDe(a,v))}</span>${msgsTV(a)}<div class="base">${pulso(a.atividade)||'<span></span>'}<span class="pc">${c?T`contexto ${c.pct}%`:''}</span></div>${['n','s','e','w','nw','ne','sw'].map(d=>`<span class="tv-borda" data-d="${d}" aria-hidden="true"></span>`).join('')}<span class="tv-borda" data-d="se" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M10.5 4.5l-6 6M10.5 8.5l-2 2"/></svg></span></div>`; }).join('');
+  const html=`<div class="tv-topo"><div><h2>${w?T`${w} ${t(w>1?'agentes esperando':'agente esperando')} você`:t('Time')}</h2><p>${T`${n('trabalhando')} trabalhando, ${n('pronto')} prontos, ${n('livre')} livres`}</p></div><div class="tv-trava">${tvEditando?`<p>${t('Arraste para mover, puxe as bordas para o tamanho')}</p><button class="btn" id="tv-restaura">${t('Restaurar')}</button>`:''}<button class="btn" id="tv-trava" aria-pressed="${tvEditando}">${t(tvEditando?'Bloquear':'Desbloquear para arrumar')}</button></div><span class="tv-hora" id="tv-hora"></span><form method="dialog"><button class="ico-btn" aria-label="${t('Sair do modo TV')}" title="${t('Sair (Esc)')}"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></form></div><div class="tv-grade">${cards}<i class="tv-guia x"></i><i class="tv-guia y"></i></div>`;
   dlg.classList.toggle('editando',tvEditando);
   if(dlg.dataset.html!==html){ const foco=document.activeElement?.closest?.('.tv-card')?.dataset.nome; dlg.dataset.html=html; dlg.innerHTML=html; if(foco) dlg.querySelector(`.tv-card[data-nome="${CSS.escape(foco)}"]`)?.focus(); }
   if(!area) requestAnimationFrame(()=>{ dlg.dataset.html=''; desenhaTV(true); }); // primeira vez: agora a área tem tamanho de verdade
@@ -1153,10 +1167,10 @@ $('tv').addEventListener('keydown',(e)=>{ const card=e.target.closest?.('.tv-car
   else { r.l=Math.max(0,Math.min(r.W-r.w,r.l+dx)); r.t=Math.max(0,Math.min(r.H-r.h,r.t+dy)); }
   guardaTV(r); frenteTV(r.nome); salvaTV(); desenhaTV(true); });
 addEventListener('resize',()=>{ if($('tv').open){ $('tv').dataset.html=''; desenhaTV(true); } });
-function relogioTV(){ const h=$('tv-hora'); if(h) h.textContent=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }
+function relogioTV(){ const h=$('tv-hora'); if(h) h.textContent=new Date().toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'}); }
 setInterval(()=>{ if($('tv').open) relogioTV(); },1000);
 // tema claro ou escuro: a escolha fica salva; sem escolha, segue o sistema
-function rotuloTema(){ const e=document.documentElement.dataset.theme==='escuro', b=$('tema-btn'); b.setAttribute('aria-label',e?'Mudar para o tema claro':'Mudar para o tema escuro'); b.title=e?'Tema claro':'Tema escuro'; }
+function rotuloTema(){ const e=document.documentElement.dataset.theme==='escuro', b=$('tema-btn'); b.setAttribute('aria-label',t(e?'Mudar para o tema claro':'Mudar para o tema escuro')); b.title=t(e?'Tema claro':'Tema escuro'); }
 $('tema-btn').onclick=()=>{ const novo=document.documentElement.dataset.theme==='escuro'?'claro':'escuro'; document.documentElement.dataset.theme=novo; try{ localStorage.setItem('doorman.tema',novo); }catch{} rotuloTema(); };
 rotuloTema();
 $('tv-btn').onclick=()=>{ const dlg=$('tv'); dlg.dataset.html=''; tvEditando=false; desenhaTV(true); dlg.showModal(); dlg.requestFullscreen?.().catch(()=>{}); };
@@ -1176,32 +1190,32 @@ async function abreRetro(){ const dlg=$('retro'); if(dlg.open) return; let d=nul
   const porHora=horas.map(h=>ags.map(a=>({a,v:a.segs.reduce((t,[x,y])=>t+Math.max(0,Math.min(y,h*60+60)-Math.max(x,h*60)),0)})));
   const maxH=Math.max(1,...porHora.map(l=>l.reduce((t,o)=>t+o.v,0)));
   const quem=(a,extra)=>`<span class="quem">${avatar(a.nome)}<span>${esc(a.nome)}${extra?`, ${extra}`:''}</span></span>`;
-  const dia=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
-  let h=`<header><div><h2 id="retro-titulo">Seu dia com o time</h2><p>${dia[0].toUpperCase()+dia.slice(1)}${p.demo?', com dados de exemplo':''}</p></div><form method="dialog"><button class="ico-btn" aria-label="Fechar"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></form></header>`;
-  if(!ags.length){ dlg.innerHTML=h+'<section><p class="nota">Nenhuma atividade hoje ainda.</p></section>'; return dlg.showModal(); }
-  h+=`<section><div class="retro-nums"><div><b>${dur(trab)}</b><span>de agentes trabalhando</span></div><div><b>${p.pedidos}</b><span>${p.pedidos===1?'pedido seu':'pedidos seus'}</span></div><div><b>${p.arquivos}</b><span>${p.arquivos===1?'arquivo editado':'arquivos editados'}</span></div><div><b>${p.comandos}</b><span>${p.comandos===1?'comando rodado':'comandos rodados'}</span></div></div></section>`;
-  h+=`<section><ul class="destaques"><li><span>Quem mais trabalhou</span>${quem(ags[0],dur(ags[0].trab))}</li>`
-    +(longo?`<li><span>Maior trecho sem parar</span>${quem(longo.a,`${dur(longo.y-longo.x)}, de ${hm(longo.x)} a ${hm(longo.y)}`)}</li>`:'')
-    +(pico&&pico.c>1?`<li><span>Mais gente ao mesmo tempo</span><span>${pico.c} agentes às ${hm(pico.m)}</span></li>`:'')
-    +(peds.length?`<li><span>Seus pedidos</span><span>o primeiro às ${hm(peds[0])}, o último às ${hm(peds.at(-1))}</span></li>`:'')
-    +(esperou?`<li><span>Esperaram você</span><span>${dur(esperou)} somando todos os agentes</span></li>`:'')+'</ul></section>';
-  if(horas.length) h+=`<section><div class="t"><h3>Hora a hora</h3><span>minutos de trabalho de cada agente, na cor dele</span></div><div class="horas" role="img" aria-label="Minutos de trabalho por hora">${porHora.map((l,k)=>`<div title="${horas[k]}h: ${l.filter(o=>o.v).map(o=>`${o.a.nome} ${o.v} min`).join(', ')||'sem atividade'}">${l.filter(o=>o.v).reverse().map(o=>`<i style="--c:${marca(o.a.nome).cor};height:${(o.v/maxH*100).toFixed(2)}%"></i>`).join('')}</div>`).join('')}</div><div class="horas-eixo" aria-hidden="true">${horas.map(x=>`<span>${x}h</span>`).join('')}</div>
-    <div class="acoes"><button class="btn" id="retro-copia">Copiar resumo</button></div></section>`;
+  const dia=new Date().toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long'});
+  let h=`<header><div><h2 id="retro-titulo">${t('Seu dia com o time')}</h2><p>${dia[0].toUpperCase()+dia.slice(1)}${p.demo?t(', com dados de exemplo'):''}</p></div><form method="dialog"><button class="ico-btn" aria-label="${t('Fechar')}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></form></header>`;
+  if(!ags.length){ dlg.innerHTML=h+`<section><p class="nota">${t('Nenhuma atividade hoje ainda.')}</p></section>`; return dlg.showModal(); }
+  h+=`<section><div class="retro-nums"><div><b>${dur(trab)}</b><span>${t('de agentes trabalhando')}</span></div><div><b>${p.pedidos}</b><span>${t(p.pedidos===1?'pedido seu':'pedidos seus')}</span></div><div><b>${p.arquivos}</b><span>${t(p.arquivos===1?'arquivo editado':'arquivos editados')}</span></div><div><b>${p.comandos}</b><span>${t(p.comandos===1?'comando rodado':'comandos rodados')}</span></div></div></section>`;
+  h+=`<section><ul class="destaques"><li><span>${t('Quem mais trabalhou')}</span>${quem(ags[0],dur(ags[0].trab))}</li>`
+    +(longo?`<li><span>${t('Maior trecho sem parar')}</span>${quem(longo.a,T`${dur(longo.y-longo.x)}, de ${hm(longo.x)} a ${hm(longo.y)}`)}</li>`:'')
+    +(pico&&pico.c>1?`<li><span>${t('Mais gente ao mesmo tempo')}</span><span>${T`${pico.c} agentes às ${hm(pico.m)}`}</span></li>`:'')
+    +(peds.length?`<li><span>${t('Seus pedidos')}</span><span>${T`o primeiro às ${hm(peds[0])}, o último às ${hm(peds.at(-1))}`}</span></li>`:'')
+    +(esperou?`<li><span>${t('Esperaram você')}</span><span>${T`${dur(esperou)} somando todos os agentes`}</span></li>`:'')+'</ul></section>';
+  if(horas.length) h+=`<section><div class="t"><h3>${t('Hora a hora')}</h3><span>${t('minutos de trabalho de cada agente, na cor dele')}</span></div><div class="horas" role="img" aria-label="${t('Minutos de trabalho por hora')}">${porHora.map((l,k)=>`<div title="${horas[k]}h: ${l.filter(o=>o.v).map(o=>`${o.a.nome} ${o.v} min`).join(', ')||t('sem atividade')}">${l.filter(o=>o.v).reverse().map(o=>`<i style="--c:${marca(o.a.nome).cor};height:${(o.v/maxH*100).toFixed(2)}%"></i>`).join('')}</div>`).join('')}</div><div class="horas-eixo" aria-hidden="true">${horas.map(x=>`<span>${x}h</span>`).join('')}</div>
+    <div class="acoes"><button class="btn" id="retro-copia">${t('Copiar resumo')}</button></div></section>`;
   dlg.innerHTML=h; dlg.showModal();
-  const texto=`Meu dia com o time (${dia}): ${dur(trab)} de agentes trabalhando, ${p.pedidos} pedidos, ${p.arquivos} arquivos editados e ${p.comandos} comandos. Quem mais trabalhou: ${ags[0].nome} (${dur(ags[0].trab)}).${longo?` Maior trecho sem parar: ${longo.a.nome}, ${dur(longo.y-longo.x)}.`:''}${esperou?` Agentes esperaram por mim ${dur(esperou)}.`:''}`;
-  $('retro-copia')?.addEventListener('click',(e)=>{ navigator.clipboard?.writeText(texto).then(()=>{ e.target.textContent='Copiado'; setTimeout(()=>e.target.textContent='Copiar resumo',1500); }).catch(()=>{}); }); }
+  const texto=T`Meu dia com o time (${dia}): ${dur(trab)} de agentes trabalhando, ${p.pedidos} pedidos, ${p.arquivos} arquivos editados e ${p.comandos} comandos. Quem mais trabalhou: ${ags[0].nome} (${dur(ags[0].trab)}).${longo?T` Maior trecho sem parar: ${longo.a.nome}, ${dur(longo.y-longo.x)}.`:''}${esperou?T` Agentes esperaram por mim ${dur(esperou)}.`:''}`;
+  $('retro-copia')?.addEventListener('click',(e)=>{ navigator.clipboard?.writeText(texto).then(()=>{ e.target.textContent=t('Copiado'); setTimeout(()=>e.target.textContent=t('Copiar resumo'),1500); }).catch(()=>{}); }); }
 $('retro-btn').onclick=abreRetro;
 
 // ===== abrir no celular: no mesmo Wi-Fi, pelo navegador, com a chave do link =====
 async function abreCel(){ const dlg=$('cel'); if(dlg.open) return; let d=null; try{ d=await (await fetch('/api/celular',{cache:'no-store'})).json(); }catch{}
-  const fecha='<form method="dialog"><button class="ico-btn" aria-label="Fechar"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></form>';
-  let h=`<header><div><h2 id="cel-titulo">Abrir no celular</h2><p>Pelo navegador do celular, no mesmo Wi-Fi deste computador</p></div>${fecha}</header><section>`;
-  if(!d) h+='<p class="nota">Reinicie o servidor do Doorman: ele é de antes desta versão.</p>';
-  else if(!d.ativo) h+=`<p>O acesso pelo celular está desligado. Para ligar, acrescente esta linha no atalho que abre o Doorman, antes da linha <code>call</code>, e abra o Doorman de novo:</p><pre class="cel-link">set DOORMAN_CELULAR=1</pre><p class="nota">Na primeira vez, o Windows pergunta se o Node pode usar a rede: permita só em redes privadas.</p>`;
-  else if(!d.links.length) h+='<p class="nota">Este computador não está em nenhuma rede agora.</p>';
-  else { const [end,cod]=d.links[0].split('/?c='); h+=`<p>No navegador do celular, abra o endereço e digite o código. Depois da primeira vez, o celular fica lembrado.</p><div class="cel-par"><span>Endereço</span><pre class="cel-link">${esc(d.links.map(l=>l.split('/?c=')[0]).join('\n'))}</pre><span>Código</span><pre class="cel-link cel-cod">${esc(cod)}</pre></div><p class="nota">Ou abra o link completo, que já leva o código:</p>${d.links.map(l=>`<pre class="cel-link">${esc(l)}</pre>`).join('')}<div class="acoes"><button class="btn" id="cel-copia">Copiar link</button></div><p class="nota">O código no fim é a chave: quem tiver este link e estiver no seu Wi-Fi consegue mandar pedidos aos agentes. Não compartilhe. Se o celular não abrir, a rede do Windows precisa estar como privada.</p>`; }
+  const fecha=`<form method="dialog"><button class="ico-btn" aria-label="${t('Fechar')}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></form>`;
+  let h=`<header><div><h2 id="cel-titulo">${t('Abrir no celular')}</h2><p>${t('Pelo navegador do celular, no mesmo Wi-Fi deste computador')}</p></div>${fecha}</header><section>`;
+  if(!d) h+=`<p class="nota">${t('Reinicie o servidor do Doorman: ele é de antes desta versão.')}</p>`;
+  else if(!d.ativo) h+=`<p>${t('O acesso pelo celular está desligado. Para ligar, acrescente esta linha no atalho que abre o Doorman, antes da linha <code>call</code>, e abra o Doorman de novo:')}</p><pre class="cel-link">set DOORMAN_CELULAR=1</pre><p class="nota">${t('Na primeira vez, o Windows pergunta se o Node pode usar a rede: permita só em redes privadas.')}</p>`;
+  else if(!d.links.length) h+=`<p class="nota">${t('Este computador não está em nenhuma rede agora.')}</p>`;
+  else { const [end,cod]=d.links[0].split('/?c='); h+=`<p>${t('No navegador do celular, abra o endereço e digite o código. Depois da primeira vez, o celular fica lembrado.')}</p><div class="cel-par"><span>${t('Endereço')}</span><pre class="cel-link">${esc(d.links.map(l=>l.split('/?c=')[0]).join('\n'))}</pre><span>${t('Código')}</span><pre class="cel-link cel-cod">${esc(cod)}</pre></div><p class="nota">${t('Ou abra o link completo, que já leva o código:')}</p>${d.links.map(l=>`<pre class="cel-link">${esc(l)}</pre>`).join('')}<div class="acoes"><button class="btn" id="cel-copia">${t('Copiar link')}</button></div><p class="nota">${t('O código no fim é a chave: quem tiver este link e estiver no seu Wi-Fi consegue mandar pedidos aos agentes. Não compartilhe. Se o celular não abrir, a rede do Windows precisa estar como privada.')}</p>`; }
   dlg.innerHTML=h+'</section>'; dlg.showModal();
-  $('cel-copia')?.addEventListener('click',(e)=>navigator.clipboard?.writeText(d.links[0]).then(()=>{ e.target.textContent='Copiado'; setTimeout(()=>e.target.textContent='Copiar link',1500); })); }
+  $('cel-copia')?.addEventListener('click',(e)=>navigator.clipboard?.writeText(d.links[0]).then(()=>{ e.target.textContent=t('Copiado'); setTimeout(()=>e.target.textContent=t('Copiar link'),1500); })); }
 $('cel-btn').onclick=abreCel;
 
 // ===== linha do tempo de hoje: quando cada agente trabalhou, quando esperou você e quando você pediu =====
@@ -1218,18 +1232,18 @@ async function abreLinha(){ const dlg=$('linha'); if(dlg.open) return; let d=nul
   const ags=d.agentes.map(a=>{ const segs=trechos(a.min), esps=trechos(a.esp,1); return {...a,segs,esps,trab:segs.reduce((t,[x,y])=>t+y-x,0),esperou:esps.reduce((t,[x,y])=>t+y-x,0)}; }).sort((p,q)=>q.trab-p.trab);
   const passo=larg>720?120:60, horas=[]; for(let m=ini;m<=fim;m+=passo) horas.push(m);
   const tot=(k)=>ags.reduce((t,a)=>t+(k==='ped'?a.ped.length:a[k]),0);
-  let h=`<header><div><h2 id="lt-titulo">Linha do tempo de hoje</h2><p>${dur(tot('trab'))} de agentes trabalhando, ${tot('ped')} ${tot('ped')===1?'pedido seu':'pedidos seus'}${tot('esperou')?`, agentes esperaram você ${dur(tot('esperou'))}`:''}</p></div><form method="dialog"><button class="ico-btn" aria-label="Fechar"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></form></header><section>`;
-  if(!ags.length) h+='<p class="nota">Nenhuma atividade hoje ainda.</p>';
+  let h=`<header><div><h2 id="lt-titulo">${t('Linha do tempo de hoje')}</h2><p>${T`${dur(tot('trab'))} de agentes trabalhando`}, ${tot('ped')} ${t(tot('ped')===1?'pedido seu':'pedidos seus')}${tot('esperou')?T`, agentes esperaram você ${dur(tot('esperou'))}`:''}</p></div><form method="dialog"><button class="ico-btn" aria-label="${t('Fechar')}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></form></header><section>`;
+  if(!ags.length) h+=`<p class="nota">${t('Nenhuma atividade hoje ainda.')}</p>`;
   else { h+=`<div class="lt-grade"><span></span><div class="lt-eixo">${horas.map(m=>`<span style="left:${pos(m)}">${hm(m%1440)}</span>`).join('')}</div><span class="lt-soma"></span>`;
-    const linhasHora=horas.slice(1,-1).map(m=>`<i class="lt-hora" style="left:${pos(m)}"></i>`).join('')+`<i class="lt-agora" style="left:${pos(d.agora)}" title="Agora"></i>`;
+    const linhasHora=horas.slice(1,-1).map(m=>`<i class="lt-hora" style="left:${pos(m)}"></i>`).join('')+`<i class="lt-agora" style="left:${pos(d.agora)}" title="${t('Agora')}"></i>`;
     for(const a of ags){ const c=marca(a.nome).cor;
       h+=`<div class="lt-nome">${avatar(a.nome)}<span>${esc(a.nome)}</span></div><div class="lt-trilho" style="--c:${c}">${linhasHora}`
-        +a.segs.map(([x,y])=>`<button class="lt-seg" style="left:${pos(x)};width:${tam(x,y)}" data-id="${escA(a.id)}" data-t="${x}" title="${escA(a.nome)} trabalhando de ${hm(x)} a ${hm(y)} (${dur(y-x)}). Clique para rever." aria-label="${escA(a.nome)}, ${hm(x)} a ${hm(y)}, rever"></button>`).join('')
-        +a.esps.map(([x,y])=>`<i class="lt-esp" style="left:${pos(x)};width:${tam(x,y)}" title="Esperando você de ${hm(x)} a ${hm(y)}"></i>`).join('')
-        +a.ped.map(m=>`<i class="lt-ped" style="left:${pos(m)}" title="Pedido seu às ${hm(m)}"></i>`).join('')
-        +`</div><div class="lt-soma"><b>${dur(a.trab)}</b>${a.ped.length} ${a.ped.length===1?'pedido':'pedidos'}${a.esperou?`, esperou ${dur(a.esperou)}`:''}</div>`; }
+        +a.segs.map(([x,y])=>`<button class="lt-seg" style="left:${pos(x)};width:${tam(x,y)}" data-id="${escA(a.id)}" data-t="${x}" title="${T`${escA(a.nome)} trabalhando de ${hm(x)} a ${hm(y)} (${dur(y-x)}). Clique para rever.`}" aria-label="${T`${escA(a.nome)}, ${hm(x)} a ${hm(y)}, rever`}"></button>`).join('')
+        +a.esps.map(([x,y])=>`<i class="lt-esp" style="left:${pos(x)};width:${tam(x,y)}" title="${T`Esperando você de ${hm(x)} a ${hm(y)}`}"></i>`).join('')
+        +a.ped.map(m=>`<i class="lt-ped" style="left:${pos(m)}" title="${T`Pedido seu às ${hm(m)}`}"></i>`).join('')
+        +`</div><div class="lt-soma"><b>${dur(a.trab)}</b>${a.ped.length} ${t(a.ped.length===1?'pedido':'pedidos')}${a.esperou?T`, esperou ${dur(a.esperou)}`:''}</div>`; }
     h+='</div>';
-    h+=`<p class="lt-leg"><span><i></i>Trabalhando, na cor do agente (clique para rever)</span><span><i class="e"></i>Esperando você</span><span><i class="p"></i>Pedido seu</span></p><p class="nota">O tempo esperando você conta só enquanto o Doorman está aberto.</p>`; }
+    h+=`<p class="lt-leg"><span><i></i>${t('Trabalhando, na cor do agente (clique para rever)')}</span><span><i class="e"></i>${t('Esperando você')}</span><span><i class="p"></i>${t('Pedido seu')}</span></p><p class="nota">${t('O tempo esperando você conta só enquanto o Doorman está aberto.')}</p>`; }
   dlg.innerHTML=h+'</section>'; dlg.showModal(); }
 $('lt-btn').onclick=abreLinha;
 $('linha').addEventListener('click',(e)=>{ const b=e.target.closest('.lt-seg'); if(!b) return; $('linha').close(); abreReplay(b.dataset.id, Number(b.dataset.t)); });
@@ -1237,43 +1251,43 @@ $('linha').addEventListener('click',(e)=>{ const b=e.target.closest('.lt-seg'); 
 // ===== replay: a conversa inteira, passo a passo, com o código de cada edição =====
 let RP=null; // {a, ev, i, timer}
 const minDe=(ts)=>{ const d=new Date(ts); return d.getHours()*60+d.getMinutes(); };
-const horaDe=(ts)=>new Date(ts).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+const horaDe=(ts)=>new Date(ts).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'});
 function replayDemo(a){ const ev=[], fio=(a.fio||[]).filter(m=>/voce|texto|passo/.test(m.t)), t0=Date.now()-fio.length*45e3;
   fio.forEach((m,k)=>{ const t=t0+k*45e3; if(m.t==='voce') ev.push({t,k:'voce',txt:m.v}); else if(m.t==='texto') ev.push({t,k:'texto',html:m.v});
     else if(m.verbo==='Editou'){ const arq=Object.keys(a.arquivos||{}).find(f=>f.endsWith(m.alvo))||m.alvo, ls=(a.arquivos||{})[arq]||[]; ev.push({t,k:'edit',arq,antes:ls.slice(0,-2).join('\n'),depois:ls.join('\n')}); }
     else if(m.verbo==='Rodou') ev.push({t,k:'cmd',txt:m.alvo,desc:''}); else ev.push({t,k:'passo',txt:`${m.verbo} ${m.alvo}`}); });
   return ev; }
-const resumoEv=(e)=>e.k==='voce'?e.txt:e.k==='texto'?puro(e.html):e.k==='edit'?`Editou ${e.arq.split(/[\\/]/).pop()}`:e.k==='write'?`Escreveu ${e.arq.split(/[\\/]/).pop()}`:e.k==='cmd'?(e.desc||e.txt):e.txt;
+const resumoEv=(e)=>e.k==='voce'?e.txt:e.k==='texto'?puro(e.html):e.k==='edit'?T`Editou ${e.arq.split(/[\\/]/).pop()}`:e.k==='write'?T`Escreveu ${e.arq.split(/[\\/]/).pop()}`:e.k==='cmd'?(e.desc||e.txt):srv(e.txt);
 const lnRp=(tipo,no,txt)=>`<div class="ln ${tipo}"><span class="no">${no}</span><span>${realca(txt)}</span></div>`;
 function diffRp(antes,depois){ const a=antes.replace(/\r/g,'').split('\n'), b=depois.replace(/\r/g,'').split('\n'); let p=0,s=0;
   while(p<a.length&&p<b.length&&a[p]===b[p]) p++; while(s<a.length-p&&s<b.length-p&&a[a.length-1-s]===b[b.length-1-s]) s++;
   return a.slice(Math.max(0,p-3),p).map(x=>lnRp('ctx','',x)).join('')+a.slice(p,a.length-s).map(x=>lnRp('del','−',x)).join('')+b.slice(p,b.length-s).map(x=>lnRp('add','+',x)).join('')+a.slice(a.length-s,a.length-s+3).map(x=>lnRp('ctx','',x)).join(''); }
 function palcoRp(e){ const q=`<p class="quando">${horaDe(e.t)}${e.arq?`, ${esc(e.arq)}`:''}</p>`, nome=(p)=>esc(p.split(/[\\/]/).pop());
-  if(e.k==='voce') return `<h3>Você pediu</h3>${q}<div class="voce">${esc(e.txt)}</div>`;
-  if(e.k==='texto') return `<h3>Resposta</h3>${q}<div class="resposta">${e.html}</div>`;
-  if(e.k==='edit') return `<h3>Editou ${nome(e.arq)}</h3>${q}<div class="rp-cod">${diffRp(e.antes,e.depois)}</div>`;
-  if(e.k==='write') return `<h3>Escreveu ${nome(e.arq)}</h3>${q}<div class="rp-cod">${e.depois.split('\n').map((x,k)=>lnRp('add',k+1,x)).join('')}</div>`;
-  if(e.k==='cmd') return `<h3>${esc(e.desc||'Rodou um comando')}</h3>${q}<div class="rp-cod">${e.txt.split('\n').map((x,k)=>lnRp(k?'cmd2':'cmd',k?'':'$',x)).join('')}</div>`;
-  return `<h3>${esc(e.txt)}</h3>${q}`; }
+  if(e.k==='voce') return `<h3>${t('Você pediu')}</h3>${q}<div class="voce">${esc(e.txt)}</div>`;
+  if(e.k==='texto') return `<h3>${t('Resposta')}</h3>${q}<div class="resposta">${e.html}</div>`;
+  if(e.k==='edit') return `<h3>${T`Editou ${nome(e.arq)}`}</h3>${q}<div class="rp-cod">${diffRp(e.antes,e.depois)}</div>`;
+  if(e.k==='write') return `<h3>${T`Escreveu ${nome(e.arq)}`}</h3>${q}<div class="rp-cod">${e.depois.split('\n').map((x,k)=>lnRp('add',k+1,x)).join('')}</div>`;
+  if(e.k==='cmd') return `<h3>${esc(e.desc||t('Rodou um comando'))}</h3>${q}<div class="rp-cod">${e.txt.split('\n').map((x,k)=>lnRp(k?'cmd2':'cmd',k?'':'$',x)).join('')}</div>`;
+  return `<h3>${esc(srv(e.txt))}</h3>${q}`; }
 const ICO_PLAY='<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>', ICO_PAUSA='<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3.5" y="2.5" width="3" height="11" rx="1"/><rect x="9.5" y="2.5" width="3" height="11" rx="1"/></svg>';
 function vaiRp(i){ const n=RP.ev.length; RP.i=Math.max(0,Math.min(n-1,i)); const e=RP.ev[RP.i], dlg=$('replay');
   dlg.querySelectorAll('.rp-lista button[aria-current="true"]').forEach(b=>b.removeAttribute('aria-current'));
   const b=dlg.querySelector(`.rp-lista button[data-i="${RP.i}"]`); if(b){ b.setAttribute('aria-current','true'); b.scrollIntoView({block:'nearest'}); }
-  $('rp-faixa').value=RP.i; $('rp-conta').textContent=`Passo ${RP.i+1} de ${n}, às ${horaDe(e.t)}`;
+  $('rp-faixa').value=RP.i; $('rp-conta').textContent=T`Passo ${RP.i+1} de ${n}, às ${horaDe(e.t)}`;
   const palco=dlg.querySelector('.rp-palco'); palco.innerHTML=palcoRp(e); palco.scrollTop=0; }
 function tocaRp(liga){ clearInterval(RP.timer); RP.timer=null; const b=$('rp-play');
   if(liga){ if(RP.i>=RP.ev.length-1) vaiRp(0); RP.timer=setInterval(()=>{ if(RP.i>=RP.ev.length-1) return tocaRp(false); vaiRp(RP.i+1); }, 1400/Number($('rp-vel').value)); }
-  b.innerHTML=liga?ICO_PAUSA:ICO_PLAY; b.setAttribute('aria-label',liga?'Pausar':'Reproduzir'); }
-async function abreReplay(id,minuto){ const dlg=$('replay'); if(dlg.open) return; const a=AGENTES.find(x=>x.id===id)||{nome:'Agente',pasta:'',id}; let ev=null;
+  b.innerHTML=liga?ICO_PAUSA:ICO_PLAY; b.setAttribute('aria-label',t(liga?'Pausar':'Reproduzir')); }
+async function abreReplay(id,minuto){ const dlg=$('replay'); if(dlg.open) return; const a=AGENTES.find(x=>x.id===id)||{nome:t('Agente'),pasta:'',id}; let ev=null;
   if(REAL){ try{ const r=await fetch('/api/replay?id='+encodeURIComponent(id),{cache:'no-store'}); if(r.ok) ev=(await r.json()).eventos; }catch{} } else ev=replayDemo(a);
   if(!ev?.length){ aviso('Não achei o que rever nesta conversa. Se o servidor do Doorman é de antes desta versão, reinicie.','Replay indisponível'); return; }
   const hoje=new Date().toDateString();
   let i=minuto!=null?ev.findIndex(e=>new Date(e.t).toDateString()===hoje&&minDe(e.t)>=minuto):ev.findLastIndex(e=>e.k==='voce'); if(i<0) i=ev.length-1;
   RP={a,ev,i,timer:null}; const n=ev.length;
   const mapa=ev.map((e,k)=>/voce|edit|write/.test(e.k)?`<i class="m-${e.k}" style="left:${(k/Math.max(1,n-1)*100).toFixed(2)}%"></i>`:'').join('');
-  dlg.innerHTML=`<header><div><h2 id="rp-titulo">Replay de ${esc(a.nome)}</h2><p>${n} passos desde ${new Date(ev[0].t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}. Setas andam um passo, espaço toca e pausa.</p></div><form method="dialog"><button class="ico-btn" aria-label="Fechar"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></form></header>
-    <div class="rp-corpo"><nav class="rp-lista" aria-label="Passos">${ev.map((e,k)=>`<button data-i="${k}" data-k="${e.k}"><time>${horaDe(e.t)}</time><span>${esc(resumoEv(e).slice(0,140))}</span></button>`).join('')}</nav><div class="rp-palco" aria-live="polite"></div></div>
-    <div class="rp-pe"><button class="btn cheio" id="rp-play" aria-label="Reproduzir">${ICO_PLAY}</button><div class="rp-trilha"><div class="rp-mapa" aria-hidden="true">${mapa}</div><input type="range" id="rp-faixa" min="0" max="${n-1}" value="${i}" aria-label="Passo"></div><span class="conta-rp" id="rp-conta"></span><select id="rp-vel" aria-label="Velocidade"><option value="1">1x</option><option value="2" selected>2x</option><option value="4">4x</option><option value="8">8x</option></select></div>`;
+  dlg.innerHTML=`<header><div><h2 id="rp-titulo">${T`Replay de ${esc(a.nome)}`}</h2><p>${T`${n} passos desde ${new Date(ev[0].t).toLocaleString(LOC,{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}. Setas andam um passo, espaço toca e pausa.`}</p></div><form method="dialog"><button class="ico-btn" aria-label="${t('Fechar')}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></form></header>
+    <div class="rp-corpo"><nav class="rp-lista" aria-label="${t('Passos')}">${ev.map((e,k)=>`<button data-i="${k}" data-k="${e.k}"><time>${horaDe(e.t)}</time><span>${esc(resumoEv(e).slice(0,140))}</span></button>`).join('')}</nav><div class="rp-palco" aria-live="polite"></div></div>
+    <div class="rp-pe"><button class="btn cheio" id="rp-play" aria-label="${t('Reproduzir')}">${ICO_PLAY}</button><div class="rp-trilha"><div class="rp-mapa" aria-hidden="true">${mapa}</div><input type="range" id="rp-faixa" min="0" max="${n-1}" value="${i}" aria-label="${t('Passo')}"></div><span class="conta-rp" id="rp-conta"></span><select id="rp-vel" aria-label="${t('Velocidade')}"><option value="1">1x</option><option value="2" selected>2x</option><option value="4">4x</option><option value="8">8x</option></select></div>`;
   dlg.querySelector('.rp-lista').onclick=(e)=>{ const b=e.target.closest('button'); if(b){ tocaRp(false); vaiRp(Number(b.dataset.i)); } };
   $('rp-faixa').oninput=(e)=>{ tocaRp(false); vaiRp(Number(e.target.value)); };
   $('rp-play').onclick=()=>tocaRp(!RP.timer); $('rp-vel').onchange=()=>{ if(RP.timer) tocaRp(true); };
@@ -1300,8 +1314,8 @@ function busca(){
 }
 function mostraAchados(){
   $('achados').innerHTML = achados.length ? achados.map((r,j)=>{ const de=Math.max(0,r.i-50), t=r.t;
-    return `<button class="achado" role="option" aria-selected="${j===ativo}" data-j="${j}"><b>${esc(r.a.nome)}${r.a.fio[r.k].t==='voce'?', você':''}</b>${de?'…':''}${esc(t.slice(de,r.i))}<mark>${esc(t.slice(r.i,r.i+r.n))}</mark>${esc(t.slice(r.i+r.n,r.i+r.n+90))}</button>`; }).join('')
-    : `<p class="dica">${$('q').value.trim()?'Nada encontrado nas conversas abertas.':'Digite para procurar em todas as conversas.'}</p>`;
+    return `<button class="achado" role="option" aria-selected="${j===ativo}" data-j="${j}"><b>${esc(r.a.nome)}${r.a.fio[r.k].t==='voce'?t(', você'):''}</b>${de?'…':''}${esc(t.slice(de,r.i))}<mark>${esc(t.slice(r.i,r.i+r.n))}</mark>${esc(t.slice(r.i+r.n,r.i+r.n+90))}</button>`; }).join('')
+    : `<p class="dica">${t($('q').value.trim()?'Nada encontrado nas conversas abertas.':'Digite para procurar em todas as conversas.')}</p>`;
   $('achados').querySelectorAll('.achado').forEach((b)=>b.onclick=()=>abreAchado(+b.dataset.j));
   $('achados').querySelector('[aria-selected="true"]')?.scrollIntoView({block:'nearest'});
 }
@@ -1318,7 +1332,7 @@ addEventListener('keydown',(e)=>{ if((e.ctrlKey||e.metaKey) && e.key.toLowerCase
 addEventListener('keydown',(e)=>{ if(e.key!=='Escape'||e.defaultPrevented||!sel||!/^(trabalhando|esperando)$/.test(sel.estado)||document.querySelector('dialog[open]')||e.target.closest?.('.coment')) return; para(sel); });
 function para(a){
   if(!REAL){ a.parado=true; return; }
-  api('/api/parar',{id:a.id}).then((r)=>r.json()).then((d)=>{ if(a===sel) aviso(d.plugin?'O agente interrompe o que estava fazendo em até 1 segundo.':'Este terminal ainda não tem o plugin doorman-parar (veja "Parar com Esc" no README; vale para terminais abertos depois de instalar). Por enquanto, aperte Esc no terminal dele.', d.plugin?'Parando':'O Esc não chegou ao agente'); })
+  api('/api/parar',{id:a.id}).then((r)=>r.json()).then((d)=>{ if(a===sel) aviso(d.plugin?'O agente interrompe o que estava fazendo em até 1 segundo.':'Este terminal ainda não tem o plugin doorman (veja "Plugin" no README; vale para terminais abertos depois de instalar). Por enquanto, aperte Esc no terminal dele.', d.plugin?'Parando':'O Esc não chegou ao agente'); })
     .catch(()=>aviso('O servidor do Doorman não respondeu. Ele está aberto?'));
 }
 // Ctrl+Tab / Ctrl+Shift+Tab andam pela lista do time (Alt+↓ / Alt+↑ fazem o mesmo, caso o navegador segure o Ctrl+Tab)
@@ -1342,7 +1356,7 @@ function aplicaLayout(){
   const app=$('app'), estreita=innerWidth<=1100; app.classList.toggle('estreita',estreita);
   if(!estreita) app.classList.remove('sobreposta');
   app.classList.toggle('recolhida',estreita ? !app.classList.contains('sobreposta') : !!layout.recolhida);
-  const r=$('recolher'); r.setAttribute('aria-expanded',!layout.recolhida); r.setAttribute('aria-label',layout.recolhida?'Abrir a lista do time':'Recolher a lista do time'); r.title=layout.recolhida?'Abrir a lista (Ctrl B)':'Recolher a lista (Ctrl B)';
+  const r=$('recolher'); r.setAttribute('aria-expanded',!layout.recolhida); r.setAttribute('aria-label',t(layout.recolhida?'Abrir a lista do time':'Recolher a lista do time')); r.title=t(layout.recolhida?'Abrir a lista (Ctrl B)':'Recolher a lista (Ctrl B)');
   localStorage.setItem(LAYOUT_KEY,JSON.stringify({codigo:layout.codigo,recolhida:!!layout.recolhida,quebra:!!layout.quebra}));
 }
 // arrastar (ou setas do teclado) muda o tamanho; duplo clique volta ao padrão
@@ -1392,6 +1406,17 @@ async function vida(a){
     await roda(a,t.passos);
   }
 }
+// ===== aviso do sistema: com o Doorman em segundo plano, avisa quando um agente precisa de você ou termina =====
+// o navegador só deixa pedir a permissão depois de um clique ou tecla; localhost conta como seguro, o acesso pelo celular (http na rede) não
+function pedeAviso(){ if(!REAL||!('Notification' in window)) return; removeEventListener('pointerdown',pedeAviso); removeEventListener('keydown',pedeAviso);
+  if(Notification.permission==='default') Notification.requestPermission().catch(()=>{}); }
+addEventListener('pointerdown',pedeAviso); addEventListener('keydown',pedeAviso);
+function avisaSistema(a,estado){ if(!REAL||!('Notification' in window)||Notification.permission!=='granted'||(document.visibilityState==='visible'&&document.hasFocus())) return;
+  const fio=[...(a.fio||[])].reverse(), pede=fio.find(m=>m.t==='pede'), txt=fio.find(m=>m.t==='texto');
+  const espera=estado==='esperando', corpo=espera?(pede?srv(pede.v):t('Precisa da sua resposta')):(txt?puro(txt.v).replace(/\s+/g,' ').trim().slice(0,160):'');
+  const n=new Notification(espera?T`${a.nome} precisa de você`:T`${a.nome} terminou`,{body:corpo,tag:'doorman-'+a.id,icon:'brand/doorman-app-icon.png'});
+  n.onclick=()=>{ focus(); escolhe(AGENTES.find(x=>x.id===a.id)); n.close(); }; }
+
 // ===== faixa recolhida em estilo dock =====
 const PODE_DOCK=matchMedia('(hover:hover)'), ETQ=document.createElement('div'); ETQ.className='etiqueta'; ETQ.setAttribute('aria-hidden','true'); document.body.append(ETQ);
 let etqDe='';

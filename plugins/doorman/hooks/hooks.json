@@ -1,0 +1,19 @@
+{
+  "description": "Connects this session to the local Doorman: delivers messages typed in Doorman, stops the turn on Esc, records plan usage, and sends permission prompts to Doorman.",
+  "modules": ["./register.ts"],
+  "hooks": {
+    "PermissionRequest": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/permission-hook.mjs\"",
+            "timeout": 330,
+            "statusMessage": "Waiting for an answer in Doorman"
+          }
+        ]
+      }
+    ]
+  }
+}
