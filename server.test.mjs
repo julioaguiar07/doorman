@@ -43,3 +43,24 @@ import { linhaSub } from './server.mjs';
   assert.equal(s.fio.filter((m) => m.t === 'sub')[1].ativo, false);
   console.log('ok subagente');
 }
+
+// plano do agente, selo dos testes, detalhe do pedido de permissão, regra "sempre" e projeto pelo git
+import { itensDoPlano, TESTE, regraSugerida, detalhePedido, repoDe } from './server.mjs';
+import { mkdtempSync, mkdirSync as md2, writeFileSync as wf } from 'node:fs';
+import { tmpdir as td } from 'node:os';
+import { join as jn } from 'node:path';
+{
+  assert.deepEqual(itensDoPlano('# T\n## Contexto\nx\n1. Ler **a**\n   1. sub\n2. Mudar `b`\n- solto'), ['Ler a', 'Mudar b']);
+  assert.deepEqual(itensDoPlano('# T\n## Contexto\n## Mudanças\n## Testes'), ['Mudanças', 'Testes']);
+  for (const c of ['npm test', 'cd x && npm run test -- a', 'pytest -q', 'go test ./...', 'node --test', 'node server.test.mjs', 'npx vitest run']) assert.ok(TESTE.test(c), c);
+  for (const c of ['npm install', 'git status', 'echo testes', 'npm run build']) assert.ok(!TESTE.test(c), c);
+  assert.deepEqual(regraSugerida([{ type: 'setMode', mode: 'acceptEdits' }, { type: 'addRules', behavior: 'allow', rules: [{ toolName: 'Bash', ruleContent: 'npm test:*' }] }]), { k: 1, txt: 'Bash(npm test:*)' });
+  assert.equal(regraSugerida([]), null);
+  assert.deepEqual(detalhePedido('Bash', { command: 'rm -rf dist', description: 'limpa' }), { tipo: 'cmd', txt: 'rm -rf dist', desc: 'limpa' });
+  assert.deepEqual(detalhePedido('Edit', { file_path: 'C:/nao/existe.ts', old_string: 'a', new_string: 'b' }).linhas.map((l) => l.tipo), ['del', 'add']);
+  const casa = mkdtempSync(jn(td(), 'dm-')), repo = jn(casa, 'app'), wt = jn(casa, 'app-wt');
+  md2(jn(repo, '.git', 'worktrees', 'wt'), { recursive: true }); md2(jn(repo, 'src'), { recursive: true }); md2(wt); md2(jn(casa, 'solto'));
+  wf(jn(wt, '.git'), `gitdir: ${jn(repo, '.git', 'worktrees', 'wt')}\n`);
+  assert.equal(repoDe(jn(repo, 'src'), casa), 'app'); assert.equal(repoDe(wt, casa), 'app'); assert.equal(repoDe(jn(casa, 'solto'), casa), null);
+  console.log('ok plano, testes, pedido e projeto');
+}

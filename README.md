@@ -60,7 +60,7 @@ claude plugin install doorman@doorman
 It applies to terminals opened **after** installation, and only ever talks to `127.0.0.1`. What it does in each session:
 
 - **Prompts:** every 2 s it asks Doorman whether you typed something for that session and delivers it as if typed in the terminal. Without the plugin, a sent message stays grey in the queue with a note explaining why. Right after the Doorman server starts, the first message can take up to 30 s while the plugin finds it again.
-- **Permissions:** "Do you want to…" prompts show up in Doorman with Allow and Deny. The terminal keeps working as usual: whichever answer comes first wins. Questions (AskUserQuestion) stay in the terminal.
+- **Permissions:** "Do you want to…" prompts show up in Doorman with the full command or the diff of the edit, and **Allow**, **Always allow** (when Claude Code suggests a rule, such as `Bash(npm test:*)`, the same one its terminal offers) and **Deny**. The terminal keeps working as usual: whichever answer comes first wins. Questions (AskUserQuestion) stay in the terminal.
 - **Esc:** while a session is working (and only then), it asks Doorman once a second whether you pressed Esc on that agent, and if so ends the turn with Claude Code's own `$.turn.abort`, which also stops the tools running in it. Esc in Doorman still closes the slash-command picker, a line comment or an open window first.
 - **Plan usage:** it records the 5-hour and weekly windows in `~/.doorman/usage/` after each turn, and the sidebar shows them.
 
@@ -72,7 +72,7 @@ claude plugin uninstall habblaud-permissoes@habblaud
 claude plugin uninstall habblaud@habblaud
 ```
 
-The old `doorman-parar` plugin is now part of `doorman` (`claude plugin uninstall doorman-parar@doorman` if you had it). The old `doorman-parar` plugin is now part of `doorman`.
+The old `doorman-parar` plugin is now part of `doorman` (`claude plugin uninstall doorman-parar@doorman` if you had it).
 
 ### Desktop notifications
 
@@ -85,11 +85,11 @@ By default an agent takes its session name or folder name. To set your own names
 ```json
 [
   { "nome": "Support", "pasta": "C:\\Users\\you\\projects\\helpdesk" },
-  { "nome": "Data",    "pasta": "C:\\Users\\you\\projects\\analytics" }
+  { "nome": "Data",    "pasta": "C:\\Users\\you\\projects\\analytics", "grupo": "backoffice" }
 ]
 ```
 
-`agentes.json` is git-ignored. Folders without an open terminal don't appear.
+`agentes.json` is git-ignored. Folders without an open terminal don't appear. `grupo` is optional: it sets the project heading in the roster (see *Grouped by project*).
 
 ### Context window size
 
@@ -116,6 +116,7 @@ Without it, Doorman guesses: 1M when the model id asks for `[1m]`, 400k once a s
 - **Each agent has its own mark:** a colour and a simple shape derived from its name, the same in the roster, the timeline and the replay, so you recognise agents without reading.
 - **State at a glance:** a solid pill (blue working, amber waiting, green done for one minute or until you open it, grey idle), a ring that pulses around the mark while it works, and an amber row when it needs you. Under the name, the action in progress ("Editando fila.ts", "Rodando npm test") or how long it has been idle.
 - **Activity pulse:** tiny bars in the agent's colour for each minute of the last hour, next to its context percentage (amber at 70%, red at 90%).
+- **Grouped by project:** agents working in the same git repository (worktrees included) sit together under the repository's name; agents alone in their project go under **Other**. With no shared project, the roster is a plain list. `grupo` in `agentes.json` overrides the repository name.
 - **Switch agents from the keyboard:** **Ctrl+Tab** goes to the next agent, **Ctrl+Shift+Tab** to the previous one, wrapping around. **Alt+↓ / Alt+↑** do the same, for browsers that keep Ctrl+Tab for themselves.
 - **Collapse** with the icon next to the Doorman logo or **Ctrl+B**: the roster becomes a slim rail with each agent's mark and a state dot. Hover the rail and it works like a dock: the mark under the mouse grows and its neighbours grow a little less, so running the mouse down the rail sends a wave through the marks, while a small label slides alongside with the agent's name, state and what it's doing, so you don't need to open the roster. Hover the logo to expand the roster. The choice is saved.
 - **Subagents under their agent:** while an agent runs subagents (code reviewers, explorers…), each one gets a small row under it with its type and what it's doing right now ("revisor-codigo Leu fila.ts"). Click the row to open that agent with the subagent's card expanded.
@@ -125,8 +126,10 @@ Without it, Doorman guesses: 1M when the model id asks for `[1m]`, 400k once a s
 
 - A one-line team summary ("4 working, 1 done, 2 waiting for you, 1 idle").
 - **Today's scoreboard:** prompts you sent, commands run and files edited today, across all terminals, for the whole day: long conversations are counted from their first line of today, not just from the part Doorman displays. Terminals closed after Doorman saw them keep counting. The same numbers appear in the timeline and the day retrospective.
+- The **window title** counts the agents waiting for you, "(2) Doorman", so the taskbar tells you even with Doorman minimised.
 - In the agent header, the **context meter** with the exact count on hover ("333k of 1M tokens"). It drops right after a `/compact`, without waiting for the next reply.
-- Next to it, the **cache timer** ("Cache 42 min", then "Cache cold"). Every model call refreshes the conversation's prompt cache for 5 minutes or 1 hour (Doorman reads which one from the usage data). While it is warm, each new message rereads the whole context at a tenth of the price; once it goes cold, the next message pays full price to write it again. It turns amber in the last 2 minutes, so you know when to batch your next request instead of sending it later. When the cache is cold and the conversation fills 40% or more of the context window, an amber hint above the message box suggests `/compact` first: the next message rereads everything at full price anyway, so compacting then costs little, and every message after it rereads a much shorter summary.
+- Next to it, the **cache timer** ("Cache 42 min", then "Cache cold"). Every model call refreshes the conversation's prompt cache for 5 minutes or 1 hour (Doorman reads which one from the usage data). While it is warm, each new message rereads the whole context at a tenth of the price; once it goes cold, the next message pays full price to write it again. It turns amber in the last 2 minutes, so you know when to batch your next request instead of sending it later.
+- **Last test run:** when the agent runs tests (`npm test`, `vitest`, `pytest`, `go test`, `cargo test` and the like), a green "Tests passed, 3 min ago" or a red "Tests failed" badge appears. Click it to jump to that run in the Terminal tab. When the cache is cold and the conversation fills 40% or more of the context window, an amber hint above the message box suggests `/compact` first: the next message rereads everything at full price anyway, so compacting then costs little, and every message after it rereads a much shorter summary.
 
 ### Today's timeline
 
@@ -182,9 +185,9 @@ Press **Ctrl+K** (**⌘K** on macOS) or the search button. It searches all agent
 ### The code panel (right)
 
 - **One tab per file** the agent read or changed (the last six), with the file's real line numbers. Edited files open on the changed region, surrounded by the rest of the file: removed lines in red, added lines in green. The **+N −N** counter totals the session's changes.
-- **Terminal tab:** every command the agent runs, in full, with its description and output; "rodando…" while it runs. Searches (`grep`, `glob`) show up too, so you can follow even edits made by scripts.
+- **Terminal tab:** every command the agent runs, in full, with its description and output; "rodando…" while it runs. A command that failed turns red, with its output. Searches (`grep`, `glob`) show up too, so you can follow even edits made by scripts.
 - **Your tab stays put.** The panel never switches tabs on its own. When the agent touches another file or runs a command, that tab gets a **blue dot** and you open it when you want. Each tab remembers where you scrolled. If the tab you're reading changes out of view, a pill offers to take you there ("Linhas novas no Terminal", "Este arquivo mudou").
-- **Code toolbar:** file path, line count and changed lines, plus **next change**, **wrap long lines** and **copy path** (on the Terminal tab, **go to end**). Tabs show the file's language (TS, PY, SQL…). Binary files (images, PDFs) never become code tabs.
+- **Code toolbar:** file path, line count and changed lines, plus **next change**, **wrap long lines**, **copy path** and **open in editor** (on the Terminal tab, **go to end**). Open in editor runs `code -g file:line` on the first changed line; double-click a line number to open at that line. Set `DOORMAN_EDITOR=cursor` (or any editor that takes `-g file:line`) to use another one. It only opens files the agent touched or files inside its folder. Tabs show the file's language (TS, PY, SQL…). Binary files (images, PDFs) never become code tabs.
 - **Edits appear as they land:** when the agent edits the file you're viewing, the new lines are typed out in front of you (about a second and a half), then the panel settles. Claude Code writes each edit in one go, so this is a short replay of what just changed, not a delay; with reduce motion on, the lines simply appear.
 - **Comment on a line:** hover a line and click the **+** on the left, write your note and press **Send to agent** (or Ctrl+Enter). The agent receives the file, line number and line text along with your comment. Esc cancels. This is the fastest way to steer an agent mid-task: point at the exact line instead of describing it.
 - **Drag the divider** between the conversation and the code to resize; double-click resets it, arrow keys adjust it when focused. The width is saved.
@@ -197,7 +200,8 @@ Press **Ctrl+K** (**⌘K** on macOS) or the search button. It searches all agent
 - **Agent steps** (read, edited, ran, queried) as short lines with the file or command.
 - **Replies** rendered as Markdown: paragraphs, lists, bold, code and **tables**.
 - **Subagents** become a mini chat: a collapsible card with their name and task, and inside it every step and message of the subagent as it works, background ones included. It stays open while the subagent works and closes when it's done ("pronto, N passos", or "parado" if it was stopped); whatever you open or close stays that way.
-- **Permission requests** appear as an amber card with **Recusar** (deny) and **Permitir** (allow). Multiple-choice questions stay in the terminal.
+- **The agent's plan** stays pinned at the top: its task list ("3 of 7 tasks" and the one in progress), or the steps of the plan you approved in plan mode. Click it to see every item.
+- **Permission requests** appear as an amber card pinned above the message box, with the full command or the diff of the edit, so you know exactly what you approve. Buttons: **Deny**, **Always allow** (when Claude Code suggests a rule) and **Allow**, with the keys **1**, **2**, **3** as in the terminal. Multiple-choice questions stay in the terminal.
 
 ### The message box
 
@@ -206,6 +210,18 @@ Press **Ctrl+K** (**⌘K** on macOS) or the search button. It searches all agent
 - **Slash commands:** type **/** to open a picker with Claude Code's own commands (`/compact`, `/context`, `/clear`, `/model`…) plus every skill and custom command available to that agent: yours (`~/.claude/skills`, `~/.claude/commands`), the project's (`.claude/skills`, `.claude/commands` in the agent's folder) and those from enabled plugins (`plugin:skill`). Arrow keys pick, Tab or Enter completes, Esc closes. Skills and custom commands are sent as a plain request ("Use a skill X com: …"), which the agent always runs. Claude Code's built-in commands (marked *só no terminal*) can't run from a message, since Claude Code drops them, so Doorman doesn't send them: it copies the command to your clipboard and tells you to paste it in that agent's terminal.
 - **Attach files and images:** click the paperclip, drag files onto the panel, or **paste a copied image with Ctrl+V** (a screenshot, a photo from a chat). Attachments show as thumbnails above the box; × removes one. On send, the server saves each file to a temp folder (`doorman-anexos`, up to 20 MB each) and appends the paths to your prompt, so the agent opens them with its Read tool, which handles images and PDFs.
 - If the agent is busy, the prompt is queued and runs when it finishes the current task.
+
+### Keyboard
+
+| Keys | What it does |
+| --- | --- |
+| **1 / 2 / 3** | Answer the open permission request, in the order Claude Code's terminal uses: allow, always allow, deny. In a text field, add **Alt**. |
+| **W** (Alt+W in a text field) | Go to the next agent waiting for you. |
+| **Ctrl+Tab**, **Alt+↓ / Alt+↑** | Next or previous agent. |
+| **Ctrl+K** | Search every conversation. |
+| **Ctrl+B** | Collapse or expand the roster. |
+| **Esc** | Stop the open agent. |
+| **Enter / Shift+Enter / ↑** | Send, new line, repeat your last request. |
 
 ### On your phone (same Wi-Fi)
 
@@ -263,7 +279,8 @@ The page is a single file, `index.html`; the server is `server.mjs`.
 | Context window | `DOORMAN_CONTEXTO=1000000` (see above). |
 | Phone on the same Wi-Fi | `DOORMAN_CELULAR=1` (see *On your phone*). Off by default. |
 | Claude config folder | `CLAUDE_CONFIG_DIR=/path/to/.claude` |
-| Agent names and order | `agentes.json` (see above). |
+| Agent names, order and project | `agentes.json` (see above). |
+| Editor for "open in editor" | `DOORMAN_EDITOR=cursor`. Default `code` (VS Code). |
 | Colors | CSS variables at the top of `index.html` (`:root`). |
 | Demo team | The `AGENTES` list in `index.html` defines each sample agent (name, folder, state, files, opening script); `TAREFAS` defines what they do next, in a loop. |
 
@@ -296,10 +313,13 @@ doorman/
 - [x] Desktop notification when an agent finishes or needs you.
 - [x] English interface (Portuguese when the browser is in Portuguese).
 - [x] One Doorman plugin for prompts, permissions, Esc and plan usage.
-- [ ] A counter in the window title when an agent needs you.
-- [ ] Jump to the next agent waiting for you (Alt+↓) and approve with the keyboard.
+- [x] A counter in the window title when an agent needs you.
+- [x] Jump to the next agent waiting for you and approve with the keyboard.
+- [x] See the full command or diff before approving, and always allow from the page.
+- [x] Open the current file in your editor at the changed line.
+- [x] The agent's plan as a checklist, the last test run as a badge, and the roster grouped by project.
 - [ ] Review everything an agent changed in its folder before letting it commit.
-- [ ] Open the current file in your editor at the changed line.
+- [ ] Warn when two agents edit the same file.
 
 ## License
 

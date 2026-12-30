@@ -10,12 +10,14 @@
 //   POST /api/anexo                           grava um anexo do chat numa pasta temporária (a sessão lê pelo caminho)
 //   POST /api/permissions, GET .../:id/wait   hook de permissão do plugin doorman espera você aprovar ou recusar
 //   POST /api/mod/parar                       plugin doorman pergunta se você apertou Esc
+//   POST /api/editor                          abre no seu editor (DOORMAN_EDITOR, padrão code) um arquivo que o agente tocou
 // Sem esses plugins a torre funciona igual, só que para ver: mandar e aprovar continuam no terminal.
 //
 // Segurança: escuta só em 127.0.0.1, recusa Host que não seja local (DNS rebinding) e POST sem JSON (formulário
 // de outro site). Nada sai desta máquina.
 import { createServer } from 'node:http';
 import { readFileSync, readdirSync, statSync, openSync, readSync, closeSync, mkdirSync, writeFileSync } from 'node:fs';
+import { spawn } from 'node:child_process';
 import { join, extname, basename, dirname, resolve, sep } from 'node:path';
 import { homedir, tmpdir, networkInterfaces } from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -53,6 +55,22 @@ function lerConfig() {
   try { return JSON.parse(readFileSync(join(RAIZ, 'agentes.json'), 'utf8')).filter((a) => a && a.pasta); } catch { return []; }
 }
 const chavePasta = (p) => resolve(p).toLowerCase();
+// projeto de uma pasta, para agrupar a lista: o repositório git (uma worktree conta como o repositório principal); fora do git, nenhum
+const repos = new Map();
+export function repoDe(cwd, casa = homedir()) {
+  if (repos.has(cwd)) return repos.get(cwd);
+  let d = resolve(cwd), nome = null;
+  while (d && chavePasta(d) !== chavePasta(casa)) {
+    try {
+      const st = statSync(join(d, '.git'));
+      if (st.isDirectory()) nome = basename(d);
+      else { const g = /gitdir:\s*(.+)/.exec(readFileSync(join(d, '.git'), 'utf8'))?.[1]?.trim(); nome = g && /[\\/]worktrees[\\/]/.test(g) ? basename(resolve(d, g, '..', '..', '..')) : basename(d); }
+      break;
+    } catch { /* sem .git aqui: sobe uma pasta */ }
+    const cima = dirname(d); if (cima === d) break; d = cima;
+  }
+  repos.set(cwd, nome); return nome;
+}
 const pastaProjeto = (cwd) => join(CLAUDE, 'projects', cwd.replace(/[^a-zA-Z0-9]/g, '-'));
 
 // ---------- texto das respostas: markdown simples, escapado ----------
@@ -111,7 +129,7 @@ export function linhasEdicao(texto, antes, depois) {
 // ---------- uma sessão: lê a conversa aos poucos e mantém o andar ----------
 const sessoes = new Map(); // sessionId -> estado
 export function novaSessao(id) {
-  return { id, arq: null, pos: 0, resto: '', fio: [], abas: new Map(), aba: null, versao: 0, mais: 0, menos: 0, subs: new Map(), ferr: new Map(), term: [], rodando: new Map(), contexto: 0, ctxMax: 0, modelo: '', vistas: new Set(), gasto: null, ultima: 0, ttl: 0, ultimas: [] };
+  return { id, arq: null, pos: 0, resto: '', fio: [], abas: new Map(), aba: null, versao: 0, mais: 0, menos: 0, subs: new Map(), ferr: new Map(), term: [], rodando: new Map(), contexto: 0, ctxMax: 0, modelo: '', vistas: new Set(), gasto: null, ultima: 0, ttl: 0, ultimas: [], plano: null, testando: new Map(), testes: null };
 }
 function abre(s, caminho, linhas) {
   s.abas.delete(caminho); s.abas.set(caminho, linhas);
@@ -126,7 +144,7 @@ function poe(s, m) { if (m.t === 'voce' || m.t === 'texto') { s.ultimas.push({ t
 
 // o passo como aparece na conversa ("Leu fila.ts"); null para o que não vale mostrar
 export function passoDe(n, i = {}) {
-  if (/^(TodoWrite|ToolSearch|SubagentHandback)$/.test(n)) return null;
+  if (/^(TodoWrite|TaskCreate|TaskUpdate|TaskList|TaskGet|ToolSearch|SubagentHandback)$/.test(n)) return null;
   if (n === 'Read') return { verbo: 'Leu', alvo: nomeArq(i.file_path) };
   if (/^(Edit|MultiEdit|Write|NotebookEdit)$/.test(n)) return { verbo: 'Editou', alvo: nomeArq(i.file_path || i.notebook_path) };
   if (n === 'Bash' || n === 'PowerShell') return { verbo: 'Rodou', alvo: curto(i.description || i.command) };
@@ -134,9 +152,35 @@ export function passoDe(n, i = {}) {
   if (n === 'Agent' || n === 'Task') return { verbo: 'Chamou', alvo: i.subagent_type || 'subagente' };
   return { verbo: 'Usou', alvo: curto(n.replace(/^mcp__/, '').replace(/__/g, ' ')) };
 }
+// o plano do agente: a lista de tarefas (TodoWrite, ou TaskCreate/TaskUpdate nas versões novas) ou o plano do modo plano
+const limpaMd = (t) => curto(String(t || '').replace(/[*`_]+/g, '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1'), 140);
+export function itensDoPlano(md) { // ExitPlanMode: os itens numerados de primeiro nível; sem eles, os marcadores; sem eles, os títulos ##
+  const ls = String(md || '').replace(/\r/g, '').split('\n');
+  for (const re of [/^\d+[.)]\s+(.+)/, /^[-*]\s+(.+)/, /^##\s+(.+)/]) {
+    const it = ls.map((l) => re.exec(l)?.[1]).filter(Boolean).map(limpaMd).filter((x) => !/^contexto$/i.test(x));
+    if (it.length >= 2) return it.slice(0, 15);
+  }
+  return [];
+}
+function anotaPlano(s, n, i) {
+  if (n === 'TodoWrite' && Array.isArray(i.todos)) s.plano = { tipo: 'tarefas', itens: i.todos.map((x) => ({ txt: limpaMd(x.content), st: x.status, ativo: limpaMd(x.activeForm) })) };
+  else if (n === 'TaskCreate') { // shortcut: os ids das tarefas são contados em ordem (1, 2, 3...), como o Claude Code numera; se ele mudar a numeração, o checklist erra o item
+    if (s.plano?.tipo !== 'tarefas' || !s.plano.porId) s.plano = { tipo: 'tarefas', itens: [], porId: true };
+    s.plano.itens.push({ id: String(s.plano.itens.length + 1), txt: limpaMd(i.subject || i.description), st: 'pending', ativo: limpaMd(i.activeForm) });
+  } else if (n === 'TaskUpdate' && s.plano?.porId) {
+    const it = s.plano.itens.find((x) => x.id === String(i.taskId)); if (it && i.status) it.st = i.status === 'deleted' ? 'removida' : i.status;
+    if (it && i.subject) it.txt = limpaMd(i.subject);
+  } else if (n === 'ExitPlanMode') {
+    const itens = itensDoPlano(i.plan); if (!itens.length) return;
+    s.plano = { tipo: 'plano', titulo: limpaMd(/^#\s+(.+)/m.exec(String(i.plan))?.[1] || ''), itens: itens.map((txt) => ({ txt })) };
+  }
+}
+// comandos que rodam testes: o último de cada agente vira o selo verde ou vermelho no cabeçalho
+export const TESTE = /(^|[\s;&|(])((npm|pnpm|yarn|bun)\s+(run\s+)?test\b|npx\s+(vitest|jest|playwright\s+test)\b|vitest\b|jest\b|pytest\b|python3?\s+-m\s+(pytest|unittest)\b|go\s+test\b|cargo\s+test\b|dotnet\s+test\b|mvnw?\s+([-\w.=]+\s+)*test\b|gradlew?\s+test\b|node\s+--test\b|node\s+\S*\.test\.[cm]?js\b|deno\s+test\b|rspec\b|phpunit\b|claude\s+plugin\s+test\b)/;
 function ferramenta(s, b) {
   const i = b.input || {}, n = b.name;
   let m;
+  anotaPlano(s, n, i);
   if (n === 'Read') {
     const t = lerArquivo(i.file_path);
     if (t != null) { const de = Math.max(0, (i.offset || 1) - 1); abre(s, i.file_path, ctx(t.split('\n').slice(de, de + (i.limit || 400)), de)); }
@@ -151,6 +195,8 @@ function ferramenta(s, b) {
     s.mais += ls.length; abre(s, i.file_path, ls);
   } else if (n === 'Bash' || n === 'PowerShell') {
     terminal(s, b.id, i.description, String(i.command || ''));
+    const l1 = String(i.command || '').split('\n')[0]; // só a 1ª linha: o corpo de um heredoc não é o comando que roda
+    if (TESTE.test(l1)) s.testando.set(b.id, l1);
   } else if (n === 'Grep' || n === 'Glob') {
     terminal(s, b.id, '', `${n.toLowerCase()} "${i.pattern}"${i.path ? ' ' + i.path : ''}`);
   } else if (n === 'Agent' || n === 'Task') {
@@ -178,11 +224,14 @@ export function saidaDe(conteudo) {
   const ls = t.replace(/\r/g, '').replace(/\n+$/, '').split('\n');
   return ls.length > SAIDA_MAX ? [...ls.slice(0, SAIDA_MAX), `… mais ${ls.length - SAIDA_MAX} linhas`] : ls;
 }
-function terminou(s, b) {
+function terminou(s, b, d) {
+  const tc = s.testando.get(b.tool_use_id);
+  if (tc) { s.testando.delete(b.tool_use_id); s.testes = { cmd: curto(tc, 160), ok: !b.is_error, quando: Date.parse(d?.timestamp) || Date.now() }; }
   const espera = s.rodando.get(b.tool_use_id); if (!espera) return;
   s.rodando.delete(b.tool_use_id);
   const i = s.term.indexOf(espera), ls = saidaDe(b.content);
   const tipo = b.is_error ? 'err' : 'out';
+  if (b.is_error) for (let k = i - 1; k >= 0; k--) if (s.term[k].tipo === 'cmd') { s.term[k].falhou = true; break; } // o comando fica vermelho
   if (i >= 0) s.term.splice(i, 1, ...(ls.length && ls[0] !== '' ? ls : ['(sem saída)']).map((txt) => ({ txt, tipo })));
   if (s.term.length > TERM_MAX) s.term.splice(0, s.term.length - TERM_MAX);
   abre(s, 'Terminal', s.term);
@@ -249,7 +298,7 @@ export function linha(s, d) {
     for (const b of c) {
       if (b.type === 'text' && b.text?.trim() && !b.text.startsWith('<')) poe(s, { t: 'voce', v: b.text });
       if (b.type === 'tool_result') {
-        terminou(s, b);
+        terminou(s, b, d);
         const m = s.ferr.get(b.tool_use_id); s.ferr.delete(b.tool_use_id);
         if (m) { m.agora = false; if (m.t === 'sub' && !d.toolUseResult?.isAsync) { m.ativo = false; } } // em segundo plano: o fim vem do .meta.json
       }
@@ -348,13 +397,30 @@ function abertas() {
 const presenca = new Map(); // sessionId -> último pedido do plugin de mensagens
 const caixa = new Map();    // sessionId -> [{id, text}]
 const entregando = new Map(); // id -> {session, text, quando}
-const pedidos = new Map();  // id da permissão -> {session, tool, input, decisao, visto}
+const pedidos = new Map();  // id da permissão -> {session, tool, input, sugs, decisao, sugestao, visto}
 let paginaVista = 0;
 const paradas = new Map(); // sessionId -> quando você apertou Esc na página
 const vigia = new Map();   // sessionId -> última pergunta de Esc do plugin doorman (só pergunta enquanto a sessão trabalha)
 // 45 s: depois de o Doorman reiniciar, o plugin só volta a perguntar a cada 30 s até reencontrá-lo
 const temPlugin = (id) => Date.now() - (presenca.get(id) || 0) < 45_000;
 
+// o que exatamente está sendo pedido: o comando inteiro, o diff da edição ou o endereço
+export function detalhePedido(tool, i) {
+  if (tool === 'Bash' || tool === 'PowerShell') return { tipo: 'cmd', txt: String(i.command || '').slice(0, 4000), desc: curto(i.description, 200) };
+  if (tool === 'Edit' || tool === 'MultiEdit') {
+    const t = lerArquivo(i.file_path), eds = tool === 'Edit' ? [i] : i.edits || [];
+    const ls = eds.flatMap((e, k) => { const l = linhasEdicao(t, e.old_string || '', e.new_string || ''); return eds.length > 1 && k ? [{ txt: '…', tipo: 'ctx' }, ...l] : l; });
+    return { tipo: 'diff', arq: i.file_path, linhas: ls.slice(0, 120) };
+  }
+  if (tool === 'Write') return { tipo: 'diff', arq: i.file_path, linhas: String(i.content || '').replace(/\r/g, '').split('\n').slice(0, 60).map((txt, k) => ({ txt, tipo: 'add', n: k + 1 })) };
+  if (tool === 'WebFetch') return { tipo: 'cmd', txt: String(i.url || ''), desc: curto(i.prompt, 200) };
+  const j = JSON.stringify(i, null, 2); return j && j !== '{}' ? { tipo: 'cmd', txt: j.slice(0, 2000) } : null;
+}
+// "Sempre permitir": a primeira regra que o próprio Claude Code sugeriu, como ele mostra ("Bash(npm test:*)")
+export function regraSugerida(sugs) {
+  const k = (sugs || []).findIndex((x) => x?.type === 'addRules' && x.behavior === 'allow' && x.rules?.length);
+  return k < 0 ? null : { k, txt: sugs[k].rules.map((r) => r.ruleContent ? `${r.toolName}(${r.ruleContent})` : r.toolName).join(', ') };
+}
 function textoPedido(tool, i) {
   if (tool === 'Bash' || tool === 'PowerShell') return `Quer rodar: ${curto(i.command, 240)}`;
   if (/^(Edit|MultiEdit|Write|NotebookEdit)$/.test(tool)) return `Quer editar ${nomeArq(i.file_path || i.notebook_path)}`;
@@ -388,9 +454,10 @@ function estado() {
     const agoraMin = minutoDe(Date.now());
     if (meus.length || sess.status === 'waiting') dia.esp.add(agoraMin);
     const fio = s.fio.concat((caixa.get(sess.sessionId) || []).concat([...entregando.values()].filter((e) => e.session === sess.sessionId)).map((e) => ({ t: 'voce', v: e.text, pendente: true })),
-      meus.map(([id, p]) => ({ t: 'pede', id, v: textoPedido(p.tool, p.input), sim: 'Permitir', nao: 'Recusar' })));
+      meus.map(([id, p]) => ({ t: 'pede', id, v: textoPedido(p.tool, p.input), sim: 'Permitir', nao: 'Recusar', detalhe: detalhePedido(p.tool, p.input), sempre: regraSugerida(p.sugs)?.txt || null })));
     return {
-      id: sess.sessionId, nome: cfg?.nome || sess.name || basename(sess.cwd), pasta: sess.cwd, sessao: sess.name || '',
+      id: sess.sessionId, nome: cfg?.nome || sess.name || basename(sess.cwd), pasta: sess.cwd, sessao: sess.name || '', grupo: cfg?.grupo || repoDe(sess.cwd),
+      plano: s.plano, testes: s.testes,
       estado: meus.length ? 'esperando' : ESTADO[sess.status] || 'trabalhando',
       linhas: Object.fromEntries(s.abas), aba: s.aba, versao: s.versao, mais: s.mais, menos: s.menos,
       subs: [...s.subs.values()].filter((x) => x.m.ativo).map(({ m }) => ({ id: m.id, nome: m.nome, faz: m.passos.at(-1)?.t === 'passo' ? `${m.passos.at(-1).verbo} ${m.passos.at(-1).alvo}` : m.tarefa })), fio, ultimas: s.ultimas, plugin: temPlugin(sess.sessionId),
@@ -615,9 +682,23 @@ ${erros.n >= 20 ? `<p style="color:#ffb547">${L('Muitas tentativas erradas. Tent
   if (p === '/api/permissao' && req.method === 'POST') {
     const { id, r } = await corpo(req), ped = pedidos.get(id);
     if (!ped) return json(res, 404, {});
-    ped.decisao = r === 'sim' ? 'allow' : 'deny'; return json(res, 200, {});
+    ped.decisao = r === 'sim' || r === 'sempre' ? 'allow' : 'deny';
+    if (r === 'sempre') ped.sugestao = regraSugerida(ped.sugs)?.k; // o hook aplica a regra que o Claude Code sugeriu, pela posição
+    return json(res, 200, {});
   }
 
+  if (p === '/api/editor' && req.method === 'POST') { // só arquivos que o agente leu ou editou, ou que estão na pasta dele
+    const { id, arq, linha } = await corpo(req), s = sessoes.get(id), alvo = typeof arq === 'string' ? resolve(arq) : '';
+    if (!s || !alvo) return json(res, 404, {});
+    const dele = [...s.abas.keys()].some((k) => k !== 'Terminal' && chavePasta(k) === chavePasta(alvo)) || (s.pasta && chavePasta(alvo).startsWith(chavePasta(s.pasta) + sep));
+    let arquivo = false; try { arquivo = statSync(alvo).isFile(); } catch { /* não existe */ }
+    if (!dele || !arquivo || /["&|<>^%!\r\n`$]/.test(alvo)) return json(res, 403, { erro: 'arquivo' }); // nada que o shell do Windows interprete
+    const editor = process.env.DOORMAN_EDITOR || 'code', ln = Math.max(1, Math.min(1e7, Number.parseInt(linha, 10) || 1));
+    const win = process.platform === 'win32'; // code/cursor no Windows são .cmd: precisam do shell, por isso o caminho vai entre aspas e sem caracteres especiais
+    try { const c = spawn(editor, ['-g', win ? `"${alvo}:${ln}"` : `${alvo}:${ln}`], { shell: win, detached: true, stdio: 'ignore', windowsHide: true }); c.on('error', () => {}); c.unref(); }
+    catch { return json(res, 500, { erro: 'editor' }); }
+    return json(res, 200, { ok: true, editor });
+  }
   if (p === '/api/parar' && req.method === 'POST') { // Esc na página: o plugin doorman interrompe o turno
     const { id } = await corpo(req); if (!id) return json(res, 400, {});
     paradas.set(id, Date.now());
@@ -649,7 +730,7 @@ ${erros.n >= 20 ? `<p style="color:#ffb547">${L('Muitas tentativas erradas. Tent
     const b = await corpo(req);
     // Pergunta (AskUserQuestion) fica no terminal; sem a página aberta, o pedido não tem quem responda
     if (b.tool_name === 'AskUserQuestion' || Date.now() - paginaVista > 10_000 || !sessoes.has(b.session_id)) return json(res, 409, {});
-    const id = randomUUID(); pedidos.set(id, { session: b.session_id, tool: b.tool_name, input: b.tool_input || {}, visto: Date.now() });
+    const id = randomUUID(); pedidos.set(id, { session: b.session_id, tool: b.tool_name, input: b.tool_input || {}, sugs: Array.isArray(b.permission_suggestions) ? b.permission_suggestions : [], visto: Date.now() });
     return json(res, 201, { id });
   }
   const w = /^\/api\/permissions\/([^/]+)\/wait$/.exec(p);
@@ -659,7 +740,7 @@ ${erros.n >= 20 ? `<p style="color:#ffb547">${L('Muitas tentativas erradas. Tent
     while (!ped.decisao && Date.now() < ate) { ped.visto = Date.now(); await espera(300); }
     if (!ped.decisao) return json(res, 200, { status: 'pending' });
     pedidos.delete(decodeURIComponent(w[1]));
-    return json(res, 200, { status: 'decided', behavior: ped.decisao });
+    return json(res, 200, { status: 'decided', behavior: ped.decisao, ...(Number.isInteger(ped.sugestao) ? { suggestion: ped.sugestao } : {}) });
   }
   if (p.startsWith('/api/')) return json(res, 404, {});
 

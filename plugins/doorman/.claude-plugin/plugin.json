@@ -1,6 +1,6 @@
 {
   "name": "doorman",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Connects your Claude Code sessions to Doorman: send prompts, approve permissions, stop with Esc and see plan usage from the Doorman page.",
   "author": { "name": "julioaguiar07", "url": "https://github.com/julioaguiar07" },
   "homepage": "https://github.com/julioaguiar07/doorman#readme",

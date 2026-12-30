@@ -16,10 +16,13 @@ export function trim(v, max = 8_000, depth = 0) {
   return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, trim(x, max, depth + 1)]));
 }
 
-/** Saída do hook para a decisão do Doorman; undefined = não decide (vale o terminal). */
-export function output(behavior) {
+/** Saída do hook para a decisão do Doorman; undefined = não decide (vale o terminal). "Sempre permitir" volta como
+ * a posição da sugestão que o próprio Claude Code mandou, e é ela que vira a regra. */
+export function output(behavior, suggestion, suggestions) {
   if (behavior !== 'allow' && behavior !== 'deny') return undefined;
   const decision = behavior === 'allow' ? { behavior } : { behavior, message: 'Denied in Doorman.' };
+  const rule = behavior === 'allow' && Number.isInteger(suggestion) && Array.isArray(suggestions) ? suggestions[suggestion] : undefined;
+  if (rule && typeof rule === 'object') decision.updatedPermissions = [rule];
   return { hookSpecificOutput: { hookEventName: 'PermissionRequest', decision } };
 }
 
@@ -39,13 +42,13 @@ async function main() {
   const fim = Date.now() + (Number.isFinite(t) && t > 0 ? Math.min(t, 1_800) : 300) * 1_000;
   const reg = await call(`${base}/api/permissions`, {
     method: 'POST', headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ session_id: input.session_id, tool_name: input.tool_name, tool_input: trim(input.tool_input ?? {}) }),
+    body: JSON.stringify({ session_id: input.session_id, tool_name: input.tool_name, tool_input: trim(input.tool_input ?? {}), permission_suggestions: input.permission_suggestions }),
   }, 2_000);
   if (!reg?.id) return;
   while (Date.now() < fim) {
     const r = await call(`${base}/api/permissions/${encodeURIComponent(reg.id)}/wait?timeout=25`, {}, 30_000);
     if (!r) return; // Doorman caiu ou esqueceu o pedido (respondido no terminal)
-    if (r.status === 'decided') { const o = output(r.behavior); if (o) process.stdout.write(JSON.stringify(o)); return; }
+    if (r.status === 'decided') { const o = output(r.behavior, r.suggestion, input.permission_suggestions); if (o) process.stdout.write(JSON.stringify(o)); return; }
   }
 }
 
