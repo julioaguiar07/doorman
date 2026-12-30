@@ -21,7 +21,7 @@
   --primary:#1d1d1f; --primary-ink:#fdfdfc;
   --warn:#f2a516; --warn-soft:#fdf4e2; --warn-line:#efd7a3; --warn-text:#7d4b00;
   --ok:#1f9d55; --ok-soft:#e6f5ec; --ok-line:#b3e0c5; --ok-text:#146c3b;
-  --sub:#0f8f86; --sub-soft:#ddf3f1; --sub-text:#0b625c; --red:#d1293d; --red-soft:#fdeaec; --red-text:#a3162a; --ouro:#f5b700; --pato:#ffd43b; --pato-bico:#f76707; --pato-olho:#1d1d1f;
+  --sub:#0f8f86; --sub-soft:#ddf3f1; --sub-text:#0b625c; --red:#d1293d; --red-soft:#fdeaec; --red-text:#a3162a; --ouro:#f5b700; --tubo:#050507; --flash:#f4f7ff; --varredura:rgba(0,0,0,.13); --glitch-1:#ff2d55; --glitch-2:#00e5ff; --pato:#ffd43b; --pato-bico:#f76707; --pato-olho:#1d1d1f;
   --code-bg:#1e1e1f; --code-bar:#252527; --code-ink:#d6d6d6; --code-no:#6e6e73; --code-no-2:#a1a1a6; --code-line:#323235; --code-hover:#2a2a2c; --code-btn:#323235; --code-btn-2:#3d3d41;
   --add-bg:#1d3a2a; --add-ink:#86e1ad; --del-bg:#3d1f25; --del-ink:#ff9da8;
   --k:#c586c0; --s:#ce9178; --f:#dcdcaa; --t:#4ec9b0; --n:#b5cea8; --c:#7ca668;
@@ -197,9 +197,25 @@ html[data-lado="fecha"]::view-transition-new(lado),html[data-lado="abre"]::view-
 .placar .q42::after{content:attr(data-dica);position:absolute;top:calc(100% + 4px);left:0;font-size:11px;font-weight:600;color:var(--ouro);white-space:nowrap;pointer-events:none;animation:some42 4.5s ease-in forwards}
 @keyframes some42{0%,70%{opacity:1}100%{opacity:0}}
 .av .m-px{display:none}html[data-pixel] .av .m-px{display:block}html[data-pixel] .av .m-vet{display:none}
-/* modo pixel: a página toda em blocos (filtro SVG #pixel) e cara de jogo antigo: cantos retos, sombra dura, sem suavização */
-html[data-pixel] body,html[data-pixel] dialog[open]{filter:url(#pixel)}
-html[data-pixel] *,html[data-pixel] *::before,html[data-pixel] *::after{border-radius:0!important;transition:none!important;-webkit-font-smoothing:none}
+/* modo pixel (←↓→↑ ×3): fontes pixel nítidas, cantos retos, sombra dura e linhas de TV de tubo */
+@font-face{font-family:'Pixelify Sans';src:url(brand/fonts/PixelifySans.ttf) format('truetype');font-weight:400 700;font-display:block}
+@font-face{font-family:'VT323';src:url(brand/fonts/VT323-Regular.ttf) format('truetype');font-display:block}
+html[data-pixel]{--sans:'Pixelify Sans',monospace;--display:'Pixelify Sans',monospace;--mono:'VT323',monospace}
+html[data-pixel] *{font-size-adjust:.5}
+html[data-pixel] .busca-btn kbd{display:none}
+html[data-pixel] *,html[data-pixel] *::before,html[data-pixel] *::after{border-radius:0!important;transition:none!important}
+html[data-pixel] body::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:none;background:repeating-linear-gradient(to bottom,transparent 0 2px,var(--varredura) 2px 3px)}
+/* a viagem: treme, separa as cores, fecha numa linha como TV desligando; depois o ano pisca e a tela reabre num clarão */
+html[data-viagem]{background:var(--tubo)}
+html[data-viagem="ida"] body{animation:treme .6s steps(10),desliga .35s .6s ease-in forwards}
+html[data-viagem="volta"] body{animation:religa .45s .5s ease-out both}
+@keyframes treme{0%,100%{transform:none;filter:none}20%{transform:translate(-6px,2px) skewX(4deg);filter:drop-shadow(5px 0 0 var(--glitch-1)) drop-shadow(-5px 0 0 var(--glitch-2))}40%{transform:translate(5px,-3px);filter:drop-shadow(-7px 0 0 var(--glitch-1)) drop-shadow(7px 0 0 var(--glitch-2)) saturate(2)}60%{transform:translate(-3px,0) skewX(-6deg);filter:drop-shadow(4px 0 0 var(--glitch-2)) hue-rotate(90deg)}80%{transform:translate(4px,3px);filter:drop-shadow(-4px 0 0 var(--glitch-1)) contrast(1.6)}}
+@keyframes desliga{0%{transform:none;filter:brightness(1)}60%{transform:scaleY(.006);filter:brightness(5)}100%{transform:scale(0,.006);filter:brightness(8)}}
+@keyframes religa{0%{transform:scale(1,.006);filter:brightness(6)}100%{transform:none;filter:none}}
+.viagem{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:var(--tubo);pointer-events:none;animation:clarao .95s forwards}
+.viagem b{font:700 clamp(72px,14vw,180px)/1 'Pixelify Sans',monospace;color:var(--ouro);letter-spacing:.04em;text-shadow:6px 6px 0 var(--glitch-1),-6px -6px 0 var(--glitch-2);animation:pisca .5s steps(2) both}
+@keyframes clarao{0%,48%{opacity:1;background:var(--tubo)}55%{opacity:1;background:var(--flash)}100%{opacity:0;background:var(--flash)}}
+@keyframes pisca{0%{opacity:0;transform:scale(.6)}50%{opacity:1;transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}
 html[data-pixel] .painel,html[data-pixel] .btn,html[data-pixel] .busca-btn,html[data-pixel] .envio form,html[data-pixel] .pede,html[data-pixel] .pato-fala{box-shadow:4px 4px 0 var(--line-2)!important}
 .envio{position:relative}
 .pato-c{position:absolute;bottom:100%;right:max(26px,calc((100% - 740px)/2 + 8px));z-index:3;display:flex;flex-direction:row-reverse;align-items:center;gap:8px;pointer-events:none}
@@ -599,7 +615,6 @@ html[data-pixel] .painel,html[data-pixel] .btn,html[data-pixel] .busca-btn,html[
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="pixel" x="0" y="0" width="1" height="1"><feFlood x="0" y="0" width="1" height="1"/><feComposite width="2" height="2"/><feTile result="grade"/><feComposite in="SourceGraphic" in2="grade" operator="in"/><feMorphology operator="dilate" radius="0.5"/></filter></svg>
 <!-- Travou? Explique para o pato: Ctrl+Shift+D. Stuck? Explain it to the duck: Ctrl+Shift+D. -->
 <noscript><p style="padding:24px">Doorman needs JavaScript turned on to show your agents.</p></noscript>
 <div class="app" id="app">
@@ -1440,7 +1455,16 @@ addEventListener('keydown',(e)=>{ if(e.ctrlKey||e.metaKey||e.shiftKey||!sel||doc
 { const seq='ArrowLeft ArrowDown ArrowRight ArrowUp '.repeat(3).trim(); let ult=[];
   addEventListener('keydown',(e)=>{ if(!/^Arrow/.test(e.key)||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target.closest?.('input,textarea,select,[contenteditable]')){ if(!/^Arrow/.test(e.key)) ult=[]; return; }
     ult.push(e.key); ult=ult.slice(-12); if(ult.join(' ')!==seq) return; ult=[];
-    if(document.documentElement.dataset.pixel!==undefined) delete document.documentElement.dataset.pixel; else document.documentElement.dataset.pixel=''; }); }
+    viaja(); }); }
+let viajando=false;
+async function viaja(){ if(viajando) return; viajando=true; const h=document.documentElement, ida=h.dataset.pixel===undefined;
+  const troca=()=>{ if(ida) h.dataset.pixel=''; else delete h.dataset.pixel; };
+  const fontes=Promise.all(["16px 'Pixelify Sans'","16px VT323"].map(f=>document.fonts.load(f))).catch(()=>{});
+  if(QUIETO.matches){ await fontes; troca(); viajando=false; return; }
+  h.dataset.viagem='ida'; await Promise.all([espera(950),fontes]);
+  const v=document.createElement('div'); v.className='viagem'; v.setAttribute('aria-hidden','true'); v.innerHTML=`<b>${ida?1985:new Date().getFullYear()}</b>`;
+  h.appendChild(v); troca(); h.dataset.viagem='volta';
+  await espera(1000); v.remove(); delete h.dataset.viagem; viajando=false; }
 // pato de borracha (Ctrl+Shift+D): fica no canto da conversa; se o agente pensa por muito tempo, sugere explicar o problema para ele
 const FALAS=['Quack.','Me explica linha por linha.','E se você ler o erro de novo, em voz alta?','Já conferiu se salvou o arquivo?','Quack quack. (isso é um sim)','Qual foi a última coisa que funcionou?'];
 let patoFalou=null, patoTempo=0;
