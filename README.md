@@ -12,7 +12,7 @@ Doorman puts the whole team on one screen. Every open terminal becomes an agent 
 - **Local and dependency-free.** One HTML file and one Node server (`node server.mjs`), no `npm install`. It listens on `127.0.0.1` only (unless you turn on phone access) and never sends anything off your machine.
 - **Demo included.** Open `index.html` as a plain file and it runs a simulated team, so you can try it without any sessions.
 
-> The interface follows your browser's language: English by default, Brazilian Portuguese when the browser is set to Portuguese. To add a language, add a dictionary next to `EN` at the top of the script in `index.html`.
+> The interface follows your browser's language: English by default, Brazilian Portuguese when the browser is set to Portuguese. The **EN / PT** button at the top right switches it, and Doorman remembers your choice. To add a language, add a dictionary next to `EN` at the top of the script in `index.html`.
 
 ## Why orchestration needs its own screen
 
