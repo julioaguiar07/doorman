@@ -197,6 +197,10 @@ html[data-lado="fecha"]::view-transition-new(lado),html[data-lado="abre"]::view-
 .placar .q42::after{content:attr(data-dica);position:absolute;top:calc(100% + 4px);left:0;font-size:11px;font-weight:600;color:var(--ouro);white-space:nowrap;pointer-events:none;animation:some42 4.5s ease-in forwards}
 @keyframes some42{0%,70%{opacity:1}100%{opacity:0}}
 .av .m-px{display:none}html[data-pixel] .av .m-px{display:block}html[data-pixel] .av .m-vet{display:none}
+/* modo pixel: a página toda em blocos (filtro SVG #pixel) e cara de jogo antigo: cantos retos, sombra dura, sem suavização */
+html[data-pixel] body,html[data-pixel] dialog[open]{filter:url(#pixel)}
+html[data-pixel] *,html[data-pixel] *::before,html[data-pixel] *::after{border-radius:0!important;transition:none!important;-webkit-font-smoothing:none}
+html[data-pixel] .painel,html[data-pixel] .btn,html[data-pixel] .busca-btn,html[data-pixel] .envio form,html[data-pixel] .pede,html[data-pixel] .pato-fala{box-shadow:4px 4px 0 var(--line-2)!important}
 .envio{position:relative}
 .pato-c{position:absolute;bottom:100%;right:max(26px,calc((100% - 740px)/2 + 8px));z-index:3;display:flex;flex-direction:row-reverse;align-items:center;gap:8px;pointer-events:none}
 .painel:has(.pede.aberto) .pato-c{display:none}
@@ -595,6 +599,7 @@ html[data-lado="fecha"]::view-transition-new(lado),html[data-lado="abre"]::view-
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="pixel" x="0" y="0" width="1" height="1"><feFlood x="0" y="0" width="1" height="1"/><feComposite width="2" height="2"/><feTile result="grade"/><feComposite in="SourceGraphic" in2="grade" operator="in"/><feMorphology operator="dilate" radius="0.5"/></filter></svg>
 <!-- Travou? Explique para o pato: Ctrl+Shift+D. Stuck? Explain it to the duck: Ctrl+Shift+D. -->
 <noscript><p style="padding:24px">Doorman needs JavaScript turned on to show your agents.</p></noscript>
 <div class="app" id="app">
