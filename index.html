@@ -21,7 +21,7 @@
   --primary:#1d1d1f; --primary-ink:#fdfdfc;
   --warn:#f2a516; --warn-soft:#fdf4e2; --warn-line:#efd7a3; --warn-text:#7d4b00;
   --ok:#1f9d55; --ok-soft:#e6f5ec; --ok-line:#b3e0c5; --ok-text:#146c3b;
-  --sub:#0f8f86; --sub-soft:#ddf3f1; --sub-text:#0b625c; --red:#d1293d; --red-soft:#fdeaec; --red-text:#a3162a; --ouro:#f5b700; --tubo:#050507; --flash:#f4f7ff; --varredura:rgba(0,0,0,.22); --glitch-1:#ff2d55; --glitch-2:#00e5ff; --pato:#ffd43b; --pato-bico:#f76707; --pato-olho:#1d1d1f;
+  --sub:#0f8f86; --sub-soft:#ddf3f1; --sub-text:#0b625c; --red:#d1293d; --red-soft:#fdeaec; --red-text:#a3162a; --ouro:#f5b700; --tubo:#050507; --flash:#f4f7ff; --varredura:rgba(0,0,0,.16); --faixa:rgba(255,255,255,.07); --glitch-1:#ff2d55; --glitch-2:#00e5ff; --pato:#ffd43b; --pato-bico:#f76707; --pato-olho:#1d1d1f;
   --code-bg:#1e1e1f; --code-bar:#252527; --code-ink:#d6d6d6; --code-no:#6e6e73; --code-no-2:#a1a1a6; --code-line:#323235; --code-hover:#2a2a2c; --code-btn:#323235; --code-btn-2:#3d3d41;
   --add-bg:#1d3a2a; --add-ink:#86e1ad; --del-bg:#3d1f25; --del-ink:#ff9da8;
   --k:#c586c0; --s:#ce9178; --f:#dcdcaa; --t:#4ec9b0; --n:#b5cea8; --c:#7ca668;
@@ -207,7 +207,13 @@ html[data-pixel] .fonte,html[data-pixel] .pede .det{font-size:15px;line-height:1
 html[data-pixel] .busca-btn kbd{display:none}
 html[data-pixel] .lista .pilula,html[data-pixel] .busca-btn *,html[data-pixel] .lista .pc,html[data-pixel] .lista .faz,html[data-pixel] .lista .subs *{font-size-adjust:.48}
 html[data-pixel] *,html[data-pixel] *::before,html[data-pixel] *::after{border-radius:0!important;transition:none!important}
-html[data-pixel] body::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:none;background:repeating-linear-gradient(to bottom,transparent 0 2px,var(--varredura) 2px 4px),radial-gradient(ellipse at center,transparent 60%,var(--varredura) 100%)}
+html[data-pixel] body::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:none;background:repeating-linear-gradient(to bottom,transparent 0 2px,var(--varredura) 2px 4px),radial-gradient(ellipse at center,transparent 60%,var(--varredura) 100%);animation:tremula .12s steps(2) infinite,salto 9s steps(1) infinite}
+/* clichês de TV de tubo: tremulação leve, faixa clara que rola de cima a baixo, e de vez em quando a imagem dá um salto */
+html[data-pixel] body::before{content:"";position:fixed;left:0;right:0;top:-30%;height:30%;z-index:2147483646;pointer-events:none;background:linear-gradient(to bottom,transparent,var(--faixa) 45%,var(--faixa) 55%,transparent);animation:rola 7s linear infinite}
+@keyframes tremula{0%{opacity:.92}100%{opacity:1}}
+@keyframes rola{0%{transform:translateY(0)}100%{transform:translateY(440%)}}
+@keyframes salto{0%,95%,100%{transform:none}96%{transform:translate(0,-3px) skewX(.6deg)}97%{transform:translate(2px,2px)}98%{transform:translate(0,-1px)}}
+@media (prefers-reduced-motion:reduce){html[data-pixel] body::after,html[data-pixel] body::before{animation:none}html[data-pixel] body::before{display:none}}
 /* a viagem: treme, separa as cores, fecha numa linha como TV desligando; depois o ano pisca e a tela reabre num clarão */
 html[data-viagem]{background:var(--tubo)}
 html[data-viagem="ida"] body{animation:treme .6s steps(10),desliga .35s .6s ease-in forwards}
