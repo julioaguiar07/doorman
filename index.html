@@ -1587,7 +1587,7 @@ const disf={el:null,area:null,linha:null,cmd:'',feito:0,gen:null,rajada:0,auto:0
   let cob=[],dir=[1,0],fila=[],comida=null; // cobrinha (python); fila guarda até 3 viradas apertadas rápido
   let pal=[],alvo=null,vidas=3,erro=0,proxPal=0; // digitação
   let raq=0,cpu=0,cpuErro=0,bola={x:0,y:0,vx:0,vy:0,v:0},gols=[0,0],golsNv=[0,0],nivel=0,saqueAte=0,flash=null; const segura=new Set(); // gol (helloworld)
-  let seq=[],pos=0,fase='',luz=null,logs=[],tSeq=[]; // git log (42): repetir a sequência de comandos
+  let seq=[],pos=0,fase='',luz=null,logs=[],tSeq=[]; // git log (npmrundev): repetir a sequência de comandos
   const PADS=[['a','add','--luz-ok',330],['c','commit','--luz-1',415],['p','push','--py-amarelo',494],['l','pull','--luz-warn-2',659]];
   const NIVEIS=[[2.8,15,3.3],[3.4,12,3.8],[4,9,4.3],[4.6,6,4.8],[5.1,4,5.3],[5.6,3,5.7]], PW=44, PH=5, FB=()=>Math.min(LH,378); // campo de até 360 px; o quadrado encolhe para caber só ele // cpu: velocidade, erro de mira (px), velocidade da bola; o último ainda perde para bola com ângulo
   const REC={cobra:'doorman.worm',digita:'doorman.digita',gol:'doorman.gol',log:'doorman.gitlog'}, recorde=()=>+(localStorage.getItem(REC[modo])||0);
@@ -1696,10 +1696,8 @@ const disf={el:null,area:null,linha:null,cmd:'',feito:0,gen:null,rajada:0,auto:0
   box.addEventListener('click',()=>{ if(vivo&&pausado) continua(); else if(!vivo&&modo) comeca(); });
   box.addEventListener('blur',()=>{ if(vivo) pausa(); else disf.desliga(); });
   addEventListener('keydown',(e)=>{ if(e.key==='Escape'&&(modo||document.querySelector('.disfarce'))){ e.stopPropagation(); e.preventDefault(); sai(); } },true); // Esc sai do jogo de qualquer lugar
-  let quatro=0; addEventListener('keydown',(e)=>{ if(e.ctrlKey||e.metaKey||e.altKey||e.target.closest?.('input,textarea,select,[contenteditable],.jogo')) return; // código 42: o 2 é engolido aqui para nunca virar "Sempre permitir"
-    if(e.key==='4'){ quatro=performance.now(); return; } if(e.key!=='2'||performance.now()-quatro>1500) return; quatro=0; e.stopImmediatePropagation(); e.preventDefault(); box.focus(); comeca('log'); },true);
   let dig=''; addEventListener('keydown',(e)=>{ if(e.ctrlKey||e.metaKey||e.altKey||e.key.length!==1||e.target.closest?.('input,textarea,select,[contenteditable],.jogo')) return; // códigos secretos
-    dig=(dig+e.key.toLowerCase()).slice(-10); const m=dig.endsWith('helloworld')?'gol':dig.endsWith('sudo')?'cobra':dig.endsWith('ssh')?'digita':''; if(!m) return; dig=''; box.focus(); comeca(m); });
+    dig=(dig+e.key.toLowerCase()).slice(-10); const m=dig.endsWith('helloworld')?'gol':dig.endsWith('npmrundev')?'log':dig.endsWith('sudo')?'cobra':dig.endsWith('ssh')?'digita':''; if(!m) return; dig=''; box.focus(); comeca(m); });
   setInterval(()=>{ const quem=AGENTES.find((a)=>a.estado==='esperando'); if(quem&&!esperaAntes&&vivo&&!pausado) pausa(T`${quem.nome} está esperando você`); esperaAntes=!!quem; },1000);
   mostra(''); }
 // ===== sons de fundo: tudo gerado pelo navegador (sem arquivos), cada som com seu volume; a mistura fica salva =====
