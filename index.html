@@ -1587,7 +1587,7 @@ const disf={el:null,area:null,linha:null,cmd:'',feito:0,gen:null,rajada:0,auto:0
   let cob=[],dir=[1,0],fila=[],comida=null; // cobrinha (python); fila guarda até 3 viradas apertadas rápido
   let pal=[],alvo=null,vidas=3,erro=0,proxPal=0; // digitação
   let raq=0,cpu=0,cpuErro=0,bola={x:0,y:0,vx:0,vy:0,v:0},gols=[0,0],golsNv=[0,0],nivel=0,saqueAte=0,flash=null; const segura=new Set(); // gol (helloworld)
-  const NIVEIS=[[2.6,16,3.2],[3.1,13,3.6],[3.6,10,4],[4.1,8,4.4],[4.5,6,4.8],[4.9,4,5.2]], PW=44, PH=5, FB=()=>Math.min(LH,378); // campo de até 360 px; o quadrado encolhe para caber só ele // cpu: velocidade, erro de mira (px), velocidade da bola; o último ainda perde para bola com ângulo
+  const NIVEIS=[[2.8,15,3.3],[3.4,12,3.8],[4,9,4.3],[4.6,6,4.8],[5.1,4,5.3],[5.6,3,5.7]], PW=44, PH=5, FB=()=>Math.min(LH,378); // campo de até 360 px; o quadrado encolhe para caber só ele // cpu: velocidade, erro de mira (px), velocidade da bola; o último ainda perde para bola com ângulo
   const REC={cobra:'doorman.worm',digita:'doorman.digita',gol:'doorman.gol'}, recorde=()=>+(localStorage.getItem(REC[modo])||0);
   const seg=()=>(performance.now()-t0)/1000;
   const cor=(v)=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
