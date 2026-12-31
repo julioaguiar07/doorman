@@ -139,6 +139,7 @@ html[data-lado="fecha"]::view-transition-new(lado),html[data-lado="abre"]::view-
 .jogo:focus-visible{outline:2px solid var(--luz-1)}
 .jogo[data-pequeno="true"]>*,.recolhida .jogo>*{display:none}
 .recolhida .jogo{pointer-events:none}
+.side .pe{margin-top:auto}
 .painel{position:relative}
 .disfarce{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;background:var(--code-bg)}
 .disf-cab{flex:none;padding:10px 18px;font:400 12px/1.4 var(--mono);color:var(--code-no);box-shadow:inset 0 -1px 0 var(--code-line)}
@@ -1585,7 +1586,7 @@ const disf={el:null,area:null,linha:null,cmd:'',feito:0,gen:null,rajada:0,auto:0
   let cob=[],dir=[1,0],fila=[],comida=null; // cobrinha (python); fila guarda até 3 viradas apertadas rápido
   let pal=[],alvo=null,vidas=3,erro=0,proxPal=0; // digitação
   let raq=0,cpu=0,cpuErro=0,bola={x:0,y:0,vx:0,vy:0,v:0},gols=[0,0],golsNv=[0,0],nivel=0,saqueAte=0,flash=null; const segura=new Set(); // gol (helloworld)
-  const NIVEIS=[[2.6,16,3.2],[3.1,13,3.6],[3.6,10,4],[4.1,8,4.4],[4.5,6,4.8],[4.9,4,5.2]], PW=44, PH=5, FB=()=>Math.min(LH,300); // campo baixo: a bola chega rápido // cpu: velocidade, erro de mira (px), velocidade da bola; o último ainda perde para bola com ângulo
+  const NIVEIS=[[2.6,16,3.2],[3.1,13,3.6],[3.6,10,4],[4.1,8,4.4],[4.5,6,4.8],[4.9,4,5.2]], PW=44, PH=5, FB=()=>Math.min(LH,378); // campo de até 360 px; o quadrado encolhe para caber só ele // cpu: velocidade, erro de mira (px), velocidade da bola; o último ainda perde para bola com ângulo
   const REC={cobra:'doorman.worm',digita:'doorman.digita',gol:'doorman.gol'}, recorde=()=>+(localStorage.getItem(REC[modo])||0);
   const seg=()=>(performance.now()-t0)/1000;
   const cor=(v)=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
@@ -1644,14 +1645,14 @@ const disf={el:null,area:null,linha:null,cmd:'',feito:0,gen:null,rajada:0,auto:0
         saque(1); }
       else if(bola.y>FB()+4){ gols[1]++; golsNv[1]++; if(golsNv[1]>=5) return morre(T`Build failed: o cpu fez 5 gols no nível ${nivel+1}`); avisa(t('gol do cpu'),'--luz-warn-2'); saque(-1); } }
     desenhaJogo(); timer=setTimeout(passo,16); }
-  function comeca(m){ if(m) modo=m; mede(); if(box.dataset.pequeno==='true'||!modo) return; pts=0; t0=performance.now(); vivo=true; pausado=false; clearTimeout(timer);
+  function comeca(m){ if(m) modo=m; box.style.flex=''; mede(); if(box.dataset.pequeno==='true'||!modo) return; pts=0; t0=performance.now(); vivo=true; pausado=false; clearTimeout(timer);
     if(modo==='cobra'){ const x=Math.floor(W/2), y=Math.floor(H/2); cob=[{x,y},{x:x-1,y},{x:x-2,y}]; dir=[1,0]; fila=[]; poe(); }
-    else if(modo==='gol'){ gols=[0,0]; golsNv=[0,0]; nivel=0; flash=null; segura.clear(); raq=cpu=LW/2-PW/2; saque(1); }
+    else if(modo==='gol'){ box.style.flex=`0 0 ${FB()}px`; gols=[0,0]; golsNv=[0,0]; nivel=0; flash=null; segura.clear(); raq=cpu=LW/2-PW/2; saque(1); }
     else { pal=[]; alvo=null; vidas=3; proxPal=0; }
     mostra(''); disf.liga(); passo(); }
   function pausa(txt){ if(!vivo) return; pausado=true; segura.clear(); pausouEm=performance.now(); clearTimeout(timer); disf.desliga(); mostra(txt||t('Pausado. Enter continua')); }
   function continua(){ pausado=false; t0+=performance.now()-pausouEm; mostra(''); disf.liga(); passo(); }
-  function sai(){ vivo=false; pausado=false; clearTimeout(timer); disf.desliga(); mostra(''); limpa(); modo=''; box.blur(); }
+  function sai(){ box.style.flex=''; vivo=false; pausado=false; clearTimeout(timer); disf.desliga(); mostra(''); limpa(); modo=''; box.blur(); }
   function tecla(k){ // digitação: trava na palavra mais baixa que começa com a letra
     if(!alvo){ alvo=pal.filter((p)=>p.txt[0]===k).sort((a,b)=>b.y-a.y)[0]||null; if(!alvo){ erro=6; return; } alvo.feito=0; }
     if(alvo.txt[alvo.feito]===k){ alvo.feito++; if(alvo.feito===alvo.txt.length){ pal=pal.filter((p)=>p!==alvo); alvo=null; pts++; disf.digita(6); } } else erro=6; }
