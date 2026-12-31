@@ -1611,7 +1611,7 @@ const disf={el:null,area:null,linha:null,cmd:'',feito:0,gen:null,rajada:0,auto:0
       desenhaJogo(); timer=setTimeout(passo,Math.max(70,140-pts*3-seg()*.5)); return; }
     const agora=performance.now(); c.font=`12px ${cor('--mono')}`;
     if(agora>proxPal){ const txt=pick(PALAVRAS), w=c.measureText(txt).width; pal.push({txt,x:rnd(2,Math.max(3,LW-w-2)),y:20,feito:0}); proxPal=agora+Math.max(850,2100-pts*35-seg()*8); }
-    const v=Math.min(1.4,.45+pts*.015+seg()*.006); // acelera com o tempo e os acertos, mas trava num ritmo que dá para digitar (~85 palavras/min) for(const p of pal) p.y+=v;
+    const v=Math.min(1.4,.45+pts*.015+seg()*.006); for(const p of pal) p.y+=v; // acelera com o tempo e os acertos, mas trava num ritmo que dá para digitar (~85 palavras/min)
     const caiu=pal.filter((p)=>p.y>LH-14); if(caiu.length){ pal=pal.filter((p)=>!caiu.includes(p)); if(caiu.includes(alvo)) alvo=null; vidas-=caiu.length; if(vidas<=0) return morre('Kernel panic: not syncing'); }
     desenhaJogo(); timer=setTimeout(passo,33); }
   function comeca(m){ if(m) modo=m; mede(); if(box.dataset.pequeno==='true'||!modo) return; pts=0; t0=performance.now(); vivo=true; pausado=false; clearTimeout(timer);
